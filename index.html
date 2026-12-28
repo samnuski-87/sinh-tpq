@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-  <title>SINH — Sistem Informasi Nurul Hikmah</title>
+  <title>SINH — TPQ Nurul Hikmah</title>
   <link rel="icon" href="./assets/logo-tpq.png" />
   <script src="./js/config.js"></script>
   <style>
@@ -39,42 +39,25 @@
     a { color: inherit; text-decoration: none; }
 
     /* ===== LOGIN VIEW ===== */
-    #login-view {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
+    #login-view { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
     .login-shell {
-      width: 100%;
-      max-width: 920px;
-      display: grid;
-      grid-template-columns: 1fr;
-      background: var(--bg-panel);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      overflow: hidden;
+      width: 100%; max-width: 920px; display: grid; grid-template-columns: 1fr;
+      background: var(--bg-panel); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
       box-shadow: 0 24px 60px rgba(0,0,0,0.45);
     }
-    @media (min-width: 900px) {
-      .login-shell { grid-template-columns: 1.05fr 0.95fr; }
-    }
+    @media (min-width: 900px) { .login-shell { grid-template-columns: 1.05fr 0.95fr; } }
     .login-hero {
       padding: 36px 28px;
       background: linear-gradient(155deg, rgba(16,185,129,0.22), rgba(11,18,48,0.4));
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 14px;
+      display: flex; flex-direction: column; justify-content: center; gap: 14px;
     }
     .login-brand { display: flex; align-items: center; gap: 14px; }
     .login-brand img {
-      width: 60px; height: 60px;
-      border-radius: 50%; object-fit: cover;
+      width: 60px; height: 60px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--gold); background: #fff;
     }
-    .login-hero h1 { font-size: 1.55rem; line-height: 1.2; color: var(--gold); }
+    .login-hero h1 { font-size: 1.65rem; line-height: 1.2; color: var(--gold); }
     .login-hero p { color: #cbd5e1; font-size: 0.95rem; line-height: 1.5; }
     .login-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .badge {
@@ -82,6 +65,7 @@
       background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #e2e8f0;
     }
     .login-form { padding: 32px 26px; display: flex; flex-direction: column; gap: 14px; }
+    .login-form h2 { font-size: 1.25rem; color: #fff; text-align: center; }
     .mode-switch {
       display: grid; grid-template-columns: 1fr 1fr;
       background: rgba(0,0,0,0.28); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
@@ -133,31 +117,15 @@
     #app-view { display: none; min-height: 100vh; }
 
     .sidebar {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      width: var(--sidebar-w);
-      background: rgba(11, 18, 48, 0.96);
-      backdrop-filter: blur(16px);
-      border-right: 1px solid var(--border);
-      padding: 18px 12px;
-      flex-direction: column;
-      z-index: 60;
+      display: none; position: fixed; top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w); background: rgba(11, 18, 48, 0.96);
+      backdrop-filter: blur(16px); border-right: 1px solid var(--border);
+      padding: 18px 12px; flex-direction: column; z-index: 60;
       transition: width 0.2s ease, transform 0.2s ease;
     }
-    .sidebar.mobile-open {
-      display: flex;
-      width: 268px;
-      box-shadow: 16px 0 48px rgba(0,0,0,0.65);
-    }
-    .sb-backdrop {
-      display: none;
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 50;
-    }
+    .sidebar.mobile-open { display: flex; width: 268px; box-shadow: 16px 0 48px rgba(0,0,0,0.65); }
+    .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; }
     .sb-backdrop.show { display: block; }
-
     .sb-head {
       display: flex; align-items: center; gap: 10px;
       padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
@@ -199,7 +167,6 @@
       .main-area { margin-left: 78px; }
     }
 
-    /* Bottom Navigation (HP < 768px) */
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; height: 68px;
       background: rgba(11, 18, 48, 0.96); backdrop-filter: blur(16px);
@@ -215,7 +182,6 @@
     .bottom-nav button.active { color: var(--gold); font-weight: 700; }
     .bottom-nav .ico { font-size: 1.2rem; }
 
-    /* Topbar & Content */
     .main-area { min-height: 100vh; padding: 14px 14px 92px; transition: margin-left 0.2s ease; }
     @media (min-width: 768px) { .main-area { padding: 20px 24px 36px; } }
 
@@ -229,7 +195,6 @@
     .topbar-sub { font-size: 0.8rem; color: var(--muted); }
     .topbar-actions { display: flex; align-items: center; gap: 8px; }
 
-    /* Cards & Grids */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
     @media (min-width: 1024px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .card {
@@ -239,6 +204,16 @@
     .kpi-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
     .kpi-val { font-size: 1.55rem; font-weight: 800; color: #fff; }
     .kpi-sub { font-size: 0.74rem; color: var(--emerald); margin-top: 4px; }
+
+    /* Grafik Keuangan */
+    .chart-bars { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+    .bar-row { display: flex; flex-direction: column; gap: 6px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.86rem; }
+    .bar-track {
+      height: 18px; border-radius: 999px; background: rgba(255,255,255,0.08);
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
 
     .section-head {
       display: flex; align-items: center; justify-content: space-between;
@@ -261,19 +236,31 @@
     @media (min-width: 768px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 1024px) { .form-grid { grid-template-columns: repeat(3, 1fr); } }
 
-    .split-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 1024px) { .split-grid { grid-template-columns: 1fr 1fr; } }
-
     .kelas-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 768px) { .kelas-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 1200px) { .kelas-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    /* Modal Pop-up Ganti Password */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.72); backdrop-filter: blur(6px);
+      z-index: 100; place-items: center; padding: 18px;
+    }
+    .modal-backdrop.show { display: grid; }
+    .modal-card {
+      width: 100%; max-width: 420px; background: #121b42;
+      border: 1px solid var(--gold); border-radius: 20px; padding: 22px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .modal-card h3 { color: var(--gold); font-size: 1.15rem; }
 
     .toast {
       position: fixed; right: 16px; bottom: 80px;
       background: #065f46; color: #fff; padding: 12px 16px;
       border-radius: 12px; border: 1px solid #34d399;
       box-shadow: 0 10px 28px rgba(0,0,0,0.4);
-      z-index: 90; display: none; font-size: 0.88rem;
+      z-index: 110; display: none; font-size: 0.88rem;
     }
     @media (min-width: 768px) { .toast { bottom: 20px; } }
   </style>
@@ -288,7 +275,6 @@
           <img src="./assets/logo-tpq.png" alt="Logo TPQ Nurul Hikmah" onerror="this.style.display='none'" />
           <div>
             <h1>Aplikasi SINH</h1>
-            <div style="font-size:0.85rem;color:#cbd5e1">Sistem Informasi Nurul Hikmah</div>
           </div>
         </div>
         <p>Portal terpadu operasional TPQ Nurul Hikmah — Absensi, Santri, Kelas Halaqoh, Asatidz, Infaq Syahriyah, Munaqosyah, Ujian Semester, Bisyaroh &amp; Kelola Akses.</p>
@@ -299,7 +285,7 @@
       </div>
 
       <form class="login-form" id="loginForm">
-        <h2 style="font-size:1.2rem;color:#fff">Masuk ke Sistem</h2>
+        <h2>Masuk ke Sistem</h2>
         <div class="mode-switch">
           <button type="button" id="modeStaff" class="active">Pengurus / Asatidz</button>
           <button type="button" id="modeWali">Wali Santri</button>
@@ -307,7 +293,7 @@
 
         <div class="field">
           <label id="lblIdentifier">Username</label>
-          <input id="inpIdentifier" placeholder="Contoh: waznun atau operator" autocomplete="username" required />
+          <input id="inpIdentifier" placeholder="Masukkan username" autocomplete="username" required />
         </div>
         <div class="field">
           <label id="lblSecret">Password</label>
@@ -319,6 +305,28 @@
       </form>
     </div>
   </section>
+
+  <!-- ===== POP-UP ANJURAN GANTI PASSWORD PERTAMA ===== -->
+  <div class="modal-backdrop" id="pwModal">
+    <form class="modal-card" id="formChangePw">
+      <h3>🔐 Demi Keamanan Akun</h3>
+      <p style="font-size:0.88rem;color:#cbd5e1;line-height:1.5">
+        Anda masih menggunakan password awal/default. Kami sangat menganjurkan Anda segera menggantinya dengan password pribadi yang mudah diingat.
+      </p>
+      <div class="field">
+        <label>Password Baru (min. 4 karakter)</label>
+        <input id="inpNewPw" type="password" minlength="4" required placeholder="Masukkan password baru" />
+      </div>
+      <div class="field">
+        <label>Ulangi Password Baru</label>
+        <input id="inpNewPw2" type="password" minlength="4" required placeholder="Ketik ulang password baru" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button type="submit" class="btn-emerald" style="flex:1">Simpan Password</button>
+        <button type="button" class="btn-ghost" id="btnSkipPw">Nanti Saja</button>
+      </div>
+    </form>
+  </div>
 
   <!-- ===== HALAMAN UTAMA APLIKASI ===== -->
   <div id="app-view">
@@ -416,27 +424,39 @@
         { id: 'asatidz', label: 'Asatidz', ico: '👨‍🏫', mobile: false },
         { id: 'bisyaroh', label: 'Bisyaroh', ico: '🧾', mobile: false },
         { id: 'pengumuman', label: 'Info', ico: '📢', mobile: isWali },
-        { id: 'pengaturan', label: 'Pengaturan', ico: '⚙️', mobile: false }
+        { id: 'infolembaga', label: 'Info Lembaga', ico: '🏛️', mobile: false }
       ];
       if (isWali) {
-        return base.filter((t) => ['dashboard', 'kelas', 'keuangan', 'ujian', 'pengumuman'].includes(t.id));
+        return base.filter((t) => ['dashboard', 'kelas', 'keuangan', 'ujian', 'pengumuman', 'infolembaga'].includes(t.id));
       }
       if (isSuper) {
-        base.splice(9, 0, { id: 'users', label: 'Kelola Akses', ico: '🔐', mobile: false });
+        base.push({ id: 'users', label: 'Kelola Akses', ico: '🔐', mobile: false });
       }
       return base;
     }
 
-    function openMobileMenu() {
-      $('sidebar').classList.add('mobile-open');
-      $('sbBackdrop').classList.add('show');
-    }
-    function closeMobileMenu() {
-      $('sidebar').classList.remove('mobile-open');
-      $('sbBackdrop').classList.remove('show');
-    }
+    function openMobileMenu() { $('sidebar').classList.add('mobile-open'); $('sbBackdrop').classList.add('show'); }
+    function closeMobileMenu() { $('sidebar').classList.remove('mobile-open'); $('sbBackdrop').classList.remove('show'); }
     $('btnMobileMenu').onclick = openMobileMenu;
     $('sbBackdrop').onclick = closeMobileMenu;
+
+    /* ===== POP-UP GANTI PASSWORD ===== */
+    $('btnSkipPw').onclick = () => $('pwModal').classList.remove('show');
+    $('formChangePw').onsubmit = async (e) => {
+      e.preventDefault();
+      const p1 = $('inpNewPw').value.trim();
+      const p2 = $('inpNewPw2').value.trim();
+      if (p1 !== p2) { toast('Konfirmasi password tidak sama.', true); return; }
+      try {
+        await callApi('auth.changePassword', { new_secret: p1 });
+        state.user.must_change_secret = false;
+        localStorage.setItem('tpq_nh_user_v1', JSON.stringify(state.user));
+        $('pwModal').classList.remove('show');
+        toast('Password pribadi Anda berhasil disimpan!');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    };
 
     /* ===== LOGIN ===== */
     $('modeStaff').onclick = () => {
@@ -444,7 +464,7 @@
       $('modeStaff').classList.add('active');
       $('modeWali').classList.remove('active');
       $('lblIdentifier').textContent = 'Username';
-      $('inpIdentifier').placeholder = 'Contoh: waznun atau operator';
+      $('inpIdentifier').placeholder = 'Masukkan username';
       $('lblSecret').textContent = 'Password';
     };
     $('modeWali').onclick = () => {
@@ -452,8 +472,8 @@
       $('modeWali').classList.add('active');
       $('modeStaff').classList.remove('active');
       $('lblIdentifier').textContent = 'No. WhatsApp Wali';
-      $('inpIdentifier').placeholder = 'Contoh: 081234567890';
-      $('lblSecret').textContent = 'PIN';
+      $('inpIdentifier').placeholder = 'Masukkan nomor WhatsApp';
+      $('lblSecret').textContent = 'Password / PIN';
     };
 
     $('loginForm').onsubmit = async (e) => {
@@ -471,6 +491,9 @@
         state.user = user;
         state.activeTab = 'dashboard';
         await enterApp();
+        if (user.must_change_secret) {
+          $('pwModal').classList.add('show');
+        }
       } catch (err) {
         $('loginError').textContent = err.message || 'Login gagal.';
         $('loginError').style.display = 'block';
@@ -485,6 +508,7 @@
       localStorage.removeItem('tpq_nh_user_v1');
       state.user = null;
       closeMobileMenu();
+      $('pwModal').classList.remove('show');
       $('app-view').style.display = 'none';
       $('login-view').style.display = 'grid';
     }
@@ -555,38 +579,77 @@
       const c = $('tabContent');
 
       if (state.activeTab === 'dashboard') {
-        const lunas = d.tagihan.filter((x) => x.status === 'Lunas').length;
-        const tunggak = d.tagihan.filter((x) => x.status !== 'Lunas').length;
+        const nomLunas = d.tagihan.filter((x) => x.status === 'Lunas').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const nomTunggak = d.tagihan.filter((x) => x.status !== 'Lunas').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const kasMasuk = d.bukukas.filter((k) => String(k.jenis).toLowerCase() === 'masuk').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const kasKeluar = d.bukukas.filter((k) => String(k.jenis).toLowerCase() === 'keluar').reduce((a, b) => a + Number(b.nominal || 0), 0);
+        const maxVal = Math.max(nomLunas, nomTunggak, kasMasuk, kasKeluar, 1);
+        const pct = (v) => Math.max(v > 0 ? 4 : 0, Math.round((v / maxVal) * 100));
+
         c.innerHTML = `
           <div class="kpi-grid">
             <div class="card"><div class="kpi-label">Total Santri</div><div class="kpi-val">${d.santri.length}</div><div class="kpi-sub">Data aktif</div></div>
             <div class="card"><div class="kpi-label">Kelas Halaqoh</div><div class="kpi-val">${d.kelas.length}</div><div class="kpi-sub">${d.asatidz.length} Asatidz</div></div>
-            <div class="card"><div class="kpi-label">Tagihan Lunas</div><div class="kpi-val">${lunas}</div><div class="kpi-sub">${tunggak} belum lunas</div></div>
-            <div class="card"><div class="kpi-label">Rekam Ujian</div><div class="kpi-val">${d.ujian.length}</div><div class="kpi-sub">Munaqosyah &amp; Semester</div></div>
+            <div class="card"><div class="kpi-label">Infaq Lunas</div><div class="kpi-val">${rp(nomLunas)}</div><div class="kpi-sub">${d.tagihan.filter((x) => x.status === 'Lunas').length} transaksi</div></div>
+            <div class="card"><div class="kpi-label">Saldo Kas TPQ</div><div class="kpi-val">${rp(kasMasuk - kasKeluar)}</div><div class="kpi-sub">Masuk − Keluar</div></div>
           </div>
-          <div class="split-grid">
-            <div class="card">
-              <div class="section-head"><h3>Pengumuman Terbaru</h3></div>
-              ${d.pengumuman.length ? d.pengumuman.slice(-5).reverse().map((p) => `
-                <div style="padding:10px 0;border-bottom:1px solid var(--border)">
-                  <strong>${esc(p.judul)}</strong>
-                  <div style="font-size:0.82rem;color:var(--muted);margin-top:3px">${esc(p.isi)}</div>
-                </div>
-              `).join('') : '<p style="color:var(--muted);font-size:0.88rem">Belum ada pengumuman.</p>'}
+
+          <div class="card">
+            <div class="section-head">
+              <h3>📊 Grafik Laporan Keuangan TPQ</h3>
+              <span class="pill pill-ok">Live Google Sheets</span>
             </div>
-            <div class="card">
-              <div class="section-head"><h3>Info Lembaga</h3></div>
-              <div style="font-size:0.88rem;line-height:1.8;color:#e2e8f0">
-                ${d.pengaturan.map((r) => `<div><span style="color:var(--muted)">${esc(r.key)}:</span> <strong>${esc(r.value)}</strong></div>`).join('')}
+            <div class="chart-bars">
+              <div class="bar-row">
+                <div class="bar-meta"><span>Tagihan Lunas</span><strong style="color:var(--emerald)">${rp(nomLunas)}</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct(nomLunas)}%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta"><span>Menunggu Pembayaran / Tunggakan</span><strong style="color:var(--gold)">${rp(nomTunggak)}</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct(nomTunggak)}%;background:linear-gradient(90deg,#d97706,#e2c275)"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta"><span>Total Kas Masuk</span><strong style="color:var(--cyan)">${rp(kasMasuk)}</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct(kasMasuk)}%;background:linear-gradient(90deg,#0284c7,#38bdf8)"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta"><span>Total Kas Keluar</span><strong style="color:var(--rose)">${rp(kasKeluar)}</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct(kasKeluar)}%;background:linear-gradient(90deg,#e11d48,#fb7185)"></div></div>
               </div>
             </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'infolembaga') {
+        c.innerHTML = `
+          <div class="card">
+            <div class="section-head"><h3>🏛️ Info Lembaga &amp; Pengaturan Sistem</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Parameter</th><th>Nilai</th><th>Diperbarui</th></tr></thead>
+                <tbody>
+                  ${d.pengaturan.map((r) => `<tr><td><strong>${esc(r.key)}</strong></td><td>${esc(r.value)}</td><td>${esc(r.updated_at)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'pengumuman') {
+        c.innerHTML = `
+          <div class="card">
+            <div class="section-head"><h3>📢 Pengumuman &amp; Agenda TPQ (${d.pengumuman.length})</h3></div>
+            ${d.pengumuman.length ? d.pengumuman.map((p) => `
+              <div style="padding:12px 0;border-bottom:1px solid var(--border)">
+                <strong>${esc(p.judul)}</strong> <span class="pill pill-ok" style="margin-left:6px">${esc(p.kategori || 'Info')}</span>
+                <div style="font-size:0.78rem;color:var(--muted);margin-top:3px">${esc(p.tgl_tayang || '')} • ${esc(p.penulis || '')}</div>
+                <p style="font-size:0.88rem;color:#cbd5e1;margin-top:6px;line-height:1.5">${esc(p.isi)}</p>
+              </div>
+            `).join('') : '<p style="color:var(--muted);font-size:0.88rem">Belum ada pengumuman.</p>'}
           </div>
         `;
       } else if (state.activeTab === 'kelas') {
         const guruOpts = d.asatidz.map((g) =>
           `<option value="${esc(g.guru_id)}" data-nama="${esc(g.nama_guru)}" data-wa="${esc(g.no_wa || '')}">${esc(g.nama_guru)} (${esc(g.guru_id)})</option>`
         ).join('');
-
         c.innerHTML = `
           ${!isWali ? `
           <div class="card" style="margin-bottom:16px">
@@ -594,20 +657,13 @@
             <form id="formKelas" class="form-grid">
               <div class="field"><label>Nama Kelas / Halaqoh</label><input name="nama_kelas" required placeholder="Contoh: Bilqolam 1 - Putra" /></div>
               <div class="field"><label>Jilid / Level</label><input name="jilid_level" placeholder="Bilqolam 1" /></div>
-              <div class="field">
-                <label>Pilih Wali Kelas</label>
-                <select name="guru_id" id="selWaliKelas">
-                  <option value="">-- Pilih Pengajar --</option>
-                  ${guruOpts}
-                </select>
-              </div>
+              <div class="field"><label>Pilih Wali Kelas</label><select name="guru_id" id="selWaliKelas"><option value="">-- Pilih Pengajar --</option>${guruOpts}</select></div>
               <div class="field"><label>Nama Wali Kelas</label><input name="nama_wali_kelas" id="inpNamaWaliKelas" required placeholder="Otomatis terisi / ketik manual" /></div>
               <div class="field"><label>No. WA Wali Kelas</label><input name="no_wa_wali_kelas" id="inpWaWaliKelas" required placeholder="0812..." /></div>
               <div class="field"><label>Jadwal</label><input name="jadwal" placeholder="Senin–Sabtu 15.30–17.00" /></div>
               <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">+ Simpan Kelas</button></div>
             </form>
           </div>` : ''}
-
           <div class="kelas-grid">
             ${d.kelas.length ? d.kelas.map((k) => {
               const jmlSantri = d.santri.filter((s) => String(s.kelas_id) === String(k.kelas_id)).length;
@@ -628,7 +684,7 @@
                   ${linkWa ? `<a class="btn-emerald" href="${linkWa}" target="_blank" rel="noopener">💬 Hubungi Wali Kelas (WA)</a>` : `<span style="font-size:0.8rem;color:var(--muted)">No. WA wali kelas belum diisi.</span>`}
                 </div>
               `;
-            }).join('') : '<div class="card"><p style="color:var(--muted)">Belum ada kelas halaqoh. Silakan tambahkan kelas di atas.</p></div>'}
+            }).join('') : '<div class="card"><p style="color:var(--muted)">Belum ada kelas halaqoh.</p></div>'}
           </div>
         `;
         if (!isWali) {
@@ -673,17 +729,7 @@
                 <tbody>
                   ${d.santri.length ? d.santri.map((s) => {
                     const kls = d.kelas.find((k) => String(k.kelas_id) === String(s.kelas_id));
-                    return `
-                      <tr>
-                        <td><strong>${esc(s.nis)}</strong></td>
-                        <td>${esc(s.nama_santri)}</td>
-                        <td>${esc(kls ? kls.nama_kelas : (s.kelas_id || '-'))}</td>
-                        <td>${esc(s.jilid_aktif)}</td>
-                        <td>${esc(s.nama_wali)}</td>
-                        <td>${esc(s.no_wa_wali)}</td>
-                        <td>${rp(s.nominal_khusus)}</td>
-                      </tr>
-                    `;
+                    return `<tr><td><strong>${esc(s.nis)}</strong></td><td>${esc(s.nama_santri)}</td><td>${esc(kls ? kls.nama_kelas : (s.kelas_id || '-'))}</td><td>${esc(s.jilid_aktif)}</td><td>${esc(s.nama_wali)}</td><td>${esc(s.no_wa_wali)}</td><td>${rp(s.nominal_khusus)}</td></tr>`;
                   }).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada data santri.</td></tr>'}
                 </tbody>
               </table>
@@ -705,7 +751,7 @@
           <div class="card" style="margin-bottom:16px">
             <div class="section-head"><h3>+ Tambah Pengajar (Asatidz)</h3></div>
             <form id="formGuru" class="form-grid">
-              <div class="field"><label>Nama Lengkap Guru</label><input name="nama_guru" required placeholder="Contoh: Ust. Ahmad Fauzi" /></div>
+              <div class="field"><label>Nama Lengkap Guru</label><input name="nama_guru" required placeholder="Nama pengajar" /></div>
               <div class="field"><label>Jabatan</label><input name="jabatan" value="Pengajar" /></div>
               <div class="field"><label>Kelas Diampu</label><input name="kelas_diampu" placeholder="Bilqolam 1" /></div>
               <div class="field"><label>No. WhatsApp</label><input name="no_wa" required placeholder="0812..." /></div>
@@ -723,16 +769,7 @@
                 <tbody>
                   ${d.asatidz.map((g) => {
                     const lwa = waLink(g.no_wa);
-                    return `
-                      <tr>
-                        <td>${esc(g.guru_id)}</td>
-                        <td><strong>${esc(g.nama_guru)}</strong></td>
-                        <td>${esc(g.jabatan)}</td>
-                        <td>${esc(g.kelas_diampu || '-')}</td>
-                        <td>${lwa ? `<a href="${lwa}" target="_blank" style="color:var(--emerald)">💬 ${esc(g.no_wa)}</a>` : '-'}</td>
-                        <td>${rp(g.gaji_pokok)}</td><td>${rp(g.tarif_per_hadir)}</td><td>${rp(g.tarif_badal)}</td>
-                      </tr>
-                    `;
+                    return `<tr><td>${esc(g.guru_id)}</td><td><strong>${esc(g.nama_guru)}</strong></td><td>${esc(g.jabatan)}</td><td>${esc(g.kelas_diampu || '-')}</td><td>${lwa ? `<a href="${lwa}" target="_blank" style="color:var(--emerald)">💬 ${esc(g.no_wa)}</a>` : '-'}</td><td>${rp(g.gaji_pokok)}</td><td>${rp(g.tarif_per_hadir)}</td><td>${rp(g.tarif_badal)}</td></tr>`;
                   }).join('')}
                 </tbody>
               </table>
@@ -755,35 +792,17 @@
           <div class="card" style="margin-bottom:16px">
             <div class="section-head"><h3>+ Tambah Akun Pengguna Baru</h3></div>
             <form id="formUser" class="form-grid">
-              <div class="field">
-                <label>Tipe Akun</label>
-                <select name="mode" id="selUserMode">
-                  <option value="staff">Admin / Pengurus / Pengajar</option>
-                  <option value="wali">Wali Santri</option>
-                </select>
-              </div>
-              <div class="field"><label id="lblNewId">Username (tanpa spasi)</label><input name="identifier" required placeholder="contoh: ustadz_ahmad / 0812..." /></div>
+              <div class="field"><label>Tipe Akun</label><select name="mode" id="selUserMode"><option value="staff">Admin / Pengurus / Pengajar</option><option value="wali">Wali Santri</option></select></div>
+              <div class="field"><label id="lblNewId">Username (tanpa spasi)</label><input name="identifier" required placeholder="Masukkan username / WA" /></div>
               <div class="field"><label>Nama Lengkap</label><input name="name" required placeholder="Nama pengguna" /></div>
-              <div class="field">
-                <label>Peran (Role)</label>
-                <select name="role">
-                  <option>Pengajar</option>
-                  <option>Bendahara</option>
-                  <option>Sekretaris</option>
-                  <option>Kepala TPQ</option>
-                  <option>Operator</option>
-                  <option>Ketua Yayasan</option>
-                  <option>Wali Santri</option>
-                </select>
-              </div>
+              <div class="field"><label>Peran (Role)</label><select name="role"><option>Pengajar</option><option>Bendahara</option><option>Sekretaris</option><option>Kepala TPQ</option><option>Operator</option><option>Ketua Yayasan</option><option>Wali Santri</option></select></div>
               <div class="field"><label>Akses Super Admin?</label><select name="is_super_admin"><option value="false">Tidak</option><option value="true">Ya (Super Admin)</option></select></div>
               <div class="field"><label>Akses Pengajar?</label><select name="is_pengajar"><option value="true">Ya</option><option value="false">Tidak</option></select></div>
               <div class="field"><label>Ref ID (NIS / ID Guru)</label><input name="ref_id" placeholder="Opsional" /></div>
               <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">+ Tambah Akun</button></div>
             </form>
-            <p style="font-size:0.78rem;color:var(--muted);margin-top:8px">Password default otomatis: <strong>admin1234</strong> (Staf/Pengajar) atau <strong>123456</strong> (Wali Santri).</p>
+            <p style="font-size:0.78rem;color:var(--muted);margin-top:8px">Password default otomatis untuk Pengajar &amp; Wali Santri: <strong>nurulhikmah</strong>.</p>
           </div>
-
           <div class="card">
             <div class="section-head"><h3>Daftar Akun &amp; Reset Password (${state.usersList.length})</h3></div>
             <div class="table-wrap">
@@ -824,7 +843,7 @@
         };
         c.querySelectorAll('[data-reset]').forEach((b) => {
           b.onclick = async () => {
-            if (!confirm(`Reset password akun "${b.dataset.name}" ke password default?`)) return;
+            if (!confirm(`Reset password akun "${b.dataset.name}" ke password default (nurulhikmah)?`)) return;
             try {
               const res = await callApi('users.resetPassword', { user_id: b.dataset.reset });
               toast(`Password direset ke default: ${res.default_password}`);
@@ -860,13 +879,7 @@
               <table>
                 <thead><tr><th>Tanggal</th><th>Jam</th><th>Tipe</th><th>Ref ID</th><th>Status</th><th>Metode</th><th>Badal</th></tr></thead>
                 <tbody>
-                  ${d.absensi.slice(-15).reverse().map((a) => `
-                    <tr>
-                      <td>${esc(a.tanggal)}</td><td>${esc(a.jam_scan)}</td><td>${esc(a.tipe)}</td>
-                      <td>${esc(a.ref_id)}</td><td><span class="pill pill-ok">${esc(a.status)}</span></td>
-                      <td>${esc(a.metode)}</td><td>${String(a.is_badal).toUpperCase() === 'TRUE' ? 'Ya' : '-'}</td>
-                    </tr>
-                  `).join('') || '<tr><td colspan="7" style="color:var(--muted)">Belum ada absensi tercatat.</td></tr>'}
+                  ${d.absensi.slice(-15).reverse().map((a) => `<tr><td>${esc(a.tanggal)}</td><td>${esc(a.jam_scan)}</td><td>${esc(a.tipe)}</td><td>${esc(a.ref_id)}</td><td><span class="pill pill-ok">${esc(a.status)}</span></td><td>${esc(a.metode)}</td><td>${String(a.is_badal).toUpperCase() === 'TRUE' ? 'Ya' : '-'}</td></tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">Belum ada absensi tercatat.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -890,14 +903,7 @@
               <table>
                 <thead><tr><th>ID Tagihan</th><th>NIS</th><th>Periode</th><th>Jenis</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead>
                 <tbody>
-                  ${d.tagihan.length ? d.tagihan.map((t) => `
-                    <tr>
-                      <td>${esc(t.tagihan_id)}</td><td>${esc(t.nis)}</td><td>${esc(t.periode)}</td>
-                      <td>${esc(t.jenis)}</td><td>${rp(t.nominal)}</td>
-                      <td><span class="pill ${t.status === 'Lunas' ? 'pill-ok' : 'pill-warn'}">${esc(t.status || 'Belum Lunas')}</span></td>
-                      <td>${t.status === 'Lunas' ? esc(t.no_kwitansi || 'Lunas') : (!isWali ? `<button class="btn-emerald" data-verify="${esc(t.tagihan_id)}">Verifikasi</button>` : 'Menunggu')}</td>
-                    </tr>
-                  `).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada data tagihan.</td></tr>'}
+                  ${d.tagihan.length ? d.tagihan.map((t) => `<tr><td>${esc(t.tagihan_id)}</td><td>${esc(t.nis)}</td><td>${esc(t.periode)}</td><td>${esc(t.jenis)}</td><td>${rp(t.nominal)}</td><td><span class="pill ${t.status === 'Lunas' ? 'pill-ok' : 'pill-warn'}">${esc(t.status || 'Belum Lunas')}</span></td><td>${t.status === 'Lunas' ? esc(t.no_kwitansi || 'Lunas') : (!isWali ? `<button class="btn-emerald" data-verify="${esc(t.tagihan_id)}">Verifikasi</button>` : 'Menunggu')}</td></tr>`).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada data tagihan.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -934,13 +940,7 @@
               <table>
                 <thead><tr><th>NIS</th><th>Jenis</th><th>Semester</th><th>Aspek/Mapel</th><th>Nilai</th><th>Predikat</th><th>Status</th></tr></thead>
                 <tbody>
-                  ${d.ujian.length ? d.ujian.slice(-20).reverse().map((x) => `
-                    <tr>
-                      <td>${esc(x.nis)}</td><td>${esc(x.jenis_ujian)}</td><td>${esc(x.semester)}</td>
-                      <td>${esc(x.mapel_atau_aspek)}</td><td><strong>${esc(x.nilai)}</strong></td>
-                      <td>${esc(x.predikat)}</td><td><span class="pill pill-ok">${esc(x.status_lulus)}</span></td>
-                    </tr>
-                  `).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada nilai ujian.</td></tr>'}
+                  ${d.ujian.length ? d.ujian.slice(-20).reverse().map((x) => `<tr><td>${esc(x.nis)}</td><td>${esc(x.jenis_ujian)}</td><td>${esc(x.semester)}</td><td>${esc(x.mapel_atau_aspek)}</td><td><strong>${esc(x.nilai)}</strong></td><td>${esc(x.predikat)}</td><td><span class="pill pill-ok">${esc(x.status_lulus)}</span></td></tr>`).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada nilai ujian.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -965,39 +965,7 @@
               <table>
                 <thead><tr><th>Periode</th><th>ID Guru</th><th>Gaji Pokok</th><th>Hadir QR</th><th>Badal</th><th>Total Bersih</th><th>Status</th></tr></thead>
                 <tbody>
-                  ${d.bisyaroh.length ? d.bisyaroh.map((b) => `
-                    <tr>
-                      <td>${esc(b.periode)}</td><td>${esc(b.guru_id)}</td><td>${rp(b.gaji_pokok)}</td>
-                      <td>${esc(b.jml_hadir_qr)}</td><td>${esc(b.jml_badal)}</td>
-                      <td><strong>${rp(b.total_bersih)}</strong></td><td><span class="pill pill-warn">${esc(b.status)}</span></td>
-                    </tr>
-                  `).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada data bisyaroh periode ini.</td></tr>'}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (state.activeTab === 'pengumuman') {
-        c.innerHTML = `
-          <div class="card">
-            <div class="section-head"><h3>Daftar Pengumuman (${d.pengumuman.length})</h3></div>
-            ${d.pengumuman.length ? d.pengumuman.map((p) => `
-              <div style="padding:12px 0;border-bottom:1px solid var(--border)">
-                <strong>${esc(p.judul)}</strong> <span class="pill pill-ok" style="margin-left:6px">${esc(p.kategori || 'Info')}</span>
-                <p style="font-size:0.88rem;color:#cbd5e1;margin-top:4px">${esc(p.isi)}</p>
-              </div>
-            `).join('') : '<p style="color:var(--muted);font-size:0.88rem">Belum ada pengumuman.</p>'}
-          </div>
-        `;
-      } else if (state.activeTab === 'pengaturan') {
-        c.innerHTML = `
-          <div class="card">
-            <div class="section-head"><h3>Pengaturan Sistem (dari Google Sheets)</h3></div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Kunci (Key)</th><th>Nilai (Value)</th><th>Diperbarui</th></tr></thead>
-                <tbody>
-                  ${d.pengaturan.map((r) => `<tr><td><strong>${esc(r.key)}</strong></td><td>${esc(r.value)}</td><td>${esc(r.updated_at)}</td></tr>`).join('')}
+                  ${d.bisyaroh.length ? d.bisyaroh.map((b) => `<tr><td>${esc(b.periode)}</td><td>${esc(b.guru_id)}</td><td>${rp(b.gaji_pokok)}</td><td>${esc(b.jml_hadir_qr)}</td><td>${esc(b.jml_badal)}</td><td><strong>${rp(b.total_bersih)}</strong></td><td><span class="pill pill-warn">${esc(b.status)}</span></td></tr>`).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada data bisyaroh periode ini.</td></tr>'}
                 </tbody>
               </table>
             </div>
