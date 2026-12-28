@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>SINH — Sistem Informasi Nurul Hikmah</title>
+  <link rel="icon" href="./assets/logo-tpq.png" />
+  <script src="./js/config.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0b1230;
+      --bg-panel: rgba(20, 30, 70, 0.78);
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.12);
+      --gold: #e2c275;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --rose: #fb7185;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 16px;
+      --sidebar-w: 256px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.25), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.22), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(226, 194, 117, 0.14), transparent 45%),
+        var(--bg-deep);
+      background-attachment: fixed;
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; }
+
+    /* ===== LOGIN VIEW ===== */
+    #login-view {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-shell {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 1fr;
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    @media (min-width: 900px) {
+      .login-shell { grid-template-columns: 1.05fr 0.95fr; }
+    }
+    .login-hero {
+      padding: 36px 28px;
+      background: linear-gradient(155deg, rgba(16,185,129,0.22), rgba(11,18,48,0.4));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .login-brand img {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background: #fff;
+    }
+    .login-hero h1 { font-size: 1.55rem; line-height: 1.2; color: var(--gold); }
+    .login-hero p { color: #cbd5e1; font-size: 0.95rem; line-height: 1.5; }
+    .login-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+    .login-form { padding: 32px 26px; display: flex; flex-direction: column; gap: 14px; }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(0,0,0,0.28);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .mode-switch button {
+      padding: 10px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .mode-switch button.active {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #fff;
+    }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.28);
+      border: 1px solid var(--border);
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
+    .btn-primary {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--gold), #c8a24d);
+      color: #0b1230;
+    }
+    .btn-emerald {
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #fff;
+    }
+    .btn-ghost {
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+    .error-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(251,113,133,0.16);
+      border: 1px solid rgba(251,113,133,0.4);
+      color: #fecdd3;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    /* ===== APP SHELL (RESPONSIVE HP / TABLET / DESKTOP) ===== */
+    #app-view { display: none; min-height: 100vh; }
+
+    /* Sidebar (Tablet & Desktop) */
+    .sidebar {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: rgba(11, 18, 48, 0.92);
+      backdrop-filter: blur(16px);
+      border-right: 1px solid var(--border);
+      padding: 18px 12px;
+      flex-direction: column;
+      z-index: 40;
+      transition: width 0.2s ease;
+    }
+    .sb-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .sb-head img { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--gold); background: #fff; }
+    .sb-title { overflow: hidden; white-space: nowrap; }
+    .sb-title strong { display: block; color: var(--gold); font-size: 0.95rem; }
+    .sb-title span { font-size: 0.72rem; color: var(--muted); }
+    .nav-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: transparent;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.06); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(56,189,248,0.16));
+      color: #fff;
+      border: 1px solid rgba(16,185,129,0.45);
+    }
+    .nav-ico { width: 22px; text-align: center; font-size: 1.1rem; flex-shrink: 0; }
+    .sb-foot { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Tablet Portrait Icon Rail (768–1023px) */
+    @media (min-width: 768px) {
+      .sidebar { display: flex; }
+      .bottom-nav { display: none !important; }
+      .main-area { margin-left: var(--sidebar-w); padding-bottom: 32px; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      :root { --sidebar-w: 78px; }
+      .sidebar:not(.expanded) .sb-title,
+      .sidebar:not(.expanded) .nav-label,
+      .sidebar:not(.expanded) .sb-user-info { display: none; }
+      .sidebar:not(.expanded) .nav-btn { justify-content: center; padding: 8px; }
+      .sidebar.expanded { --sidebar-w: 256px; width: 256px; box-shadow: 12px 0 40px rgba(0,0,0,0.45); }
+      .main-area { margin-left: 78px; }
+    }
+
+    /* Bottom Navigation (HP < 768px) */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      height: 68px;
+      background: rgba(11, 18, 48, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bottom-nav button {
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      min-height: 44px;
+    }
+    .bottom-nav button.active { color: var(--gold); font-weight: 700; }
+    .bottom-nav .ico { font-size: 1.2rem; }
+
+    /* Topbar & Content */
+    .main-area {
+      min-height: 100vh;
+      padding: 16px 16px 92px;
+      transition: margin-left 0.2s ease;
+    }
+    @media (min-width: 768px) { .main-area { padding: 20px 24px 36px; } }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .topbar h2 { font-size: 1.15rem; color: var(--gold); }
+    .topbar-sub { font-size: 0.8rem; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .device-pill {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.16);
+      border: 1px solid rgba(56,189,248,0.35);
+      color: #bae6fd;
+    }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 1024px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; color: #fff; }
+    .kpi-sub { font-size: 0.74rem; color: var(--emerald); margin-top: 4px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .section-head h3 { font-size: 1rem; color: var(--gold); }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--gold); font-weight: 600; background: rgba(0,0,0,0.2); }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .pill-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .pill-warn { background: rgba(226,194,117,0.2); color: #fde68a; }
+    .pill-err { background: rgba(251,113,133,0.2); color: #fecdd3; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 768px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .form-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 1024px) { .split-grid { grid-template-columns: 1fr 1fr; } }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 80px;
+      background: #065f46;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid #34d399;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+      z-index: 90;
+      display: none;
+      font-size: 0.88rem;
+    }
+    @media (min-width: 768px) { .toast { bottom: 20px; } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HALAMAN LOGIN ===== -->
+  <section id="login-view">
+    <div class="login-shell">
+      <div class="login-hero">
+        <div class="login-brand">
+          <img src="./assets/logo-tpq.png" alt="Logo TPQ Nurul Hikmah" onerror="this.style.display='none'" />
+          <div>
+            <h1>Aplikasi SINH</h1>
+            <div style="font-size:0.85rem;color:#cbd5e1">Sistem Informasi Nurul Hikmah</div>
+          </div>
+        </div>
+        <p>Portal terpadu operasional TPQ Nurul Hikmah — Absensi, Data Santri &amp; Asatidz, Infaq Syahriyah, Munaqosyah, Ujian Semester, Rapor &amp; Sertifikat.</p>
+        <div class="login-badges">
+          <span class="badge">Izin Ops: 411235731273</span>
+          <span class="badge">Responsif HP &amp; Tablet</span>
+          <span class="badge">Live Google Sheets</span>
+        </div>
+      </div>
+
+      <form class="login-form" id="loginForm">
+        <h2 style="font-size:1.2rem;color:#fff">Masuk ke Sistem</h2>
+        <div class="mode-switch">
+          <button type="button" id="modeStaff" class="active">Pengurus / Asatidz</button>
+          <button type="button" id="modeWali">Wali Santri</button>
+        </div>
+
+        <div class="field">
+          <label id="lblIdentifier">Username</label>
+          <input id="inpIdentifier" placeholder="Contoh: waznun atau operator" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label id="lblSecret">Password</label>
+          <input id="inpSecret" type="password" placeholder="Masukkan password" autocomplete="current-password" required />
+        </div>
+
+        <div id="loginError" class="error-box"></div>
+        <button type="submit" class="btn-primary" id="btnLogin">Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== HALAMAN UTAMA APLIKASI ===== -->
+  <div id="app-view">
+    <!-- Sidebar (Tablet & Desktop) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-head">
+        <img src="./assets/logo-tpq.png" alt="Logo" onerror="this.style.display='none'" />
+        <div class="sb-title">
+          <strong>SINH TPQ</strong>
+          <span>Nurul Hikmah</span>
+        </div>
+      </div>
+      <nav class="nav-list" id="sidebarNav"></nav>
+      <div class="sb-foot">
+        <button class="nav-btn" id="btnToggleRail" title="Perluas/Perkecil Menu">
+          <span class="nav-ico">⇄</span><span class="nav-label">Ciutkan Menu</span>
+        </button>
+        <div class="sb-user-info" style="font-size:0.76rem;color:var(--muted);padding:0 10px" id="sbUser"></div>
+        <button class="nav-btn" id="btnLogoutDesktop" style="color:#fda4af">
+          <span class="nav-ico">⎋</span><span class="nav-label">Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <div class="topbar-sub" id="pageSub">Memuat data...</div>
+        </div>
+        <div class="topbar-actions">
+          <span class="device-pill" id="deviceBadge">Tablet</span>
+          <button class="btn-ghost" id="btnRefresh" title="Muat ulang data dari Google Sheets">↻ Refresh</button>
+          <button class="btn-ghost" id="btnLogoutMobile" style="color:#fda4af">Keluar</button>
+        </div>
+      </header>
+
+      <div id="tabContent"></div>
+    </main>
+
+    <!-- Bottom Navigation (HP) -->
+    <nav class="bottom-nav" id="bottomNav"></nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { callApi, getSessionToken } from './js/api.js';
+    import { loginUser, logoutUser } from './js/auth.js';
+
+    const state = {
+      user: null,
+      loginMode: 'staff',
+      activeTab: 'dashboard',
+      data: {
+        pengaturan: [], santri: [], asatidz: [], absensi: [],
+        bukukendali: [], tagihan: [], bisyaroh: [], bukukas: [],
+        ujian: [], pengumuman: []
+      }
+    };
+
+    const TABS = [
+      { id: 'dashboard', label: 'Beranda', ico: '🏠', mobile: true },
+      { id: 'santri', label: 'Santri', ico: '👦', mobile: true },
+      { id: 'absensi', label: 'Absensi', ico: '📷', mobile: true },
+      { id: 'keuangan', label: 'Keuangan', ico: '💰', mobile: true },
+      { id: 'ujian', label: 'Ujian', ico: '📝', mobile: true },
+      { id: 'asatidz', label: 'Asatidz', ico: '👨‍🏫', mobile: false },
+      { id: 'bisyaroh', label: 'Bisyaroh', ico: '🧾', mobile: false },
+      { id: 'pengumuman', label: 'Info', ico: '📢', mobile: false },
+      { id: 'pengaturan', label: 'Pengaturan', ico: '⚙️', mobile: false }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg, isErr = false) => {
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.background = isErr ? '#9f1239' : '#065f46';
+      el.style.borderColor = isErr ? '#fb7185' : '#34d399';
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    };
+    const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    function detectDeviceLabel() {
+      const w = window.innerWidth;
+      if (w < 768) return `HP (${w}px)`;
+      if (w < 1024) return `Tablet Portrait (${w}px)`;
+      return `Tablet / Laptop (${w}px)`;
+    }
+    window.addEventListener('resize', () => {
+      if ($('deviceBadge')) $('deviceBadge').textContent = detectDeviceLabel();
+    });
+
+    /* ===== LOGIN FLOW ===== */
+    $('modeStaff').onclick = () => {
+      state.loginMode = 'staff';
+      $('modeStaff').classList.add('active');
+      $('modeWali').classList.remove('active');
+      $('lblIdentifier').textContent = 'Username';
+      $('inpIdentifier').placeholder = 'Contoh: waznun atau operator';
+      $('lblSecret').textContent = 'Password';
+    };
+    $('modeWali').onclick = () => {
+      state.loginMode = 'wali';
+      $('modeWali').classList.add('active');
+      $('modeStaff').classList.remove('active');
+      $('lblIdentifier').textContent = 'No. WhatsApp Wali';
+      $('inpIdentifier').placeholder = 'Contoh: 081234567890';
+      $('lblSecret').textContent = 'PIN';
+    };
+
+    $('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      $('loginError').style.display = 'none';
+      $('btnLogin').disabled = true;
+      $('btnLogin').textContent = 'Menghubungkan...';
+      try {
+        const user = await loginUser({
+          mode: state.loginMode,
+          identifier: $('inpIdentifier').value,
+          secret: $('inpSecret').value
+        });
+        localStorage.setItem('tpq_nh_user_v1', JSON.stringify(user));
+        state.user = user;
+        await enterApp();
+      } catch (err) {
+        $('loginError').textContent = err.message || 'Login gagal.';
+        $('loginError').style.display = 'block';
+      } finally {
+        $('btnLogin').disabled = false;
+        $('btnLogin').textContent = 'Masuk';
+      }
+    };
+
+    function doLogout() {
+      logoutUser();
+      localStorage.removeItem('tpq_nh_user_v1');
+      state.user = null;
+      $('app-view').style.display = 'none';
+      $('login-view').style.display = 'grid';
+    }
+    $('btnLogoutDesktop').onclick = doLogout;
+    $('btnLogoutMobile').onclick = doLogout;
+    $('btnToggleRail').onclick = () => $('sidebar').classList.toggle('expanded');
+    $('btnRefresh').onclick = () => loadBootstrap(true);
+
+    async function loadBootstrap(showMsg = false) {
+      $('pageSub').textContent = 'Sinkronisasi data Google Sheets...';
+      try {
+        const data = await callApi('bootstrap.get');
+        state.data = { ...state.data, ...data };
+        renderActiveTab();
+        if (showMsg) toast('Data berhasil diperbarui dari Google Sheets.');
+      } catch (err) {
+        toast(err.message, true);
+        if (/sesi|token/i.test(err.message)) doLogout();
+      }
+    }
+
+    function renderNav() {
+      $('sidebarNav').innerHTML = TABS.map((t) => `
+        <button class="nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
+          <span class="nav-ico">${t.ico}</span>
+          <span class="nav-label">${t.label}</span>
+        </button>
+      `).join('');
+
+      $('bottomNav').innerHTML = TABS.filter((t) => t.mobile).map((t) => `
+        <button class="${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
+          <span class="ico">${t.ico}</span>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.onclick = () => {
+          state.activeTab = btn.dataset.tab;
+          renderNav();
+          renderActiveTab();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      });
+    }
+
+    function renderActiveTab() {
+      const u = state.user;
+      const d = state.data;
+      const tab = TABS.find((t) => t.id === state.activeTab) || TABS[0];
+      $('pageTitle').textContent = `${tab.ico} ${tab.label}`;
+      $('pageSub').textContent = `${u.name} • ${u.role}`;
+      $('sbUser').textContent = `${u.name} (${u.role})`;
+      $('deviceBadge').textContent = detectDeviceLabel();
+
+      const c = $('tabContent');
+      if (state.activeTab === 'dashboard') {
+        const lunas = d.tagihan.filter((x) => x.status === 'Lunas').length;
+        const tunggak = d.tagihan.filter((x) => x.status !== 'Lunas').length;
+        c.innerHTML = `
+          <div class="kpi-grid">
+            <div class="card"><div class="kpi-label">Total Santri</div><div class="kpi-val">${d.santri.length}</div><div class="kpi-sub">Data dari tab Santri</div></div>
+            <div class="card"><div class="kpi-label">Asatidz</div><div class="kpi-val">${d.asatidz.length}</div><div class="kpi-sub">Pengajar aktif</div></div>
+            <div class="card"><div class="kpi-label">Tagihan Lunas</div><div class="kpi-val">${lunas}</div><div class="kpi-sub">${tunggak} belum lunas</div></div>
+            <div class="card"><div class="kpi-label">Rekam Ujian</div><div class="kpi-val">${d.ujian.length}</div><div class="kpi-sub">Munaqosyah &amp; Semester</div></div>
+          </div>
+          <div class="split-grid">
+            <div class="card">
+              <div class="section-head"><h3>Pengumuman Terbaru</h3></div>
+              ${d.pengumuman.length ? d.pengumuman.slice(-5).reverse().map((p) => `
+                <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+                  <strong>${esc(p.judul)}</strong>
+                  <div style="font-size:0.82rem;color:var(--muted);margin-top:3px">${esc(p.isi)}</div>
+                </div>
+              `).join('') : '<p style="color:var(--muted);font-size:0.88rem">Belum ada pengumuman.</p>'}
+            </div>
+            <div class="card">
+              <div class="section-head"><h3>Info Lembaga</h3></div>
+              <div style="font-size:0.88rem;line-height:1.8;color:#e2e8f0">
+                ${d.pengaturan.map((r) => `<div><span style="color:var(--muted)">${esc(r.key)}:</span> <strong>${esc(r.value)}</strong></div>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'santri') {
+        c.innerHTML = `
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-head"><h3>Tambah Santri Baru (NIS Otomatis)</h3></div>
+            <form id="formSantri" class="form-grid">
+              <div class="field"><label>Nama Santri</label><input name="nama_santri" required placeholder="Nama lengkap santri" /></div>
+              <div class="field"><label>Jenis Kelamin</label><select name="jenis_kelamin"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+              <div class="field"><label>Jilid Aktif</label><input name="jilid_aktif" value="Bilqolam 1" /></div>
+              <div class="field"><label>Nama Wali</label><input name="nama_wali" required placeholder="Nama orang tua/wali" /></div>
+              <div class="field"><label>No. WA Wali</label><input name="no_wa_wali" required placeholder="0812..." /></div>
+              <div class="field"><label>Infaq Bulanan</label><input name="nominal_khusus" type="number" value="50000" /></div>
+              <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">+ Simpan Santri</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="section-head"><h3>Daftar Santri (${d.santri.length})</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>NIS</th><th>Nama Santri</th><th>Jilid</th><th>Wali</th><th>No. WA</th><th>Tarif</th></tr></thead>
+                <tbody>
+                  ${d.santri.length ? d.santri.map((s) => `
+                    <tr>
+                      <td><strong>${esc(s.nis)}</strong></td>
+                      <td>${esc(s.nama_santri)}</td>
+                      <td>${esc(s.jilid_aktif)}</td>
+                      <td>${esc(s.nama_wali)}</td>
+                      <td>${esc(s.no_wa_wali)}</td>
+                      <td>${rp(s.nominal_khusus)}</td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="6" style="color:var(--muted)">Belum ada data santri.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        $('formSantri').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = Object.fromEntries(new FormData(e.target).entries());
+          try {
+            const res = await callApi('students.upsert', { student: fd });
+            toast(`Santri tersimpan dengan NIS ${res.nis}`);
+            await loadBootstrap(false);
+          } catch (err) { toast(err.message, true); }
+        };
+      } else if (state.activeTab === 'absensi') {
+        c.innerHTML = `
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-head"><h3>Catat Absensi Cepat</h3></div>
+            <form id="formAbsen" class="form-grid">
+              <div class="field"><label>Tipe</label><select name="tipe"><option value="santri">Santri</option><option value="guru">Asatidz</option></select></div>
+              <div class="field"><label>NIS / ID Guru</label><input name="ref_id" required placeholder="Contoh: 2027.001 atau GURU-001" /></div>
+              <div class="field"><label>Status</label><select name="status"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select></div>
+              <div class="field"><label>Metode</label><select name="metode"><option>Manual</option><option>QR</option></select></div>
+              <div class="field"><label>Sebagai Badal?</label><select name="is_badal"><option value="false">Tidak</option><option value="true">Ya (Badal)</option></select></div>
+              <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">Simpan Absensi</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="section-head"><h3>Riwayat Absensi Terbaru (${d.absensi.length})</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Jam</th><th>Tipe</th><th>Ref ID</th><th>Status</th><th>Metode</th><th>Badal</th></tr></thead>
+                <tbody>
+                  ${d.absensi.slice(-15).reverse().map((a) => `
+                    <tr>
+                      <td>${esc(a.tanggal)}</td><td>${esc(a.jam_scan)}</td><td>${esc(a.tipe)}</td>
+                      <td>${esc(a.ref_id)}</td><td><span class="pill pill-ok">${esc(a.status)}</span></td>
+                      <td>${esc(a.metode)}</td><td>${String(a.is_badal).toUpperCase() === 'TRUE' ? 'Ya' : '-'}</td>
+                    </tr>
+                  `).join('') || '<tr><td colspan="7" style="color:var(--muted)">Belum ada absensi tercatat.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        $('formAbsen').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = Object.fromEntries(new FormData(e.target).entries());
+          fd.is_badal = fd.is_badal === 'true';
+          try {
+            await callApi('attendance.record', { records: [fd] });
+            toast('Absensi berhasil disimpan.');
+            await loadBootstrap(false);
+          } catch (err) { toast(err.message, true); }
+        };
+      } else if (state.activeTab === 'keuangan') {
+        c.innerHTML = `
+          <div class="card">
+            <div class="section-head"><h3>Daftar Tagihan &amp; Verifikasi (${d.tagihan.length})</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID Tagihan</th><th>NIS</th><th>Periode</th><th>Jenis</th><th>Nominal</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody>
+                  ${d.tagihan.length ? d.tagihan.map((t) => `
+                    <tr>
+                      <td>${esc(t.tagihan_id)}</td><td>${esc(t.nis)}</td><td>${esc(t.periode)}</td>
+                      <td>${esc(t.jenis)}</td><td>${rp(t.nominal)}</td>
+                      <td><span class="pill ${t.status === 'Lunas' ? 'pill-ok' : 'pill-warn'}">${esc(t.status || 'Belum Lunas')}</span></td>
+                      <td>${t.status === 'Lunas' ? esc(t.no_kwitansi || 'Lunas') : `<button class="btn-emerald" data-verify="${esc(t.tagihan_id)}">Verifikasi</button>`}</td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada data tagihan.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        c.querySelectorAll('[data-verify]').forEach((b) => {
+          b.onclick = async () => {
+            try {
+              const res = await callApi('finance.verify', { tagihan_id: b.dataset.verify });
+              toast(`Terverifikasi! No. Kwitansi: ${res.no_kwitansi}`);
+              await loadBootstrap(false);
+            } catch (err) { toast(err.message, true); }
+          };
+        });
+      } else if (state.activeTab === 'ujian') {
+        c.innerHTML = `
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-head"><h3>Input Nilai Munaqosyah &amp; Ujian Semester</h3></div>
+            <form id="formUjian" class="form-grid">
+              <div class="field"><label>NIS Santri</label><input name="nis" required placeholder="2027.001" /></div>
+              <div class="field"><label>Jenis Ujian</label><select name="jenis_ujian"><option>Munaqosyah</option><option>UTS</option><option>UAS</option></select></div>
+              <div class="field"><label>Semester</label><input name="semester" value="Ganjil 2026/2027" /></div>
+              <div class="field"><label>Mapel / Aspek</label><input name="mapel_atau_aspek" required placeholder="Tajwid / Fashohah / Tahfidz" /></div>
+              <div class="field"><label>Nilai (0–100)</label><input name="nilai" type="number" min="0" max="100" required /></div>
+              <div class="field"><label>Predikat</label><select name="predikat"><option>Mumtaz</option><option>Jayyid Jiddan</option><option>Jayyid</option><option>Maqbul</option></select></div>
+              <div class="field"><label>Status</label><select name="status_lulus"><option>Lulus</option><option>Mengulang</option><option>Proses</option></select></div>
+              <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">+ Simpan Nilai</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="section-head"><h3>Rekap Nilai Ujian (${d.ujian.length})</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>NIS</th><th>Jenis</th><th>Semester</th><th>Aspek/Mapel</th><th>Nilai</th><th>Predikat</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${d.ujian.length ? d.ujian.slice(-20).reverse().map((x) => `
+                    <tr>
+                      <td>${esc(x.nis)}</td><td>${esc(x.jenis_ujian)}</td><td>${esc(x.semester)}</td>
+                      <td>${esc(x.mapel_atau_aspek)}</td><td><strong>${esc(x.nilai)}</strong></td>
+                      <td>${esc(x.predikat)}</td><td><span class="pill pill-ok">${esc(x.status_lulus)}</span></td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada nilai ujian.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        $('formUjian').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = Object.fromEntries(new FormData(e.target).entries());
+          try {
+            await callApi('exams.saveScores', { scores: [fd] });
+            toast('Nilai ujian berhasil disimpan ke Google Sheets.');
+            await loadBootstrap(false);
+          } catch (err) { toast(err.message, true); }
+        };
+      } else if (state.activeTab === 'asatidz') {
+        c.innerHTML = `
+          <div class="card">
+            <div class="section-head"><h3>Data Asatidz (${d.asatidz.length})</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Nama Guru</th><th>Jabatan</th><th>Gaji Pokok</th><th>Per Hadir</th><th>Badal</th></tr></thead>
+                <tbody>
+                  ${d.asatidz.map((g) => `
+                    <tr>
+                      <td>${esc(g.guru_id)}</td><td><strong>${esc(g.nama_guru)}</strong></td><td>${esc(g.jabatan)}</td>
+                      <td>${rp(g.gaji_pokok)}</td><td>${rp(g.tarif_per_hadir)}</td><td>${rp(g.tarif_badal)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'bisyaroh') {
+        c.innerHTML = `
+          <div class="card">
+            <div class="section-head"><h3>Rekap Bisyaroh (${d.bisyaroh.length})</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Periode</th><th>ID Guru</th><th>Gaji Pokok</th><th>Hadir QR</th><th>Badal</th><th>Total Bersih</th><th>Status</th></tr></thead>
+                <tbody>
+                  ${d.bisyaroh.length ? d.bisyaroh.map((b) => `
+                    <tr>
+                      <td>${esc(b.periode)}</td><td>${esc(b.guru_id)}</td><td>${rp(b.gaji_pokok)}</td>
+                      <td>${esc(b.jml_hadir_qr)}</td><td>${esc(b.jml_badal)}</td>
+                      <td><strong>${rp(b.total_bersih)}</strong></td><td><span class="pill pill-warn">${esc(b.status)}</span></td>
+                    </tr>
+                  `).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada data bisyaroh periode ini.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'pengumuman') {
+        c.innerHTML = `
+          <div class="card">
+            <div class="section-head"><h3>Daftar Pengumuman (${d.pengumuman.length})</h3></div>
+            ${d.pengumuman.length ? d.pengumuman.map((p) => `
+              <div style="padding:12px 0;border-bottom:1px solid var(--border)">
+                <strong>${esc(p.judul)}</strong> <span class="pill pill-ok" style="margin-left:6px">${esc(p.kategori || 'Info')}</span>
+                <p style="font-size:0.88rem;color:#cbd5e1;margin-top:4px">${esc(p.isi)}</p>
+              </div>
+            `).join('') : '<p style="color:var(--muted);font-size:0.88rem">Belum ada pengumuman di tab Pengumuman Google Sheets.</p>'}
+          </div>
+        `;
+      } else if (state.activeTab === 'pengaturan') {
+        c.innerHTML = `
+          <div class="card">
+            <div class="section-head"><h3>Pengaturan Sistem (dari Google Sheets)</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Kunci (Key)</th><th>Nilai (Value)</th><th>Diperbarui</th></tr></thead>
+                <tbody>
+                  ${d.pengaturan.map((r) => `<tr><td><strong>${esc(r.key)}</strong></td><td>${esc(r.value)}</td><td>${esc(r.updated_at)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function enterApp() {
+      $('login-view').style.display = 'none';
+      $('app-view').style.display = 'block';
+      renderNav();
+      await loadBootstrap(false);
+    }
+
+    // Auto-restore sesi jika sudah pernah login
+    const savedUser = localStorage.getItem('tpq_nh_user_v1');
+    if (getSessionToken() && savedUser) {
+      try {
+        state.user = JSON.parse(savedUser);
+        enterApp();
+      } catch {
+        doLogout();
+      }
+    }
+  </script>
+</body>
+</html>
