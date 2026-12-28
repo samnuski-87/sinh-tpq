@@ -9,8 +9,7 @@
   <style>
     :root {
       --bg-deep: #0b1230;
-      --bg-panel: rgba(20, 30, 70, 0.78);
-      --bg-card: rgba(255, 255, 255, 0.06);
+      --bg-panel: rgba(20, 30, 70, 0.80);
       --border: rgba(255, 255, 255, 0.12);
       --gold: #e2c275;
       --emerald: #10b981;
@@ -37,6 +36,7 @@
 
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; border: 0; }
+    a { color: inherit; text-decoration: none; }
 
     /* ===== LOGIN VIEW ===== */
     #login-view {
@@ -68,119 +68,99 @@
       justify-content: center;
       gap: 14px;
     }
-    .login-brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .login-brand { display: flex; align-items: center; gap: 14px; }
     .login-brand img {
       width: 60px; height: 60px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--gold);
-      background: #fff;
+      border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--gold); background: #fff;
     }
     .login-hero h1 { font-size: 1.55rem; line-height: 1.2; color: var(--gold); }
     .login-hero p { color: #cbd5e1; font-size: 0.95rem; line-height: 1.5; }
     .login-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
     .badge {
-      font-size: 0.75rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid var(--border);
-      color: #e2e8f0;
+      font-size: 0.75rem; padding: 5px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #e2e8f0;
     }
     .login-form { padding: 32px 26px; display: flex; flex-direction: column; gap: 14px; }
     .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: rgba(0,0,0,0.28);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: rgba(0,0,0,0.28); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
     }
     .mode-switch button {
-      padding: 10px;
-      border-radius: 9px;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.9rem;
+      padding: 10px; border-radius: 9px; background: transparent;
+      color: var(--muted); font-weight: 600; font-size: 0.9rem;
     }
     .mode-switch button.active {
-      background: linear-gradient(135deg, var(--emerald), #059669);
-      color: #fff;
+      background: linear-gradient(135deg, var(--emerald), #059669); color: #fff;
     }
     .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
     .field input, .field select, .field textarea {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(0,0,0,0.28);
-      border: 1px solid var(--border);
-      outline: none;
+      width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px;
+      background: rgba(0,0,0,0.28); border: 1px solid var(--border); outline: none;
     }
-    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
+    .field input:focus, .field select:focus { border-color: var(--gold); }
     .btn-primary {
-      min-height: 46px;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--gold), #c8a24d);
-      color: #0b1230;
+      min-height: 46px; padding: 10px 18px; border-radius: 12px;
+      font-weight: 700; background: linear-gradient(135deg, var(--gold), #c8a24d); color: #0b1230;
     }
     .btn-emerald {
-      min-height: 42px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-      background: linear-gradient(135deg, var(--emerald), #059669);
-      color: #fff;
+      min-height: 40px; padding: 8px 14px; border-radius: 10px;
+      font-weight: 600; background: linear-gradient(135deg, var(--emerald), #059669); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-ghost {
-      min-height: 40px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid var(--border);
-      color: #e2e8f0;
+      min-height: 40px; padding: 8px 12px; border-radius: 10px;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #e2e8f0;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-warn {
+      min-height: 36px; padding: 6px 10px; border-radius: 9px;
+      background: rgba(226,194,117,0.2); border: 1px solid rgba(226,194,117,0.45);
+      color: #fde68a; font-size: 0.8rem; font-weight: 600;
+    }
+    .btn-danger {
+      min-height: 36px; padding: 6px 10px; border-radius: 9px;
+      background: rgba(251,113,133,0.18); border: 1px solid rgba(251,113,133,0.45);
+      color: #fecdd3; font-size: 0.8rem; font-weight: 600;
     }
     .error-box {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(251,113,133,0.16);
-      border: 1px solid rgba(251,113,133,0.4);
-      color: #fecdd3;
-      font-size: 0.86rem;
-      display: none;
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(251,113,133,0.16); border: 1px solid rgba(251,113,133,0.4);
+      color: #fecdd3; font-size: 0.86rem; display: none;
     }
 
-    /* ===== APP SHELL (RESPONSIVE HP / TABLET / DESKTOP) ===== */
+    /* ===== APP SHELL ===== */
     #app-view { display: none; min-height: 100vh; }
 
-    /* Sidebar (Tablet & Desktop) */
     .sidebar {
       display: none;
       position: fixed;
       top: 0; left: 0; bottom: 0;
       width: var(--sidebar-w);
-      background: rgba(11, 18, 48, 0.92);
+      background: rgba(11, 18, 48, 0.96);
       backdrop-filter: blur(16px);
       border-right: 1px solid var(--border);
       padding: 18px 12px;
       flex-direction: column;
-      z-index: 40;
-      transition: width 0.2s ease;
+      z-index: 60;
+      transition: width 0.2s ease, transform 0.2s ease;
     }
-    .sb-head {
+    .sidebar.mobile-open {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 8px 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
+      width: 268px;
+      box-shadow: 16px 0 48px rgba(0,0,0,0.65);
+    }
+    .sb-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 50;
+    }
+    .sb-backdrop.show { display: block; }
+
+    .sb-head {
+      display: flex; align-items: center; gap: 10px;
+      padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
     }
     .sb-head img { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--gold); background: #fff; }
     .sb-title { overflow: hidden; white-space: nowrap; }
@@ -188,32 +168,25 @@
     .sb-title span { font-size: 0.72rem; color: var(--muted); }
     .nav-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
     .nav-btn {
-      width: 100%;
-      min-height: 44px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: transparent;
-      color: #cbd5e1;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-align: left;
-      font-size: 0.9rem;
-      font-weight: 500;
+      width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px;
+      background: transparent; color: #cbd5e1;
+      display: flex; align-items: center; gap: 12px; text-align: left;
+      font-size: 0.9rem; font-weight: 500;
     }
     .nav-btn:hover { background: rgba(255,255,255,0.06); }
     .nav-btn.active {
       background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(56,189,248,0.16));
-      color: #fff;
-      border: 1px solid rgba(16,185,129,0.45);
+      color: #fff; border: 1px solid rgba(16,185,129,0.45);
     }
     .nav-ico { width: 22px; text-align: center; font-size: 1.1rem; flex-shrink: 0; }
     .sb-foot { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 
-    /* Tablet Portrait Icon Rail (768–1023px) */
+    #btnMobileMenu { display: inline-flex; }
     @media (min-width: 768px) {
       .sidebar { display: flex; }
+      .sb-backdrop { display: none !important; }
       .bottom-nav { display: none !important; }
+      #btnMobileMenu { display: none !important; }
       .main-area { margin-left: var(--sidebar-w); padding-bottom: 32px; }
     }
     @media (min-width: 768px) and (max-width: 1023px) {
@@ -228,89 +201,48 @@
 
     /* Bottom Navigation (HP < 768px) */
     .bottom-nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      height: 68px;
-      background: rgba(11, 18, 48, 0.96);
-      backdrop-filter: blur(16px);
+      position: fixed; left: 0; right: 0; bottom: 0; height: 68px;
+      background: rgba(11, 18, 48, 0.96); backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      z-index: 40;
-      padding-bottom: env(safe-area-inset-bottom);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      z-index: 40; padding-bottom: env(safe-area-inset-bottom);
     }
     .bottom-nav button {
-      background: transparent;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 0.7rem;
-      min-height: 44px;
+      background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 0.7rem; min-height: 44px;
     }
     .bottom-nav button.active { color: var(--gold); font-weight: 700; }
     .bottom-nav .ico { font-size: 1.2rem; }
 
     /* Topbar & Content */
-    .main-area {
-      min-height: 100vh;
-      padding: 16px 16px 92px;
-      transition: margin-left 0.2s ease;
-    }
+    .main-area { min-height: 100vh; padding: 14px 14px 92px; transition: margin-left 0.2s ease; }
     @media (min-width: 768px) { .main-area { padding: 20px 24px 36px; } }
 
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px 16px; margin-bottom: 18px; flex-wrap: wrap;
     }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
     .topbar h2 { font-size: 1.15rem; color: var(--gold); }
     .topbar-sub { font-size: 0.8rem; color: var(--muted); }
     .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .device-pill {
-      font-size: 0.72rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56,189,248,0.16);
-      border: 1px solid rgba(56,189,248,0.35);
-      color: #bae6fd;
-    }
 
     /* Cards & Grids */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
     @media (min-width: 1024px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      backdrop-filter: blur(12px);
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; backdrop-filter: blur(12px);
     }
     .kpi-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
     .kpi-val { font-size: 1.55rem; font-weight: 800; color: #fff; }
     .kpi-sub { font-size: 0.74rem; color: var(--emerald); margin-top: 4px; }
 
     .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
     }
     .section-head h3 { font-size: 1rem; color: var(--gold); }
 
@@ -320,48 +252,30 @@
     th { color: var(--gold); font-weight: 600; background: rgba(0,0,0,0.2); }
     tr:hover td { background: rgba(255,255,255,0.03); }
 
-    .pill {
-      display: inline-block;
-      font-size: 0.74rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
+    .pill { display: inline-block; font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
     .pill-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
     .pill-warn { background: rgba(226,194,117,0.2); color: #fde68a; }
     .pill-err { background: rgba(251,113,133,0.2); color: #fecdd3; }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 768px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 1024px) { .form-grid { grid-template-columns: repeat(3, 1fr); } }
 
-    .split-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
+    .split-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 1024px) { .split-grid { grid-template-columns: 1fr 1fr; } }
 
+    .kelas-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .kelas-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1200px) { .kelas-grid { grid-template-columns: repeat(3, 1fr); } }
+
     .toast {
-      position: fixed;
-      right: 16px;
-      bottom: 80px;
-      background: #065f46;
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 12px;
-      border: 1px solid #34d399;
+      position: fixed; right: 16px; bottom: 80px;
+      background: #065f46; color: #fff; padding: 12px 16px;
+      border-radius: 12px; border: 1px solid #34d399;
       box-shadow: 0 10px 28px rgba(0,0,0,0.4);
-      z-index: 90;
-      display: none;
-      font-size: 0.88rem;
+      z-index: 90; display: none; font-size: 0.88rem;
     }
     @media (min-width: 768px) { .toast { bottom: 20px; } }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -377,11 +291,10 @@
             <div style="font-size:0.85rem;color:#cbd5e1">Sistem Informasi Nurul Hikmah</div>
           </div>
         </div>
-        <p>Portal terpadu operasional TPQ Nurul Hikmah — Absensi, Data Santri &amp; Asatidz, Infaq Syahriyah, Munaqosyah, Ujian Semester, Rapor &amp; Sertifikat.</p>
+        <p>Portal terpadu operasional TPQ Nurul Hikmah — Absensi, Santri, Kelas Halaqoh, Asatidz, Infaq Syahriyah, Munaqosyah, Ujian Semester, Bisyaroh &amp; Kelola Akses.</p>
         <div class="login-badges">
           <span class="badge">Izin Ops: 411235731273</span>
-          <span class="badge">Responsif HP &amp; Tablet</span>
-          <span class="badge">Live Google Sheets</span>
+          <span class="badge">TPQ Nurul Hikmah Al-Ansori</span>
         </div>
       </div>
 
@@ -409,7 +322,7 @@
 
   <!-- ===== HALAMAN UTAMA APLIKASI ===== -->
   <div id="app-view">
-    <!-- Sidebar (Tablet & Desktop) -->
+    <div class="sb-backdrop" id="sbBackdrop"></div>
     <aside class="sidebar" id="sidebar">
       <div class="sb-head">
         <img src="./assets/logo-tpq.png" alt="Logo" onerror="this.style.display='none'" />
@@ -430,16 +343,17 @@
       </div>
     </aside>
 
-    <!-- Konten Utama -->
     <main class="main-area">
       <header class="topbar">
-        <div>
-          <h2 id="pageTitle">Dashboard</h2>
-          <div class="topbar-sub" id="pageSub">Memuat data...</div>
+        <div class="topbar-left">
+          <button class="btn-ghost" id="btnMobileMenu" aria-label="Buka Menu">☰</button>
+          <div>
+            <h2 id="pageTitle">Beranda</h2>
+            <div class="topbar-sub" id="pageSub">Memuat data...</div>
+          </div>
         </div>
         <div class="topbar-actions">
-          <span class="device-pill" id="deviceBadge">Tablet</span>
-          <button class="btn-ghost" id="btnRefresh" title="Muat ulang data dari Google Sheets">↻ Refresh</button>
+          <button class="btn-ghost" id="btnRefresh" title="Muat ulang data">↻ Refresh</button>
           <button class="btn-ghost" id="btnLogoutMobile" style="color:#fda4af">Keluar</button>
         </div>
       </header>
@@ -447,7 +361,6 @@
       <div id="tabContent"></div>
     </main>
 
-    <!-- Bottom Navigation (HP) -->
     <nav class="bottom-nav" id="bottomNav"></nav>
   </div>
 
@@ -461,24 +374,13 @@
       user: null,
       loginMode: 'staff',
       activeTab: 'dashboard',
+      usersList: [],
       data: {
-        pengaturan: [], santri: [], asatidz: [], absensi: [],
+        pengaturan: [], santri: [], asatidz: [], kelas: [], absensi: [],
         bukukendali: [], tagihan: [], bisyaroh: [], bukukas: [],
         ujian: [], pengumuman: []
       }
     };
-
-    const TABS = [
-      { id: 'dashboard', label: 'Beranda', ico: '🏠', mobile: true },
-      { id: 'santri', label: 'Santri', ico: '👦', mobile: true },
-      { id: 'absensi', label: 'Absensi', ico: '📷', mobile: true },
-      { id: 'keuangan', label: 'Keuangan', ico: '💰', mobile: true },
-      { id: 'ujian', label: 'Ujian', ico: '📝', mobile: true },
-      { id: 'asatidz', label: 'Asatidz', ico: '👨‍🏫', mobile: false },
-      { id: 'bisyaroh', label: 'Bisyaroh', ico: '🧾', mobile: false },
-      { id: 'pengumuman', label: 'Info', ico: '📢', mobile: false },
-      { id: 'pengaturan', label: 'Pengaturan', ico: '⚙️', mobile: false }
-    ];
 
     const $ = (id) => document.getElementById(id);
     const toast = (msg, isErr = false) => {
@@ -488,22 +390,55 @@
       el.style.borderColor = isErr ? '#fb7185' : '#34d399';
       el.style.display = 'block';
       clearTimeout(el._t);
-      el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
     };
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const waLink = (wa, text = '') => {
+      let d = String(wa || '').replace(/\D/g, '');
+      if (d.startsWith('0')) d = '62' + d.slice(1);
+      if (d && !d.startsWith('62')) d = '62' + d;
+      if (!d) return '';
+      return `https://wa.me/${d}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+    };
 
-    function detectDeviceLabel() {
-      const w = window.innerWidth;
-      if (w < 768) return `HP (${w}px)`;
-      if (w < 1024) return `Tablet Portrait (${w}px)`;
-      return `Tablet / Laptop (${w}px)`;
+    function getVisibleTabs() {
+      const u = state.user || {};
+      const isWali = u.mode === 'wali';
+      const isSuper = Boolean(u.is_super_admin);
+      const base = [
+        { id: 'dashboard', label: 'Beranda', ico: '🏠', mobile: true },
+        { id: 'kelas', label: 'Kelas', ico: '🏫', mobile: true },
+        { id: 'santri', label: 'Santri', ico: '👦', mobile: !isWali },
+        { id: 'absensi', label: 'Absensi', ico: '📷', mobile: !isWali },
+        { id: 'keuangan', label: 'Keuangan', ico: '💰', mobile: true },
+        { id: 'ujian', label: 'Ujian', ico: '📝', mobile: isWali },
+        { id: 'asatidz', label: 'Asatidz', ico: '👨‍🏫', mobile: false },
+        { id: 'bisyaroh', label: 'Bisyaroh', ico: '🧾', mobile: false },
+        { id: 'pengumuman', label: 'Info', ico: '📢', mobile: isWali },
+        { id: 'pengaturan', label: 'Pengaturan', ico: '⚙️', mobile: false }
+      ];
+      if (isWali) {
+        return base.filter((t) => ['dashboard', 'kelas', 'keuangan', 'ujian', 'pengumuman'].includes(t.id));
+      }
+      if (isSuper) {
+        base.splice(9, 0, { id: 'users', label: 'Kelola Akses', ico: '🔐', mobile: false });
+      }
+      return base;
     }
-    window.addEventListener('resize', () => {
-      if ($('deviceBadge')) $('deviceBadge').textContent = detectDeviceLabel();
-    });
 
-    /* ===== LOGIN FLOW ===== */
+    function openMobileMenu() {
+      $('sidebar').classList.add('mobile-open');
+      $('sbBackdrop').classList.add('show');
+    }
+    function closeMobileMenu() {
+      $('sidebar').classList.remove('mobile-open');
+      $('sbBackdrop').classList.remove('show');
+    }
+    $('btnMobileMenu').onclick = openMobileMenu;
+    $('sbBackdrop').onclick = closeMobileMenu;
+
+    /* ===== LOGIN ===== */
     $('modeStaff').onclick = () => {
       state.loginMode = 'staff';
       $('modeStaff').classList.add('active');
@@ -534,6 +469,7 @@
         });
         localStorage.setItem('tpq_nh_user_v1', JSON.stringify(user));
         state.user = user;
+        state.activeTab = 'dashboard';
         await enterApp();
       } catch (err) {
         $('loginError').textContent = err.message || 'Login gagal.';
@@ -548,6 +484,7 @@
       logoutUser();
       localStorage.removeItem('tpq_nh_user_v1');
       state.user = null;
+      closeMobileMenu();
       $('app-view').style.display = 'none';
       $('login-view').style.display = 'grid';
     }
@@ -561,8 +498,14 @@
       try {
         const data = await callApi('bootstrap.get');
         state.data = { ...state.data, ...data };
+        if (state.user?.is_super_admin) {
+          try {
+            const uRes = await callApi('users.list');
+            state.usersList = uRes.users || [];
+          } catch {}
+        }
         renderActiveTab();
-        if (showMsg) toast('Data berhasil diperbarui dari Google Sheets.');
+        if (showMsg) toast('Data berhasil diperbarui.');
       } catch (err) {
         toast(err.message, true);
         if (/sesi|token/i.test(err.message)) doLogout();
@@ -570,14 +513,15 @@
     }
 
     function renderNav() {
-      $('sidebarNav').innerHTML = TABS.map((t) => `
+      const tabs = getVisibleTabs();
+      $('sidebarNav').innerHTML = tabs.map((t) => `
         <button class="nav-btn ${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
           <span class="nav-ico">${t.ico}</span>
           <span class="nav-label">${t.label}</span>
         </button>
       `).join('');
 
-      $('bottomNav').innerHTML = TABS.filter((t) => t.mobile).map((t) => `
+      $('bottomNav').innerHTML = tabs.filter((t) => t.mobile).slice(0, 5).map((t) => `
         <button class="${state.activeTab === t.id ? 'active' : ''}" data-tab="${t.id}">
           <span class="ico">${t.ico}</span>
           <span>${t.label}</span>
@@ -587,6 +531,7 @@
       document.querySelectorAll('[data-tab]').forEach((btn) => {
         btn.onclick = () => {
           state.activeTab = btn.dataset.tab;
+          closeMobileMenu();
           renderNav();
           renderActiveTab();
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -597,20 +542,25 @@
     function renderActiveTab() {
       const u = state.user;
       const d = state.data;
-      const tab = TABS.find((t) => t.id === state.activeTab) || TABS[0];
+      const isWali = u.mode === 'wali';
+      const isSuper = Boolean(u.is_super_admin);
+      const isPriv = isSuper || ['Operator', 'Ketua Yayasan', 'Bendahara', 'Kepala TPQ'].includes(u.role);
+      const tabs = getVisibleTabs();
+      const tab = tabs.find((t) => t.id === state.activeTab) || tabs[0];
+
       $('pageTitle').textContent = `${tab.ico} ${tab.label}`;
       $('pageSub').textContent = `${u.name} • ${u.role}`;
       $('sbUser').textContent = `${u.name} (${u.role})`;
-      $('deviceBadge').textContent = detectDeviceLabel();
 
       const c = $('tabContent');
+
       if (state.activeTab === 'dashboard') {
         const lunas = d.tagihan.filter((x) => x.status === 'Lunas').length;
         const tunggak = d.tagihan.filter((x) => x.status !== 'Lunas').length;
         c.innerHTML = `
           <div class="kpi-grid">
-            <div class="card"><div class="kpi-label">Total Santri</div><div class="kpi-val">${d.santri.length}</div><div class="kpi-sub">Data dari tab Santri</div></div>
-            <div class="card"><div class="kpi-label">Asatidz</div><div class="kpi-val">${d.asatidz.length}</div><div class="kpi-sub">Pengajar aktif</div></div>
+            <div class="card"><div class="kpi-label">Total Santri</div><div class="kpi-val">${d.santri.length}</div><div class="kpi-sub">Data aktif</div></div>
+            <div class="card"><div class="kpi-label">Kelas Halaqoh</div><div class="kpi-val">${d.kelas.length}</div><div class="kpi-sub">${d.asatidz.length} Asatidz</div></div>
             <div class="card"><div class="kpi-label">Tagihan Lunas</div><div class="kpi-val">${lunas}</div><div class="kpi-sub">${tunggak} belum lunas</div></div>
             <div class="card"><div class="kpi-label">Rekam Ujian</div><div class="kpi-val">${d.ujian.length}</div><div class="kpi-sub">Munaqosyah &amp; Semester</div></div>
           </div>
@@ -632,13 +582,82 @@
             </div>
           </div>
         `;
+      } else if (state.activeTab === 'kelas') {
+        const guruOpts = d.asatidz.map((g) =>
+          `<option value="${esc(g.guru_id)}" data-nama="${esc(g.nama_guru)}" data-wa="${esc(g.no_wa || '')}">${esc(g.nama_guru)} (${esc(g.guru_id)})</option>`
+        ).join('');
+
+        c.innerHTML = `
+          ${!isWali ? `
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-head"><h3>+ Buat Kelas Halaqoh &amp; Wali Kelas</h3></div>
+            <form id="formKelas" class="form-grid">
+              <div class="field"><label>Nama Kelas / Halaqoh</label><input name="nama_kelas" required placeholder="Contoh: Bilqolam 1 - Putra" /></div>
+              <div class="field"><label>Jilid / Level</label><input name="jilid_level" placeholder="Bilqolam 1" /></div>
+              <div class="field">
+                <label>Pilih Wali Kelas</label>
+                <select name="guru_id" id="selWaliKelas">
+                  <option value="">-- Pilih Pengajar --</option>
+                  ${guruOpts}
+                </select>
+              </div>
+              <div class="field"><label>Nama Wali Kelas</label><input name="nama_wali_kelas" id="inpNamaWaliKelas" required placeholder="Otomatis terisi / ketik manual" /></div>
+              <div class="field"><label>No. WA Wali Kelas</label><input name="no_wa_wali_kelas" id="inpWaWaliKelas" required placeholder="0812..." /></div>
+              <div class="field"><label>Jadwal</label><input name="jadwal" placeholder="Senin–Sabtu 15.30–17.00" /></div>
+              <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">+ Simpan Kelas</button></div>
+            </form>
+          </div>` : ''}
+
+          <div class="kelas-grid">
+            ${d.kelas.length ? d.kelas.map((k) => {
+              const jmlSantri = d.santri.filter((s) => String(s.kelas_id) === String(k.kelas_id)).length;
+              const linkWa = waLink(k.no_wa_wali_kelas, `Assalamu'alaikum Ustadz/ah ${k.nama_wali_kelas}, saya wali santri dari kelas ${k.nama_kelas}.`);
+              return `
+                <div class="card" style="display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+                    <div>
+                      <strong style="font-size:1.05rem;color:var(--gold)">${esc(k.nama_kelas)}</strong>
+                      <div style="font-size:0.8rem;color:var(--muted)">${esc(k.kelas_id)} • ${esc(k.jilid_level || '-')}</div>
+                    </div>
+                    <span class="pill pill-ok">${jmlSantri} Santri</span>
+                  </div>
+                  <div style="font-size:0.86rem;line-height:1.6">
+                    <div>Wali Kelas: <strong>${esc(k.nama_wali_kelas || '-')}</strong></div>
+                    <div style="color:var(--muted)">Jadwal: ${esc(k.jadwal || '-')}</div>
+                  </div>
+                  ${linkWa ? `<a class="btn-emerald" href="${linkWa}" target="_blank" rel="noopener">💬 Hubungi Wali Kelas (WA)</a>` : `<span style="font-size:0.8rem;color:var(--muted)">No. WA wali kelas belum diisi.</span>`}
+                </div>
+              `;
+            }).join('') : '<div class="card"><p style="color:var(--muted)">Belum ada kelas halaqoh. Silakan tambahkan kelas di atas.</p></div>'}
+          </div>
+        `;
+        if (!isWali) {
+          $('selWaliKelas').onchange = (e) => {
+            const opt = e.target.selectedOptions[0];
+            if (opt && opt.value) {
+              $('inpNamaWaliKelas').value = opt.dataset.nama || '';
+              $('inpWaWaliKelas').value = opt.dataset.wa || '';
+            }
+          };
+          $('formKelas').onsubmit = async (e) => {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            try {
+              const res = await callApi('classes.upsert', { kelas: fd });
+              toast(`Kelas tersimpan (${res.kelas_id}).`);
+              await loadBootstrap(false);
+            } catch (err) { toast(err.message, true); }
+          };
+        }
       } else if (state.activeTab === 'santri') {
+        const kelasOpts = d.kelas.map((k) => `<option value="${esc(k.kelas_id)}">${esc(k.nama_kelas)}</option>`).join('');
         c.innerHTML = `
           <div class="card" style="margin-bottom:16px">
             <div class="section-head"><h3>Tambah Santri Baru (NIS Otomatis)</h3></div>
             <form id="formSantri" class="form-grid">
               <div class="field"><label>Nama Santri</label><input name="nama_santri" required placeholder="Nama lengkap santri" /></div>
               <div class="field"><label>Jenis Kelamin</label><select name="jenis_kelamin"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+              <div class="field"><label>Kelas Halaqoh</label><select name="kelas_id"><option value="">-- Belum Ditetapkan --</option>${kelasOpts}</select></div>
               <div class="field"><label>Jilid Aktif</label><input name="jilid_aktif" value="Bilqolam 1" /></div>
               <div class="field"><label>Nama Wali</label><input name="nama_wali" required placeholder="Nama orang tua/wali" /></div>
               <div class="field"><label>No. WA Wali</label><input name="no_wa_wali" required placeholder="0812..." /></div>
@@ -650,18 +669,22 @@
             <div class="section-head"><h3>Daftar Santri (${d.santri.length})</h3></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>NIS</th><th>Nama Santri</th><th>Jilid</th><th>Wali</th><th>No. WA</th><th>Tarif</th></tr></thead>
+                <thead><tr><th>NIS</th><th>Nama Santri</th><th>Kelas</th><th>Jilid</th><th>Wali</th><th>No. WA</th><th>Tarif</th></tr></thead>
                 <tbody>
-                  ${d.santri.length ? d.santri.map((s) => `
-                    <tr>
-                      <td><strong>${esc(s.nis)}</strong></td>
-                      <td>${esc(s.nama_santri)}</td>
-                      <td>${esc(s.jilid_aktif)}</td>
-                      <td>${esc(s.nama_wali)}</td>
-                      <td>${esc(s.no_wa_wali)}</td>
-                      <td>${rp(s.nominal_khusus)}</td>
-                    </tr>
-                  `).join('') : '<tr><td colspan="6" style="color:var(--muted)">Belum ada data santri.</td></tr>'}
+                  ${d.santri.length ? d.santri.map((s) => {
+                    const kls = d.kelas.find((k) => String(k.kelas_id) === String(s.kelas_id));
+                    return `
+                      <tr>
+                        <td><strong>${esc(s.nis)}</strong></td>
+                        <td>${esc(s.nama_santri)}</td>
+                        <td>${esc(kls ? kls.nama_kelas : (s.kelas_id || '-'))}</td>
+                        <td>${esc(s.jilid_aktif)}</td>
+                        <td>${esc(s.nama_wali)}</td>
+                        <td>${esc(s.no_wa_wali)}</td>
+                        <td>${rp(s.nominal_khusus)}</td>
+                      </tr>
+                    `;
+                  }).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada data santri.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -676,13 +699,155 @@
             await loadBootstrap(false);
           } catch (err) { toast(err.message, true); }
         };
+      } else if (state.activeTab === 'asatidz') {
+        c.innerHTML = `
+          ${isPriv ? `
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-head"><h3>+ Tambah Pengajar (Asatidz)</h3></div>
+            <form id="formGuru" class="form-grid">
+              <div class="field"><label>Nama Lengkap Guru</label><input name="nama_guru" required placeholder="Contoh: Ust. Ahmad Fauzi" /></div>
+              <div class="field"><label>Jabatan</label><input name="jabatan" value="Pengajar" /></div>
+              <div class="field"><label>Kelas Diampu</label><input name="kelas_diampu" placeholder="Bilqolam 1" /></div>
+              <div class="field"><label>No. WhatsApp</label><input name="no_wa" required placeholder="0812..." /></div>
+              <div class="field"><label>Gaji Pokok</label><input name="gaji_pokok" type="number" value="50000" /></div>
+              <div class="field"><label>Tarif per Hadir</label><input name="tarif_per_hadir" type="number" value="5000" /></div>
+              <div class="field"><label>Tarif Badal</label><input name="tarif_badal" type="number" value="5000" /></div>
+              <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">+ Simpan Pengajar</button></div>
+            </form>
+          </div>` : ''}
+          <div class="card">
+            <div class="section-head"><h3>Data Asatidz (${d.asatidz.length})</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Nama Guru</th><th>Jabatan</th><th>Kelas</th><th>No. WA</th><th>Gaji Pokok</th><th>Per Hadir</th><th>Badal</th></tr></thead>
+                <tbody>
+                  ${d.asatidz.map((g) => {
+                    const lwa = waLink(g.no_wa);
+                    return `
+                      <tr>
+                        <td>${esc(g.guru_id)}</td>
+                        <td><strong>${esc(g.nama_guru)}</strong></td>
+                        <td>${esc(g.jabatan)}</td>
+                        <td>${esc(g.kelas_diampu || '-')}</td>
+                        <td>${lwa ? `<a href="${lwa}" target="_blank" style="color:var(--emerald)">💬 ${esc(g.no_wa)}</a>` : '-'}</td>
+                        <td>${rp(g.gaji_pokok)}</td><td>${rp(g.tarif_per_hadir)}</td><td>${rp(g.tarif_badal)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        if (isPriv) {
+          $('formGuru').onsubmit = async (e) => {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            try {
+              const res = await callApi('teachers.upsert', { teacher: fd });
+              toast(`Pengajar berhasil ditambahkan (${res.guru_id}).`);
+              await loadBootstrap(false);
+            } catch (err) { toast(err.message, true); }
+          };
+        }
+      } else if (state.activeTab === 'users' && isSuper) {
+        c.innerHTML = `
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-head"><h3>+ Tambah Akun Pengguna Baru</h3></div>
+            <form id="formUser" class="form-grid">
+              <div class="field">
+                <label>Tipe Akun</label>
+                <select name="mode" id="selUserMode">
+                  <option value="staff">Admin / Pengurus / Pengajar</option>
+                  <option value="wali">Wali Santri</option>
+                </select>
+              </div>
+              <div class="field"><label id="lblNewId">Username (tanpa spasi)</label><input name="identifier" required placeholder="contoh: ustadz_ahmad / 0812..." /></div>
+              <div class="field"><label>Nama Lengkap</label><input name="name" required placeholder="Nama pengguna" /></div>
+              <div class="field">
+                <label>Peran (Role)</label>
+                <select name="role">
+                  <option>Pengajar</option>
+                  <option>Bendahara</option>
+                  <option>Sekretaris</option>
+                  <option>Kepala TPQ</option>
+                  <option>Operator</option>
+                  <option>Ketua Yayasan</option>
+                  <option>Wali Santri</option>
+                </select>
+              </div>
+              <div class="field"><label>Akses Super Admin?</label><select name="is_super_admin"><option value="false">Tidak</option><option value="true">Ya (Super Admin)</option></select></div>
+              <div class="field"><label>Akses Pengajar?</label><select name="is_pengajar"><option value="true">Ya</option><option value="false">Tidak</option></select></div>
+              <div class="field"><label>Ref ID (NIS / ID Guru)</label><input name="ref_id" placeholder="Opsional" /></div>
+              <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">+ Tambah Akun</button></div>
+            </form>
+            <p style="font-size:0.78rem;color:var(--muted);margin-top:8px">Password default otomatis: <strong>admin1234</strong> (Staf/Pengajar) atau <strong>123456</strong> (Wali Santri).</p>
+          </div>
+
+          <div class="card">
+            <div class="section-head"><h3>Daftar Akun &amp; Reset Password (${state.usersList.length})</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Nama</th><th>Username / WA</th><th>Role</th><th>Status</th><th>Aksi Super Admin</th></tr></thead>
+                <tbody>
+                  ${state.usersList.map((usr) => `
+                    <tr>
+                      <td>${esc(usr.user_id)}</td>
+                      <td><strong>${esc(usr.name)}</strong>${usr.is_super_admin ? ' <span class="pill pill-warn">Super</span>' : ''}</td>
+                      <td>${esc(usr.identifier)}</td>
+                      <td>${esc(usr.role)}</td>
+                      <td><span class="pill ${usr.active ? 'pill-ok' : 'pill-err'}">${usr.active ? 'Aktif' : 'Nonaktif'}</span></td>
+                      <td style="display:flex;gap:6px;flex-wrap:wrap">
+                        <button class="btn-warn" data-reset="${esc(usr.user_id)}" data-name="${esc(usr.name)}">🔑 Reset PW</button>
+                        <button class="btn-danger" data-toggle="${esc(usr.user_id)}" data-next="${!usr.active}">${usr.active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        $('selUserMode').onchange = (e) => {
+          $('lblNewId').textContent = e.target.value === 'wali' ? 'No. WhatsApp Wali' : 'Username (tanpa spasi)';
+        };
+        $('formUser').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = Object.fromEntries(new FormData(e.target).entries());
+          fd.is_super_admin = fd.is_super_admin === 'true';
+          fd.is_pengajar = fd.is_pengajar === 'true';
+          try {
+            const res = await callApi('users.upsert', { user: fd });
+            toast(`Akun ${res.identifier} dibuat! PW default: ${res.default_password}`);
+            await loadBootstrap(false);
+          } catch (err) { toast(err.message, true); }
+        };
+        c.querySelectorAll('[data-reset]').forEach((b) => {
+          b.onclick = async () => {
+            if (!confirm(`Reset password akun "${b.dataset.name}" ke password default?`)) return;
+            try {
+              const res = await callApi('users.resetPassword', { user_id: b.dataset.reset });
+              toast(`Password direset ke default: ${res.default_password}`);
+              await loadBootstrap(false);
+            } catch (err) { toast(err.message, true); }
+          };
+        });
+        c.querySelectorAll('[data-toggle]').forEach((b) => {
+          b.onclick = async () => {
+            try {
+              await callApi('users.toggleActive', { user_id: b.dataset.toggle, active: b.dataset.next === 'true' });
+              toast('Status akun diperbarui.');
+              await loadBootstrap(false);
+            } catch (err) { toast(err.message, true); }
+          };
+        });
       } else if (state.activeTab === 'absensi') {
         c.innerHTML = `
           <div class="card" style="margin-bottom:16px">
             <div class="section-head"><h3>Catat Absensi Cepat</h3></div>
             <form id="formAbsen" class="form-grid">
               <div class="field"><label>Tipe</label><select name="tipe"><option value="santri">Santri</option><option value="guru">Asatidz</option></select></div>
-              <div class="field"><label>NIS / ID Guru</label><input name="ref_id" required placeholder="Contoh: 2027.001 atau GURU-001" /></div>
+              <div class="field"><label>NIS / ID Guru</label><input name="ref_id" required placeholder="2027.001 atau GURU-001" /></div>
               <div class="field"><label>Status</label><select name="status"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select></div>
               <div class="field"><label>Metode</label><select name="metode"><option>Manual</option><option>QR</option></select></div>
               <div class="field"><label>Sebagai Badal?</label><select name="is_badal"><option value="false">Tidak</option><option value="true">Ya (Badal)</option></select></div>
@@ -730,7 +895,7 @@
                       <td>${esc(t.tagihan_id)}</td><td>${esc(t.nis)}</td><td>${esc(t.periode)}</td>
                       <td>${esc(t.jenis)}</td><td>${rp(t.nominal)}</td>
                       <td><span class="pill ${t.status === 'Lunas' ? 'pill-ok' : 'pill-warn'}">${esc(t.status || 'Belum Lunas')}</span></td>
-                      <td>${t.status === 'Lunas' ? esc(t.no_kwitansi || 'Lunas') : `<button class="btn-emerald" data-verify="${esc(t.tagihan_id)}">Verifikasi</button>`}</td>
+                      <td>${t.status === 'Lunas' ? esc(t.no_kwitansi || 'Lunas') : (!isWali ? `<button class="btn-emerald" data-verify="${esc(t.tagihan_id)}">Verifikasi</button>` : 'Menunggu')}</td>
                     </tr>
                   `).join('') : '<tr><td colspan="7" style="color:var(--muted)">Belum ada data tagihan.</td></tr>'}
                 </tbody>
@@ -749,6 +914,7 @@
         });
       } else if (state.activeTab === 'ujian') {
         c.innerHTML = `
+          ${!isWali ? `
           <div class="card" style="margin-bottom:16px">
             <div class="section-head"><h3>Input Nilai Munaqosyah &amp; Ujian Semester</h3></div>
             <form id="formUjian" class="form-grid">
@@ -761,7 +927,7 @@
               <div class="field"><label>Status</label><select name="status_lulus"><option>Lulus</option><option>Mengulang</option><option>Proses</option></select></div>
               <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">+ Simpan Nilai</button></div>
             </form>
-          </div>
+          </div>` : ''}
           <div class="card">
             <div class="section-head"><h3>Rekap Nilai Ujian (${d.ujian.length})</h3></div>
             <div class="table-wrap">
@@ -780,34 +946,17 @@
             </div>
           </div>
         `;
-        $('formUjian').onsubmit = async (e) => {
-          e.preventDefault();
-          const fd = Object.fromEntries(new FormData(e.target).entries());
-          try {
-            await callApi('exams.saveScores', { scores: [fd] });
-            toast('Nilai ujian berhasil disimpan ke Google Sheets.');
-            await loadBootstrap(false);
-          } catch (err) { toast(err.message, true); }
-        };
-      } else if (state.activeTab === 'asatidz') {
-        c.innerHTML = `
-          <div class="card">
-            <div class="section-head"><h3>Data Asatidz (${d.asatidz.length})</h3></div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>ID</th><th>Nama Guru</th><th>Jabatan</th><th>Gaji Pokok</th><th>Per Hadir</th><th>Badal</th></tr></thead>
-                <tbody>
-                  ${d.asatidz.map((g) => `
-                    <tr>
-                      <td>${esc(g.guru_id)}</td><td><strong>${esc(g.nama_guru)}</strong></td><td>${esc(g.jabatan)}</td>
-                      <td>${rp(g.gaji_pokok)}</td><td>${rp(g.tarif_per_hadir)}</td><td>${rp(g.tarif_badal)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
+        if (!isWali) {
+          $('formUjian').onsubmit = async (e) => {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            try {
+              await callApi('exams.saveScores', { scores: [fd] });
+              toast('Nilai ujian berhasil disimpan.');
+              await loadBootstrap(false);
+            } catch (err) { toast(err.message, true); }
+          };
+        }
       } else if (state.activeTab === 'bisyaroh') {
         c.innerHTML = `
           <div class="card">
@@ -837,7 +986,7 @@
                 <strong>${esc(p.judul)}</strong> <span class="pill pill-ok" style="margin-left:6px">${esc(p.kategori || 'Info')}</span>
                 <p style="font-size:0.88rem;color:#cbd5e1;margin-top:4px">${esc(p.isi)}</p>
               </div>
-            `).join('') : '<p style="color:var(--muted);font-size:0.88rem">Belum ada pengumuman di tab Pengumuman Google Sheets.</p>'}
+            `).join('') : '<p style="color:var(--muted);font-size:0.88rem">Belum ada pengumuman.</p>'}
           </div>
         `;
       } else if (state.activeTab === 'pengaturan') {
@@ -864,7 +1013,6 @@
       await loadBootstrap(false);
     }
 
-    // Auto-restore sesi jika sudah pernah login
     const savedUser = localStorage.getItem('tpq_nh_user_v1');
     if (getSessionToken() && savedUser) {
       try {
