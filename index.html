@@ -424,13 +424,14 @@
         { id: 'asatidz', label: 'Asatidz', ico: '👨‍🏫', mobile: false },
         { id: 'bisyaroh', label: 'Bisyaroh', ico: '🧾', mobile: false },
         { id: 'pengumuman', label: 'Info', ico: '📢', mobile: isWali },
-        { id: 'infolembaga', label: 'Info Lembaga', ico: '🏛️', mobile: false }
+        { id: 'infolembaga', label: 'Info Lembaga', ico: '🏛️', mobile: false },
+        { id: 'profil', label: 'Profil', ico: '👤', mobile: false }
       ];
       if (isWali) {
-        return base.filter((t) => ['dashboard', 'kelas', 'keuangan', 'ujian', 'pengumuman', 'infolembaga'].includes(t.id));
+        return base.filter((t) => ['dashboard', 'kelas', 'keuangan', 'ujian', 'pengumuman', 'infolembaga', 'profil'].includes(t.id));
       }
       if (isSuper) {
-        base.push({ id: 'users', label: 'Kelola Akses', ico: '🔐', mobile: false });
+        base.splice(base.length - 1, 0, { id: 'users', label: 'Kelola Akses', ico: '🔐', mobile: false });
       }
       return base;
     }
@@ -619,6 +620,64 @@
             </div>
           </div>
         `;
+      } else if (state.activeTab === 'profil') {
+        const photoSrc = u.photo_url || './assets/logo-tpq.png';
+        c.innerHTML = `
+          <div class="card" style="max-width:680px">
+            <div class="section-head"><h3>👤 Profil Saya</h3></div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap">
+              <img id="prevAvatar" src="${esc(photoSrc)}" alt="Foto Profil" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#fff" />
+              <div>
+                <div style="font-size:1.05rem;font-weight:700">${esc(u.name)}</div>
+                <div style="font-size:0.82rem;color:var(--muted)">${esc(u.role)} • Login: ${esc(u.identifier)}</div>
+                <label class="btn-ghost" style="margin-top:8px;cursor:pointer;font-size:0.82rem">
+                  📷 Ganti Foto Profil
+                  <input type="file" id="inpPhotoFile" accept="image/*" style="display:none" />
+                </label>
+              </div>
+            </div>
+            <form id="formProfile" class="form-grid" style="grid-template-columns:1fr">
+              <div class="field"><label>Nama Lengkap</label><input name="name" value="${esc(u.name)}" required /></div>
+              <div class="field"><label>No. WhatsApp</label><input name="no_wa" value="${esc(u.no_wa || '')}" placeholder="0812..." /></div>
+              ${u.mode === 'staff' ? `<div class="field"><label>Username Login</label><input name="new_username" value="${esc(u.identifier)}" /></div>` : ''}
+              <div class="field"><label>Password Baru (kosongkan jika tidak diubah)</label><input name="new_secret" type="password" minlength="4" placeholder="Minimal 4 karakter" /></div>
+              <button type="submit" class="btn-emerald" style="width:100%">💾 Simpan Perubahan Profil</button>
+            </form>
+          </div>
+        `;
+        let pendingPhoto = u.photo_url || '';
+        $('inpPhotoFile').onchange = (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const size = 180;
+              canvas.width = size; canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const min = Math.min(img.width, img.height);
+              ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
+              pendingPhoto = canvas.toDataURL('image/jpeg', 0.72);
+              $('prevAvatar').src = pendingPhoto;
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+        $('formProfile').onsubmit = async (e) => {
+          e.preventDefault();
+          const fd = Object.fromEntries(new FormData(e.target).entries());
+          fd.photo_url = pendingPhoto;
+          try {
+            const res = await callApi('profile.update', { profile: fd });
+            state.user = res.user;
+            localStorage.setItem('tpq_nh_user_v1', JSON.stringify(res.user));
+            toast('Profil berhasil diperbarui!');
+            renderActiveTab();
+          } catch (err) { toast(err.message, true); }
+        };
       } else if (state.activeTab === 'infolembaga') {
         c.innerHTML = `
           <div class="card">
@@ -758,6 +817,7 @@
               <div class="field"><label>Gaji Pokok</label><input name="gaji_pokok" type="number" value="50000" /></div>
               <div class="field"><label>Tarif per Hadir</label><input name="tarif_per_hadir" type="number" value="5000" /></div>
               <div class="field"><label>Tarif Badal</label><input name="tarif_badal" type="number" value="5000" /></div>
+              ${isSuper ? `<div class="field"><label>Username Login (opsional)</label><input name="username" placeholder="Buat akun login otomatis" /></div>` : ''}
               <div style="display:flex;align-items:end"><button type="submit" class="btn-emerald" style="width:100%">+ Simpan Pengajar</button></div>
             </form>
           </div>` : ''}
@@ -782,7 +842,7 @@
             const fd = Object.fromEntries(new FormData(e.target).entries());
             try {
               const res = await callApi('teachers.upsert', { teacher: fd });
-              toast(`Pengajar berhasil ditambahkan (${res.guru_id}).`);
+              toast(`Pengajar ditambahkan (${res.guru_id})${res.username ? ' • Akun: ' + res.username + ' (PW: nurulhikmah)' : ''}.`);
               await loadBootstrap(false);
             } catch (err) { toast(err.message, true); }
           };
