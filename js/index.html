@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SINH - TPQ Nurul Hikmah</title>
+  <script src="./js/config.js"></script>
+</head>
+<body style="font-family:sans-serif;padding:24px;max-width:420px;margin:auto;background:#0e163a;color:#fff">
+  <h2>Aplikasi SINH</h2>
+  <p>Uji Login ke Google Apps Script</p>
+  <input id="id" placeholder="Username (mis. waznun)" style="width:100%;padding:10px;margin-bottom:8px" />
+  <input id="pw" type="password" placeholder="Password (admin1234)" style="width:100%;padding:10px;margin-bottom:12px" />
+  <button id="btn" style="width:100%;padding:12px;background:#d4b982;border:0;font-weight:bold;cursor:pointer">Masuk</button>
+  <pre id="out" style="margin-top:16px;white-space:pre-wrap;font-size:12px;background:#152052;padding:12px;border-radius:8px"></pre>
+
+  <script type="module">
+    import { loginUser } from './js/auth.js';
+    import { callApi } from './js/api.js';
+
+    document.getElementById('btn').onclick = async () => {
+      const out = document.getElementById('out');
+      out.textContent = 'Menghubungkan ke server...';
+      try {
+        const user = await loginUser({
+          mode: 'staff',
+          identifier: document.getElementById('id').value,
+          secret: document.getElementById('pw').value
+        });
+        const data = await callApi('bootstrap.get');
+        out.textContent = 'BERHASIL LOGIN!\n' + JSON.stringify({ user, pengaturan: data.pengaturan?.length }, null, 2);
+      } catch (e) {
+        out.textContent = 'GAGAL: ' + e.message;
+      }
+    };
+  </script>
+</body>
+</html>
