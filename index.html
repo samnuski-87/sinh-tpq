@@ -198,7 +198,6 @@
     .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .card-title { font-size: 1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--text-main); }
 
-    /* Sub-tabs (Pengaturan) */
     .subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; border-bottom: 1px solid rgba(148,163,184,0.25); }
     .subtab {
       padding: 8px 14px; border-radius: 10px; border: none; background: transparent;
@@ -209,7 +208,6 @@
     .subpanel { display: none; }
     .subpanel.active { display: block; }
 
-    /* Checklist Persiapan */
     .progress-bar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 8px 0 12px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--aurora-2), var(--accent)); border-radius: 999px; transition: width .35s ease; }
     .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
@@ -685,7 +683,6 @@
             <button class="subtab" data-sp="data" onclick="switchSub('data')">Data & Arsip</button>
           </div>
 
-          <!-- Sub-tab 1: Profil Lembaga -->
           <div class="subpanel active" id="sp-lembaga">
             <div class="form-grid">
               <div class="form-group"><label>Nama Lembaga</label><input class="form-control" id="setLembaga" /></div>
@@ -695,13 +692,12 @@
               <div class="form-group"><label>SPP / Syahriyah Default (Rp)</label><input type="number" class="form-control" id="setSpp" /></div>
               <div class="form-group"><label>Jatuh Tempo (Tanggal)</label><input type="number" class="form-control" id="setTempo" min="1" max="28" /></div>
               <div class="form-group"><label>Honor per Sesi Default (Rp)</label><input type="number" class="form-control" id="setHonor" /></div>
-              <div class="form-group"><label>Password Default Akun Baru</label><input class="form-control" id="setDefaultPw" /></div>
+              <div class="form-group"><label>Password Default Akun Baru</label><input class="form-control" id="setDefaultPw" value="nurulhikmah" /></div>
             </div>
             <div class="form-group" style="margin-top:10px;"><label>Alamat Lengkap</label><input class="form-control" id="setAlamat" placeholder="Malang, Jawa Timur" /></div>
             <div style="margin-top:12px;"><button class="btn btn-primary" onclick="saveLembagaSettings()"><i data-lucide="save"></i> Simpan Profil Lembaga</button></div>
           </div>
 
-          <!-- Sub-tab 2: Program & Setoran -->
           <div class="subpanel" id="sp-program">
             <h4 style="margin:0 0 8px;">Daftar Program</h4>
             <div class="chip-list" id="listProgram"></div>
@@ -717,7 +713,6 @@
             </div>
           </div>
 
-          <!-- Sub-tab 3: Tampilan & Kop -->
           <div class="subpanel" id="sp-kop">
             <div class="form-grid">
               <div class="form-group"><label>Nama Aplikasi</label><input class="form-control" id="setAppName" value="SIMA NH" /></div>
@@ -730,17 +725,21 @@
             <div class="kop-preview" id="kopPreview"></div>
           </div>
 
-          <!-- Sub-tab 4: Akun Pengguna -->
           <div class="subpanel" id="sp-akun">
             <div class="form-grid" style="margin-bottom:14px;">
               <div class="form-group"><label>Reset Password User (Username / WA)</label><input class="form-control" id="rstUser" placeholder="username atau no WA" /></div>
-              <div style="display:flex;align-items:end;"><button class="btn btn-outline" onclick="doResetPassword()"><i data-lucide="refresh-cw"></i> Reset ke sinh2026</button></div>
+              <div style="display:flex;align-items:end;"><button class="btn btn-outline" onclick="doResetPassword()"><i data-lucide="refresh-cw"></i> Reset ke nurulhikmah</button></div>
             </div>
-            <div class="card-header" style="padding:0;margin-bottom:8px;"><span style="font-weight:700;font-size:0.9rem;">Daftar Akun Sistem</span><button class="btn btn-outline btn-sm" onclick="loadSheet('Users','tbUsers',['username','nama','role','wa','status'])">Muat Akun</button></div>
+            <div class="card-header" style="padding:0;margin-bottom:8px;">
+              <span style="font-weight:700;font-size:0.9rem;">Daftar Akun Sistem</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-primary btn-sm" onclick="$('addAdminModal').classList.add('open')">+ Tambah admin</button>
+                <button class="btn btn-outline btn-sm" onclick="loadSheet('Users','tbUsers',['username','nama','role','wa','status'])">Muat Akun</button>
+              </div>
+            </div>
             <div class="table-wrap"><table><thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>WA</th><th>Status</th></tr></thead><tbody id="tbUsers"></tbody></table></div>
           </div>
 
-          <!-- Sub-tab 5: Data & Arsip -->
           <div class="subpanel" id="sp-data">
             <div class="form-group" style="margin-bottom:12px;"><label>URL /exec Google Apps Script</label><input type="url" class="form-control" id="gasUrlInput" /></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -814,6 +813,38 @@
     </div>
   </div>
 
+  <!-- MODAL TAMBAH ADMIN -->
+  <div class="modal-backdrop" id="addAdminModal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 12px;">Tambah admin / bendahara</h3>
+      <div class="form-group" style="margin-bottom:10px;"><label>Nama *</label><input class="form-control" id="admNama" /></div>
+      <div class="form-group" style="margin-bottom:10px;"><label>Username *</label><input class="form-control" id="admUser" placeholder="huruf kecil tanpa spasi" /></div>
+      <div class="form-group" style="margin-bottom:10px;"><label>No. HP / WA</label><input class="form-control" id="admWa" placeholder="08..." /></div>
+      <div class="form-group" style="margin-bottom:14px;"><label>Email (untuk lupa password)</label><input type="email" class="form-control" id="admEmail" placeholder="nama@gmail.com" /></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="$('addAdminModal').classList.remove('open')">Batal</button>
+        <button class="btn btn-primary" onclick="submitTambahAdmin()">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI AKUN DIBUAT (ADMIN & WALI SANTRI) -->
+  <div class="modal-backdrop" id="akunCreatedModal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;" id="acTitle">Akun dibuat</h3>
+      <p style="margin:0 0 12px;font-size:0.84rem;color:var(--text-muted);" id="acDesc">Pengguna akan diminta mengganti password saat login pertama.</p>
+      <div style="background:#f1f5f9;padding:12px;border-radius:10px;margin-bottom:14px;font-size:0.9rem;color:#0f172a;">
+        <div>Username: <strong id="acUser"></strong></div>
+        <div>Password: <strong id="acPass">nurulhikmah</strong></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="copyAkunText()"><i data-lucide="copy"></i> Salin</button>
+        <a class="btn btn-primary" id="acWaBtn" target="_blank"><i data-lucide="message-circle"></i> Kirim via WA</a>
+        <button class="btn btn-outline" onclick="$('akunCreatedModal').classList.remove('open')">Selesai</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL GANTI PASSWORD -->
   <div class="modal-backdrop" id="pwModal">
     <div class="modal-box">
@@ -847,7 +878,7 @@
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzUjsL9EDqE20zYmfpe2Gnel5TMwhTH_8_DfDzNjeBe1ezfdQhtjAsuB6-oIiWOTEzN/exec";
     const CONFIG = { get GAS_EXEC_URL() { return localStorage.getItem("SINH_GAS_URL") || DEFAULT_GAS_URL; } };
-    let kasChart = null, html5Qr = null, lastScanText = "", cachedUjianRows = [], cachedSantriRows = [];
+    let kasChart = null, html5Qr = null, lastScanText = "", cachedUjianRows = [], cachedSantriRows = [], lastAkunText = "";
 
     const ROLE_TABS = {
       guest:      ["dashboard", "info", "profil"],
@@ -860,6 +891,7 @@
     const $ = id => document.getElementById(id);
     const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
     const getUser = () => { try { return JSON.parse(localStorage.getItem("SINH_USER") || "null"); } catch { return null; } };
+    const getDefPw = () => localStorage.getItem("SIMANH_DEFPW") || "nurulhikmah";
     const getLembaga = () => ({
       appName: localStorage.getItem("SIMANH_APPNAME") || "SIMA NH",
       nama: localStorage.getItem("SINH_LEMBAGA") || "TPQ NURUL HIKMAH",
@@ -867,6 +899,45 @@
       kota: localStorage.getItem("SINH_KOTA") || "Malang",
       kopExtra: localStorage.getItem("SIMANH_KOP") || "Sistem Informasi Manajemen Akademik Nurul Hikmah"
     });
+
+    function openAkunCreatedModal({ title, desc, username, password, wa, roleLabel }) {
+      const linkApp = window.location.origin;
+      const teks = `Assalamu'alaikum. Berikut akun SIMA NH (TPQ Nurul Hikmah) untuk ${roleLabel}:\nUsername: ${username}\nPassword: ${password}\nSilakan ganti password setelah login pertama.\nLink: ${linkApp}`;
+      lastAkunText = teks;
+      $("acTitle").textContent = title;
+      $("acDesc").textContent = desc;
+      $("acUser").textContent = username;
+      $("acPass").textContent = password;
+      $("acWaBtn").href = waLink(wa, teks) || ("https://wa.me/?text=" + encodeURIComponent(teks));
+      $("akunCreatedModal").classList.add("open");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function copyAkunText() {
+      navigator.clipboard.writeText(lastAkunText);
+      showToast("Info akun disalin!");
+    }
+
+    async function submitTambahAdmin() {
+      const nama = $("admNama").value.trim();
+      const username = $("admUser").value.trim().toLowerCase().replace(/\s+/g, "");
+      const wa = $("admWa").value.trim();
+      const email = $("admEmail").value.trim();
+      if (!nama || !username) return showToast("Nama & username wajib diisi");
+      try {
+        const r = await apiCall("tambahAdmin", { nama, username, wa, email });
+        if (r.status === "ok") {
+          $("addAdminModal").classList.remove("open");
+          $("admNama").value = ""; $("admUser").value = ""; $("admWa").value = ""; $("admEmail").value = "";
+          openAkunCreatedModal({
+            title: "Akun admin dibuat",
+            desc: `Akun Admin ${nama} siap dipakai. Pengguna akan diminta mengganti password saat login pertama.`,
+            username, password: r.user?.password || getDefPw(), wa, roleLabel: `Admin ${nama}`
+          });
+          loadSheet("Users", "tbUsers", ["username", "nama", "role", "wa", "status"]);
+        } else showToast(r.message || "Gagal menambah admin");
+      } catch (e) { showToast("Error: " + e.message); }
+    }
 
     function getList(key, fallback) {
       try { const v = JSON.parse(localStorage.getItem(key) || "null"); return Array.isArray(v) && v.length ? v : fallback; } catch { return fallback; }
@@ -921,7 +992,7 @@
       localStorage.setItem("SIMANH_SPP", $("setSpp").value.trim());
       localStorage.setItem("SIMANH_TEMPO", $("setTempo").value.trim());
       localStorage.setItem("SIMANH_HONOR", $("setHonor").value.trim());
-      localStorage.setItem("SIMANH_DEFPW", $("setDefaultPw").value.trim());
+      localStorage.setItem("SIMANH_DEFPW", $("setDefaultPw").value.trim() || "nurulhikmah");
       localStorage.setItem("SIMANH_ALAMAT", $("setAlamat").value.trim());
       renderKopPreview(); renderChecklist(); showToast("Profil lembaga disimpan!");
     }
@@ -1066,7 +1137,7 @@
       const rows = cachedSantriRows.filter(r => (!q || `${r.nama} ${r.nis} ${r.wali}`.toLowerCase().includes(q)) && (!fh || r.halaqoh === fh));
       if (!rows.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;">Tidak ada data cocok</td></tr>'; return; }
       tb.innerHTML = rows.map(r => {
-        const msg = `Assalamu'alaikum ${r.wali || "Wali Santri"}, akun SIMA NH untuk ananda *${r.nama}* (${r.nis}) sudah aktif.\nLogin No WA: ${r.wa}\nPassword awal: sinh2026`;
+        const msg = `Assalamu'alaikum ${r.wali || "Wali Santri"}, akun SIMA NH untuk ananda *${r.nama}* (${r.nis}) sudah aktif.\nLogin No WA: ${r.wa}\nPassword awal: ${getDefPw()}\nLink: ${window.location.origin}`;
         const link = waLink(r.wa, msg), safeNama = String(r.nama || "").replace(/'/g, "");
         return `<tr><td>${r.nis || "-"}</td><td>${r.nama || "-"}</td><td>${r.halaqoh || "-"}</td><td>${r.wali || "-"}</td><td>${r.wa || "-"}</td><td>${r.status || "Aktif"}</td>
           <td style="display:flex;gap:4px;"><button class="btn btn-outline btn-sm" onclick="showQRSantri('${r.nis || ""}','${safeNama}')">QR</button>${link ? `<a class="btn btn-outline btn-sm" href="${link}" target="_blank">WA Wali</a>` : ""}</td></tr>`;
@@ -1195,7 +1266,21 @@
         }).join("");
       } catch (e) { tb.innerHTML = `<tr><td colspan="8" style="color:#ef4444;">Error: ${e.message}</td></tr>`; }
     }
-    async function submitSantri() { const r = await apiCall("tambahSantri", { nama: $("sNama").value, jk: $("sJk").value, halaqoh: $("sHalaqoh").value, wali: $("sWali").value, wa: $("sWa").value }); showToast(r.message + (r.nis ? " (" + r.nis + ")" : "")); $("sNama").value = ""; }
+    async function submitSantri() {
+      const nama = $("sNama").value.trim();
+      const wa = $("sWa").value.trim();
+      const wali = $("sWali").value.trim();
+      const r = await apiCall("tambahSantri", { nama, jk: $("sJk").value, halaqoh: $("sHalaqoh").value, wali, wa });
+      showToast(r.message + (r.nis ? " (" + r.nis + ")" : ""));
+      $("sNama").value = "";
+      if (r.status === "ok" && wa) {
+        openAkunCreatedModal({
+          title: "Akun wali santri dibuat",
+          desc: `Data ananda ${nama} tersimpan. Klik Kirim via WA untuk mengirim akses login ke wali santri.`,
+          username: wa, password: r.defaultPw || getDefPw(), wa, roleLabel: `Wali Santri ${nama} (${r.nis || "-"})`
+        });
+      }
+    }
     async function submitUstadz() { const r = await apiCall("tambahUstadz", { nama: $("uNama").value, username: $("uUser").value, wa: $("uWa").value, halaqoh: $("uHalaqoh").value, gaji_pokok: $("uPokok").value, tarif_hadir: $("uHadir").value, tarif_badal: $("uBadal").value }); showToast(r.message); $("uNama").value = ""; }
     async function submitHalaqoh() { const r = await apiCall("tambahHalaqoh", { nama: $("hNama").value, ustadz: $("hUstadz").value, wa_ustadz: $("hWa").value, tingkat: $("hTingkat").value }); showToast(r.message); $("hNama").value = ""; }
     async function submitAbsensi() { const r = await apiCall("simpanAbsensi", { tipe: $("aTipe").value, kode: $("aKode").value, nama: $("aNama").value, status: $("aStatus").value, pengganti: $("aPengganti").value }); showToast(r.message); $("aKode").value = ""; }
@@ -1249,7 +1334,7 @@
       $("setSpp").value = localStorage.getItem("SIMANH_SPP") || "35000";
       $("setTempo").value = localStorage.getItem("SIMANH_TEMPO") || "10";
       $("setHonor").value = localStorage.getItem("SIMANH_HONOR") || "5000";
-      $("setDefaultPw").value = localStorage.getItem("SIMANH_DEFPW") || "sinh2026";
+      $("setDefaultPw").value = getDefPw();
       $("setAlamat").value = localStorage.getItem("SIMANH_ALAMAT") || "Malang, Jawa Timur";
       $("setBendahara").value = localStorage.getItem("SIMANH_BENDAHARA") || "";
       $("emailPemulihan").value = localStorage.getItem("SIMANH_EMAIL") || "";
