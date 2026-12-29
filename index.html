@@ -1574,6 +1574,66 @@ switchView = function(name) {
   _origSwitchView(name);
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
-  </script>
+ // === PULL-TO-REFRESH (SWIPE KE BAWAH DI MOBILE) ===
+(function initPullToRefresh() {
+  let startY = 0, pullDist = 0, pulling = false, refreshing = false;
+  const threshold = 78;
+  const maxPull = 120;
+  const ptr = $("ptrIndicator");
+  const ptrText = $("ptrText");
+
+  window.addEventListener("touchstart", (e) => {
+    if (refreshing || window.scrollY > 2) return;
+    if (document.querySelector(".modal-backdrop.open") || $("loginScreen").classList.contains("active")) return;
+    startY = e.touches[0].clientY;
+    pulling = true;
+    pullDist = 0;
+    ptr.style.transition = "none";
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (!pulling || refreshing) return;
+    const y = e.touches[0].clientY;
+    const diff = y - startY;
+    if (diff > 0 && window.scrollY <= 0) {
+      pullDist = Math.min(maxPull, diff * 0.55);
+      ptr.style.transform = `translate(-50%, ${Math.max(-110, pullDist - 58)}px)`;
+      ptrText.textContent = pullDist >= threshold ? "Lepas untuk memuat ulang" : "Tarik untuk memuat ulang";
+    } else {
+      pullDist = 0;
+    }
+  }, { passive: true });
+
+  window.addEventListener("touchend", async () => {
+    if (!pulling) return;
+    pulling = false;
+    ptr.style.transition = "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)";
+
+    if (pullDist >= threshold && !refreshing) {
+      refreshing = true;
+      ptr.classList.add("refreshing");
+      ptrText.textContent = "Memuat ulang...";
+      ptr.style.transform = "translate(-50%, 16px)";
+
+      try {
+        await testConnection();
+        if (getUser()) await loadDashboard();
+        showToast("Data berhasil diperbarui!");
+      } catch (err) {
+        showToast("Gagal memuat ulang data");
+      }
+
+      setTimeout(() => {
+        ptr.classList.remove("refreshing");
+        ptr.style.transform = "translate(-50%, -110%)";
+        refreshing = false;
+      }, 450);
+    } else {
+      ptr.style.transform = "translate(-50%, -110%)";
+    }
+    pullDist = 0;
+  }, { passive: true });
+})();
+ </script>
 </body>
 </html>
