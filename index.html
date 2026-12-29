@@ -1400,20 +1400,27 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
     }
 
     function renderChecklist(d = {}) {
-      const items = [
-        { label: "Profil lembaga lengkap", done: !!localStorage.getItem("SINH_LEMBAGA"), view: "pengaturan" },
-        { label: "Logo TPQ terpasang", done: true, view: "pengaturan" },
-        { label: "Data asatidz terisi", done: Number(d.totalUstadz || 0) > 0, view: "asatidz" },
-        { label: "Kelas / halaqoh dibuat", done: Number(d.totalSantri || 0) > 0, view: "halaqoh" },
-        { label: "Data santri masuk", done: Number(d.totalSantri || 0) > 0, view: "santri" },
-        { label: "Kas / syahriyah aktif", done: Number(d.kasMasuk || 0) > 0, view: "keuangan" }
-      ];
-      const doneCount = items.filter(i => i.done).length;
-      $("checkCount").textContent = `${doneCount} / ${items.length} selesai`;
-      $("checkBar").style.width = `${Math.round((doneCount / items.length) * 100)}%`;
-      $("checkGrid").innerHTML = items.map(i => `<div class="check-item ${i.done ? "done" : ""}" onclick="switchView('${i.view}')"><i data-lucide="${i.done ? "check-circle-2" : "circle"}"></i><span>${i.label}</span></div>`).join("");
-      if (window.lucide) lucide.createIcons();
-    }
+  const items = [
+    { label: "Lengkapi profil lembaga & rekening", done: !!localStorage.getItem("SINH_LEMBAGA"), view: "pengaturan" },
+    { label: "Pasang logo, warna, dan nama aplikasi lembaga", done: true, view: "pengaturan" },
+    { label: "Masukkan data ustadz", done: Number(d.totalUstadz || 0) > 0, view: "asatidz" },
+    { label: "Masukkan kelas / halaqoh", done: Number(d.totalHalaqoh || 0) > 0, view: "halaqoh" },
+    { label: "Masukkan data santri (akun wali dibuat otomatis)", done: Number(d.totalSantri || 0) > 0, view: "santri" },
+    { label: "Buat tagihan SPP bulan ini", done: Number(d.kasMasuk || 0) > 0, view: "keuangan" }
+  ];
+  const doneCount = items.filter(i => i.done).length;
+  $("checkCount").textContent = `${doneCount} dari ${items.length} selesai`;
+  $("checkBar").style.width = `${Math.round((doneCount / items.length) * 100)}%`;
+  $("checkGrid").innerHTML = items.map(i => `
+    <div class="check-row ${i.done ? "done" : ""}" onclick="switchView('${i.view}')">
+      <div class="check-row-left">
+        <i data-lucide="${i.done ? "check-circle-2" : "circle"}" style="width:18px;height:18px;color:${i.done ? "#10b981" : "#94a3b8"};flex-shrink:0;"></i>
+        <span>${i.label}</span>
+      </div>
+      <i data-lucide="chevron-right" style="width:16px;height:16px;color:#94a3b8;"></i>
+    </div>`).join("");
+  if (window.lucide) lucide.createIcons();
+}
 
     function applyRBAC() {
       const user = getUser();
