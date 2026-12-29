@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --aurora-1: #0f172a;
@@ -141,7 +142,7 @@
     .btn {
       display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
       border-radius: var(--radius-md); font-weight: 600; font-size: 0.85rem;
-      border: none; cursor: pointer; transition: .18s;
+      border: none; cursor: pointer; transition: .18s; text-decoration: none;
     }
     .btn-primary { background: linear-gradient(135deg, var(--aurora-2), var(--aurora-3)); color: #fff; }
     .btn-outline { background: rgba(255,255,255,0.8); border: 1px solid rgba(15,23,42,0.15); color: var(--text-main); }
@@ -232,9 +233,26 @@
         </div>
         <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitSantri()"><i data-lucide="save"></i> Simpan Santri</button></div>
       </div>
+
+      <div class="card admin-only">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="file-spreadsheet"></i> Import Santri Massal (Excel / CSV)</h2>
+          <button class="btn btn-outline" onclick="downloadTemplateSantri()"><i data-lucide="download"></i> Template Excel</button>
+        </div>
+        <div class="form-grid" style="align-items:end;">
+          <div class="form-group">
+            <label>Pilih File (.xlsx / .xls / .csv)</label>
+            <input type="file" class="form-control" id="importFileSantri" accept=".xlsx,.xls,.csv" />
+          </div>
+          <div>
+            <button class="btn btn-primary" onclick="prosesImportSantri()"><i data-lucide="upload"></i> Upload & Import</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
-        <div class="card-header"><h2 class="card-title"><i data-lucide="users"></i> Daftar Santri</h2><button class="btn btn-outline" onclick="loadSheet('Santri','tbSantri',['nis','nama','halaqoh','wali','wa','status'])">Muat Data</button></div>
-        <div class="table-wrap"><table><thead><tr><th>NIS</th><th>Nama</th><th>Halaqoh</th><th>Wali</th><th>WA</th><th>Status</th></tr></thead><tbody id="tbSantri"></tbody></table></div>
+        <div class="card-header"><h2 class="card-title"><i data-lucide="users"></i> Daftar Santri</h2><button class="btn btn-outline" onclick="loadSantriWA()">Muat Data</button></div>
+        <div class="table-wrap"><table><thead><tr><th>NIS</th><th>Nama</th><th>Halaqoh</th><th>Wali</th><th>WA</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbSantri"></tbody></table></div>
       </div>
     </section>
 
@@ -272,8 +290,8 @@
         <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitHalaqoh()"><i data-lucide="save"></i> Simpan Halaqoh</button></div>
       </div>
       <div class="card">
-        <div class="card-header"><h2 class="card-title"><i data-lucide="layers"></i> Daftar Halaqoh</h2><button class="btn btn-outline" onclick="loadSheet('Halaqoh','tbHalaqoh',['id','nama','ustadz','wa_ustadz','tingkat'])">Muat Data</button></div>
-        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Halaqoh</th><th>Pengampu</th><th>WA</th><th>Tingkat</th></tr></thead><tbody id="tbHalaqoh"></tbody></table></div>
+        <div class="card-header"><h2 class="card-title"><i data-lucide="layers"></i> Daftar Halaqoh</h2><button class="btn btn-outline" onclick="loadHalaqohWA()">Muat Data</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Halaqoh</th><th>Pengampu</th><th>WA</th><th>Tingkat</th><th>Aksi</th></tr></thead><tbody id="tbHalaqoh"></tbody></table></div>
       </div>
     </section>
 
@@ -478,7 +496,6 @@
     const CONFIG = { get GAS_EXEC_URL() { return localStorage.getItem("SINH_GAS_URL") || DEFAULT_GAS_URL; } };
     let kasChart = null;
 
-    // Hak akses tab berdasarkan role (RBAC)
     const ROLE_TABS = {
       guest:      ["dashboard", "info", "profil"],
       wali:       ["dashboard", "absensi", "setoran", "keuangan", "ujian", "info", "profil"],
@@ -499,18 +516,15 @@
       const role = user ? String(user.role || "wali").toLowerCase() : "guest";
       const allowed = ROLE_TABS[role] || ROLE_TABS.guest;
 
-      // Filter tombol navigasi desktop & mobile
       document.querySelectorAll("[data-view]").forEach(btn => {
         btn.classList.toggle("role-hidden", !allowed.includes(btn.dataset.view));
       });
 
-      // Filter blok form admin-only & staff-only
       const isAdmin = role === "superadmin";
       const isStaff = ["superadmin", "ustadz", "pengurus"].includes(role);
       document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("role-hidden", !isAdmin));
       document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("role-hidden", !isStaff));
 
-      // Badge user
       if (user) {
         $("userBadge").textContent = user.nama + " (" + role + ")";
         $("userBadge").style.display = "inline-flex";
@@ -518,7 +532,6 @@
         $("userBadge").style.display = "none";
       }
 
-      // Pastikan view aktif masih diizinkan
       const activeView = document.querySelector(".view.active");
       const activeName = activeView ? activeView.id.replace("view-", "") : "dashboard";
       if (!allowed.includes(activeName)) switchView("profil");
@@ -532,6 +545,13 @@
     function setConn(state, text) {
       $("connDot").className = "status-dot" + (state === "offline" ? " offline" : state === "error" ? " error" : "");
       $("connText").textContent = text;
+    }
+
+    function waLink(nomor, pesan = "") {
+      let clean = String(nomor || "").replace(/\D/g, "");
+      if (!clean) return "";
+      if (clean.startsWith("0")) clean = "62" + clean.slice(1);
+      return "https://wa.me/" + clean + (pesan ? "?text=" + encodeURIComponent(pesan) : "");
     }
 
     async function apiCall(action, payload = {}) {
@@ -582,7 +602,6 @@
       try {
         const res = await apiCall("getAll", { sheet });
         let rows = res.data || [];
-        // Jika role wali, filter otomatis hanya data santri miliknya (berdasarkan ref_id/NIS)
         const user = getUser();
         if (user && user.role === "wali" && user.ref_id && ["Absensi","Setoran","Keuangan","Ujian"].includes(sheet)) {
           rows = rows.filter(r => String(r.nis || r.kode || "") === String(user.ref_id));
@@ -590,6 +609,94 @@
         if (!rows.length) { tb.innerHTML = `<tr><td colspan="${cols.length}" style="text-align:center;">Belum ada data</td></tr>`; return; }
         tb.innerHTML = rows.map(r => `<tr>${cols.map(c => `<td>${c === 'nominal' || c === 'gaji_pokok' || c === 'total' ? rp(r[c]) : (r[c] ?? '-')}</td>`).join("")}</tr>`).join("");
       } catch (e) { tb.innerHTML = `<tr><td colspan="${cols.length}" style="color:#ef4444;">Error: ${e.message}</td></tr>`; }
+    }
+
+    // === TAHAP 2: IMPORT EXCEL/CSV SANTRI & WA LANGSUNG ===
+    function downloadTemplateSantri() {
+      const ws = XLSX.utils.json_to_sheet([
+        { nama: "Ahmad Fauzan", jk: "L", halaqoh: "Iqro 1", wali: "Bpk. Budi", wa: "081234567890", alamat: "Malang" }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Santri");
+      XLSX.writeFile(wb, "Template_Import_Santri_SINH.xlsx");
+    }
+
+    async function prosesImportSantri() {
+      const fileInput = $("importFileSantri");
+      if (!fileInput.files.length) return showToast("Pilih file Excel/CSV dulu");
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet);
+          if (!rows.length) return showToast("File kosong");
+          showToast("Mengimport " + rows.length + " baris...");
+          const r = await apiCall("importSantri", { rows });
+          showToast(r.message);
+          fileInput.value = "";
+          loadSantriWA();
+        } catch (err) {
+          showToast("Gagal baca file: " + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function loadSantriWA() {
+      const tb = $("tbSantri");
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center;">Memuat...</td></tr>';
+      try {
+        const res = await apiCall("getAll", { sheet: "Santri" });
+        const rows = res.data || [];
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada data santri</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map(r => {
+          const msg = `Assalamu'alaikum ${r.wali || "Wali Santri"}, akun SINH untuk ananda *${r.nama}* (${r.nis}) sudah aktif.\nLogin No WA: ${r.wa}\nPassword awal: sinh2026`;
+          const link = waLink(r.wa, msg);
+          return `<tr>
+            <td>${r.nis || "-"}</td>
+            <td>${r.nama || "-"}</td>
+            <td>${r.halaqoh || "-"}</td>
+            <td>${r.wali || "-"}</td>
+            <td>${r.wa || "-"}</td>
+            <td>${r.status || "Aktif"}</td>
+            <td>${link ? `<a class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;" href="${link}" target="_blank">WA Wali</a>` : "-"}</td>
+          </tr>`;
+        }).join("");
+      } catch (e) {
+        tb.innerHTML = `<tr><td colspan="7" style="color:#ef4444;">Error: ${e.message}</td></tr>`;
+      }
+    }
+
+    async function loadHalaqohWA() {
+      const tb = $("tbHalaqoh");
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center;">Memuat...</td></tr>';
+      try {
+        const res = await apiCall("getAll", { sheet: "Halaqoh" });
+        const rows = res.data || [];
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada data halaqoh</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map(r => {
+          const link = waLink(r.wa_ustadz, `Assalamu'alaikum Ustadz/ah ${r.ustadz || ""}, terkait halaqoh ${r.nama || ""}.`);
+          return `<tr>
+            <td>${r.id || "-"}</td>
+            <td>${r.nama || "-"}</td>
+            <td>${r.ustadz || "-"}</td>
+            <td>${r.wa_ustadz || "-"}</td>
+            <td>${r.tingkat || "-"}</td>
+            <td>${link ? `<a class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;" href="${link}" target="_blank">WA Ustadz</a>` : "-"}</td>
+          </tr>`;
+        }).join("");
+      } catch (e) {
+        tb.innerHTML = `<tr><td colspan="6" style="color:#ef4444;">Error: ${e.message}</td></tr>`;
+      }
     }
 
     async function submitSantri() {
