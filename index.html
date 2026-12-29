@@ -1469,6 +1469,29 @@ html {
       const user = getUser(); if (user && user.must_change_pw) $("pwModal").classList.add("open");
       testConnection();
     });
+    // === MOTION: Sticky Header Compact saat Scroll ===
+window.addEventListener("scroll", () => {
+  const hdr = document.querySelector(".app-header");
+  if (!hdr) return;
+  hdr.classList.toggle("scrolled", window.scrollY > 24);
+}, { passive: true });
+
+// Auto Scroll-Snap ke tengah saat sub-tab diklik
+const _origSwitchSub = switchSub;
+switchSub = function(name) {
+  _origSwitchSub(name);
+  const activeTab = document.querySelector(`.subtab[data-sp="${name}"]`);
+  if (activeTab) {
+    activeTab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+};
+
+// Auto scroll ke atas dengan mulus saat berpindah halaman utama
+const _origSwitchView = switchView;
+switchView = function(name) {
+  _origSwitchView(name);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
   </script>
 </body>
 </html>
