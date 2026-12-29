@@ -1481,47 +1481,82 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
       catch (e) { setConn("error", "Offline"); }
     }
     async function loadDashboard() {
-      try {
-        const res = await apiCall("getDashboard"); if (res.status !== "ok") return;
-        const d = res.data;
-        $("stSantri").textContent = d.totalSantri; $("stUstadz").textContent = d.totalUstadz;
-        $("stHadir").textContent = d.hadirHariIni; $("stSaldo").textContent = rp(d.saldoBulanIni);
-        renderChecklist(d);
-        if (kasChart) kasChart.destroy();
-        kasChart = new Chart($("chartKas"), {
-  type: "bar",
-  data: {
-    labels: ["Masuk", "Keluar", "Saldo"],
-    datasets: [{
-      label: "Rupiah",
-      data: [d.kasMasuk, d.kasKeluar, d.saldoBulanIni],
-      backgroundColor: ["#10b981", "#ef4444", "#0d9488"],
-      borderRadius: 8
-    }]
-  },
-  options: {
-    responsive: true,
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        callbacks: {
-          label: ctx => "Rp " + Number(ctx.raw || 0).toLocaleString("id-ID")
+  try {
+    const blnLabel = new Date().toLocaleDateString("id-ID", { month: "long" });
+    $("stSppLabel").textContent = "SPP masuk " + blnLabel;
+    $("greetLembaga").textContent = getLembaga().nama;
+
+    const [resDash, resHalaqoh, resSetoran] = await Promise.all([
+      apiCall("getDashboard"),
+      apiCall("getAll", { sheet: "Halaqoh" }).catch(() => ({ data: [] })),
+      apiCall("getAll", { sheet: "Setoran" }).catch(() => ({ data: [] }))
+    ]);
+
+    const d = resDash.data || {};
+    const halaqohRows = resHalaqoh.data || [];
+    const setoranRows = resSetoran.data || [];
+
+    d.totalHalaqoh = halaqohRows.length;
+    $("stSantri").textContent = d.totalSantri || 0;
+    $("stSantriFoot").textContent = `${d.totalSantri || 0} terdaftar · ${halaqohRows.length} kelas`;
+    $("stHadir").textContent = d.hadirHariIni || 0;
+    $("stHadirFoot").textContent = (d.hadirHariIni || 0) > 0 ? `${d.hadirHariIni} santri/ustadz hadir` : "Belum ada absensi hari ini";
+    $("stKasMasuk").textContent = rp(d.kasMasuk || 0);
+    $("stSaldo").textContent = rp(d.saldoBulanIni || 0);
+    renderChecklist(d);
+
+    // Kelas hari ini
+    $("kelasHariIniMeta").textContent = `${halaqohRows.length} kelas`;
+    if (halaqohRows.length) {
+      $("kelasHariIniList").className = "";
+      $("kelasHariIniList").innerHTML = halaqohRows.map(h => `
+        <div class="kelas-item">
+          <div>
+            <div style="font-weight:700;font-size:0.88rem;">${h.nama || "-"}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">${h.ustadz || "-"} · ${h.tingkat || "-"}</div>
+            <div style="margin-top:4px;"><span class="badge-pill-warn">Absensi santri belum diisi</span></div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="switchView('absensi')">Absensi</button>
+        </div>`).join("");
+    } else {
+      $("kelasHariIniList").className = "dash-empty";
+      $("kelasHariIniList").textContent = "Belum ada kelas/halaqoh.";
+    }
+
+    // Setoran terbaru
+    if (setoranRows.length) {
+      const latest = setoranRows.slice(-5).reverse();
+      $("setoranTerbaruList").className = "table-wrap";
+      $("setoranTerbaruList").innerHTML = `<table><thead><tr><th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Materi</th><th>Nilai</th></tr></thead><tbody>${latest.map(s => `<tr><td>${s.tanggal || "-"}</td><td>${s.nama || "-"}</td><td>${s.jenis || "-"}</td><td>${s.materi || "-"}</td><td>${s.nilai || "-"}</td></tr>`).join("")}</tbody></table>`;
+    } else {
+      $("setoranTerbaruList").className = "dash-empty";
+      $("setoranTerbaruList").textContent = "Belum ada setoran.";
+    }
+
+    // Grafik Kas
+    if (kasChart) kasChart.destroy();
+    kasChart = new Chart($("chartKas"), {
+      type: "bar",
+      data: {
+        labels: ["Masuk", "Keluar", "Saldo"],
+        datasets: [{ label: "Rupiah", data: [d.kasMasuk || 0, d.kasKeluar || 0, d.saldoBulanIni || 0], backgroundColor: ["#10b981", "#ef4444", "#0d9488"], borderRadius: 8 }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => rp(ctx.raw) } }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 100000, callback: v => Number(v).toLocaleString("id-ID") }
+          }
         }
       }
-    },
-    scales: {
-      y: {
-        min: 100000,
-        ticks: {
-          stepSize: 100000,
-          callback: value => Number(value).toLocaleString("id-ID")
-        }
-      }
-    }
-  }
-});
-      } catch (e) { renderChecklist({}); }
-    }
+    });
+  } catch (e) { renderChecklist({}); }
+}
     async function loadSheet(sheet, tbodyId, cols) {
       const tb = $(tbodyId); tb.innerHTML = `<tr><td colspan="${cols.length}" style="text-align:center;">Memuat...</td></tr>`;
       try {
