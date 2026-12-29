@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SINH — Sistem Informasi Nurul Hikmah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* === TEMA AURORA GRADIENT (SINH STYLE) === */
+    :root {
+      --aurora-1: #0f172a;
+      --aurora-2: #064e3b;
+      --aurora-3: #0d9488;
+      --aurora-4: #38bdf8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-solid: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.55);
+      --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 15%, rgba(16, 185, 129, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(13, 148, 136, 0.18), transparent 45%),
+        linear-gradient(135deg, #f8fafc 0%, #ecfdf5 48%, #f0f9ff 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header Utama Aurora */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(120deg, var(--aurora-1), var(--aurora-2), var(--aurora-3));
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.18);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      opacity: 0.85;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .status-dot.offline { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    .status-dot.error { background: #f87171; box-shadow: 0 0 8px #f87171; }
+
+    /* === NAVBAR: ICON-LABELED NAVIGATION TABS === */
+    .nav-tabs-desktop {
+      display: flex;
+      gap: 8px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      overflow-x: auto;
+      position: sticky;
+      top: 69px;
+      z-index: 35;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .nav-tab i, .nav-tab svg { width: 17px; height: 17px; }
+
+    .nav-tab:hover {
+      background: var(--accent-soft);
+      color: var(--aurora-2);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--aurora-2), var(--aurora-3));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+    }
+
+    /* Bottom Nav Mobile & Tablet Portrait */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 0.70rem;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      transition: all 0.2s ease;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .bottom-nav-item i, .bottom-nav-item svg { width: 20px; height: 20px; }
+
+    .bottom-nav-item.active {
+      color: var(--aurora-2);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.18));
+    }
+
+    @media (min-width: 900px) {
+      .bottom-nav { display: none; }
+    }
+    @media (max-width: 899px) {
+      .nav-tabs-desktop { display: none; }
+      body { padding-bottom: 78px; }
+    }
+
+    /* Konten Utama */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Kartu Glassmorphism */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--aurora-1);
+    }
+
+    /* Grid Statistik */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.22));
+      color: var(--aurora-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.4rem; font-weight: 800; color: var(--aurora-1); margin-top: 2px; }
+
+    /* Form & Tombol */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--aurora-2), var(--aurora-3));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      color: var(--text-main);
+    }
+    .btn-danger { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.9);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--aurora-3);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    /* Tabel */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(15, 23, 42, 0.06); }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: rgba(16, 185, 129, 0.14); color: #047857; }
+    .badge-warn { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 84px;
+      right: 20px;
+      z-index: 100;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--aurora-1);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">NH</div>
+      <div>
+        <div class="brand-title">SINH — Nurul Hikmah</div>
+        <div class="brand-sub">Sistem Informasi TPQ & Manajemen Santri</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="status-pill" id="connPill">
+        <span class="status-dot" id="connDot"></span>
+        <span id="connText">Menghubungkan...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Desktop / Tablet Landscape: Icon-Labeled Navigation Tabs -->
+  <nav class="nav-tabs-desktop" aria-label="Navigasi Utama">
+    <button class="nav-tab active" data-view="dashboard" onclick="switchView('dashboard')">
+      <i data-lucide="layout-dashboard"></i><span>Beranda</span>
+    </button>
+    <button class="nav-tab" data-view="santri" onclick="switchView('santri')">
+      <i data-lucide="users"></i><span>Santri</span>
+    </button>
+    <button class="nav-tab" data-view="absensi" onclick="switchView('absensi')">
+      <i data-lucide="qr-code"></i><span>Absensi</span>
+    </button>
+    <button class="nav-tab" data-view="setoran" onclick="switchView('setoran')">
+      <i data-lucide="book-open"></i><span>Setoran</span>
+    </button>
+    <button class="nav-tab" data-view="keuangan" onclick="switchView('keuangan')">
+      <i data-lucide="wallet"></i><span>Syahriyah</span>
+    </button>
+    <button class="nav-tab" data-view="pengaturan" onclick="switchView('pengaturan')">
+      <i data-lucide="settings"></i><span>Profil</span>
+    </button>
+  </nav>
+
+  <!-- Konten -->
+  <main class="container">
+
+    <!-- BERANDA -->
+    <section id="view-dashboard" class="view active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i data-lucide="users"></i></div>
+          <div>
+            <div class="stat-label">Total Santri Aktif</div>
+            <div class="stat-value" id="statSantri">—</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i data-lucide="user-check"></i></div>
+          <div>
+            <div class="stat-label">Hadir Hari Ini</div>
+            <div class="stat-value" id="statHadir">—</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i data-lucide="wallet"></i></div>
+          <div>
+            <div class="stat-label">Pemasukan Bulan Ini</div>
+            <div class="stat-value" id="statKas">—</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i data-lucide="book-open-check"></i></div>
+          <div>
+            <div class="stat-label">Setoran Terbaru</div>
+            <div class="stat-value" id="statSetoran">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="activity"></i> Status Koneksi Backend</h2>
+          <button class="btn btn-primary" onclick="testConnection()">
+            <i data-lucide="refresh-cw"></i> Uji Koneksi
+          </button>
+        </div>
+        <p style="margin:0; font-size:0.9rem; color:var(--text-muted);" id="serverLog">
+          Terhubung ke endpoint Google Apps Script <code>/exec</code> SINH.
+        </p>
+      </div>
+    </section>
+
+    <!-- SANTRI -->
+    <section id="view-santri" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="users"></i> Data Santri</h2>
+          <button class="btn btn-primary" onclick="loadSantri()"><i data-lucide="refresh-cw"></i> Muat Ulang</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>NIS</th>
+                <th>Nama Santri</th>
+                <th>Halaqoh</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tabelSantri">
+              <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABSENSI -->
+    <section id="view-absensi" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="qr-code"></i> Absensi Santri & Asatidz</h2>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:0;">
+          Input kehadiran cepat atau integrasikan dengan scanner QR Code SINH.
+        </p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>NIS / Kode</label>
+            <input type="text" class="form-control" id="absenNis" placeholder="Contoh: NH-2026-001" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select class="form-control" id="absenStatus">
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Badal">Badal</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="kirimAbsensi()"><i data-lucide="check-circle"></i> Simpan Absensi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETORAN -->
+    <section id="view-setoran" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="book-open"></i> Setoran Hafalan / Iqro</h2>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nama / NIS Santri</label>
+            <input type="text" class="form-control" id="setoranSantri" placeholder="Pilih atau ketik NIS" />
+          </div>
+          <div class="form-group">
+            <label>Surah / Jilid Iqro</label>
+            <input type="text" class="form-control" id="setoranMateri" placeholder="Contoh: An-Naba 1-15 / Iqro 3" />
+          </div>
+          <div class="form-group">
+            <label>Nilai</label>
+            <select class="form-control" id="setoranNilai">
+              <option value="Mumtaz">Mumtaz (Sangat Baik)</option>
+              <option value="Jayyid Jiddan">Jayyid Jiddan (Baik Sekali)</option>
+              <option value="Jayyid">Jayyid (Baik)</option>
+              <option value="Ulang">Ulang</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="kirimSetoran()"><i data-lucide="save"></i> Simpan Setoran</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEUANGAN / SYAHRIYAH -->
+    <section id="view-keuangan" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="wallet"></i> Infaq Syahriyah & Honorarium</h2>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.9rem;">
+          Jatuh tempo Syahriyah setiap tanggal 10. Terhubung ke pencatatan Google Sheets melalui backend <code>code.gs</code>.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Keterangan</th><th>Jatuh Tempo</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Infaq Syahriyah Santri</td><td>Tgl 10 / bulan</td><td><span class="badge badge-ok">Aktif</span></td></tr>
+              <tr><td>Honorarium Asatidz (Pokok + Hadir + Badal)</td><td>Tgl 10 / bulan</td><td><span class="badge badge-ok">Aktif</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFIL / PENGATURAN -->
+    <section id="view-pengaturan" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="settings"></i> Konfigurasi Backend</h2>
+        </div>
+        <div class="form-group">
+          <label>URL Google Apps Script (/exec)</label>
+          <input type="url" class="form-control" id="gasUrlInput" />
+        </div>
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveConfig()"><i data-lucide="save"></i> Simpan URL</button>
+          <button class="btn btn-outline" onclick="testConnection()"><i data-lucide="wifi"></i> Tes Ping</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile / Tablet Portrait: Bottom Navigation Bar (Icon + Label) -->
+  <nav class="bottom-nav" aria-label="Navigasi Mobile">
+    <button class="bottom-nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+      <i data-lucide="layout-dashboard"></i><span>Beranda</span>
+    </button>
+    <button class="bottom-nav-item" data-view="santri" onclick="switchView('santri')">
+      <i data-lucide="users"></i><span>Santri</span>
+    </button>
+    <button class="bottom-nav-item" data-view="absensi" onclick="switchView('absensi')">
+      <i data-lucide="qr-code"></i><span>Absensi</span>
+    </button>
+    <button class="bottom-nav-item" data-view="setoran" onclick="switchView('setoran')">
+      <i data-lucide="book-open"></i><span>Setoran</span>
+    </button>
+    <button class="bottom-nav-item" data-view="keuangan" onclick="switchView('keuangan')">
+      <i data-lucide="wallet"></i><span>Syahriyah</span>
+    </button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script>
+    // === KONFIGURASI BACKEND SINH (SUDAH DISET KE EXEC ANDA) ===
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzUjsL9EDqE20zYmfpe2Gnel5TMwhTH_8_DfDzNjeBe1ezfdQhtjAsuB6-oIiWOTEzN/exec";
+    const CONFIG = {
+      get GAS_EXEC_URL() {
+        return localStorage.getItem("SINH_GAS_URL") || DEFAULT_GAS_URL;
+      }
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function setConnStatus(state, text) {
+      const dot = document.getElementById("connDot");
+      const label = document.getElementById("connText");
+      dot.className = "status-dot" + (state === "offline" ? " offline" : state === "error" ? " error" : "");
+      label.textContent = text;
+    }
+
+    /**
+     * Helper universal untuk memanggil fungsi di Code.gs
+     * Menggunakan text/plain agar bebas blokir CORS preflight di Apps Script
+     */
+    async function apiCall(action, payload = {}) {
+      const res = await fetch(CONFIG.GAS_EXEC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...payload })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    function switchView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + name);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll("[data-view]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === name);
+      });
+    }
+
+    async function testConnection() {
+      setConnStatus("offline", "Mengecek...");
+      const log = document.getElementById("serverLog");
+      try {
+        const res = await apiCall("ping");
+        setConnStatus("ok", "Online");
+        log.textContent = "Koneksi berhasil: " + JSON.stringify(res);
+        showToast("Terhubung ke server SINH");
+      } catch (err) {
+        setConnStatus("error", "Gagal");
+        log.textContent = "Gagal menghubungi /exec (" + err.message + "). Pastikan deployment Apps Script berstatus 'Anyone'.";
+        showToast("Koneksi gagal: " + err.message);
+      }
+    }
+
+    async function loadSantri() {
+      const tbody = document.getElementById("tabelSantri");
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Memuat...</td></tr>';
+      try {
+        const res = await apiCall("getSantri");
+        const rows = res.data || res.rows || [];
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Belum ada data santri atau action getSantri belum diset di code.gs.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td>${r.nis || r.NIS || "-"}</td>
+            <td>${r.nama || r.Nama || "-"}</td>
+            <td>${r.halaqoh || r.kelas || "-"}</td>
+            <td><span class="badge badge-ok">${r.status || "Aktif"}</span></td>
+          </tr>
+        `).join("");
+        document.getElementById("statSantri").textContent = rows.length;
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--danger);">Gagal memuat: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function kirimAbsensi() {
+      const nis = document.getElementById("absenNis").value.trim();
+      const status = document.getElementById("absenStatus").value;
+      if (!nis) return showToast("Masukkan NIS terlebih dahulu");
+      try {
+        await apiCall("simpanAbsensi", { nis, status, tanggal: new Date().toISOString().slice(0, 10) });
+        showToast("Absensi tersimpan");
+        document.getElementById("absenNis").value = "";
+      } catch (err) {
+        showToast("Gagal simpan absensi: " + err.message);
+      }
+    }
+
+    async function kirimSetoran() {
+      const santri = document.getElementById("setoranSantri").value.trim();
+      const materi = document.getElementById("setoranMateri").value.trim();
+      const nilai = document.getElementById("setoranNilai").value;
+      if (!santri || !materi) return showToast("Lengkapi nama/NIS dan materi");
+      try {
+        await apiCall("simpanSetoran", { santri, materi, nilai });
+        showToast("Setoran tersimpan");
+        document.getElementById("setoranMateri").value = "";
+      } catch (err) {
+        showToast("Gagal simpan setoran: " + err.message);
+      }
+    }
+
+    function saveConfig() {
+      const val = document.getElementById("gasUrlInput").value.trim();
+      if (!val) return showToast("URL tidak boleh kosong");
+      localStorage.setItem("SINH_GAS_URL", val);
+      showToast("URL /exec disimpan");
+      testConnection();
+    }
+
+    // Inisialisasi
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+      document.getElementById("gasUrlInput").value = CONFIG.GAS_EXEC_URL;
+      testConnection();
+    });
+  </script>
+</body>
+</html>
