@@ -331,6 +331,121 @@
         background: #fff; padding: 28px; color: #0f172a; z-index: 9999;
       }
     }
+    /* === MOTION & SCROLL SNAP UPGRADE === */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+}
+
+/* 1. Sticky Header dengan Motion Compact saat Scroll */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  transition: padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              background 0.28s ease,
+              backdrop-filter 0.28s ease;
+}
+.app-header.scrolled {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(20px);
+}
+
+/* 2. Perpindahan Antar Tab & Sub-Tab Lebih Animatif */
+@keyframes viewSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+.view.active {
+  animation: viewSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes subSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.subpanel.active {
+  animation: subSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 3. Scroll Snap pada Sub-Tabs Pengaturan & Container Scroll Horizontal */
+.subtabs {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* sembunyikan scrollbar kasar di HP */
+  scroll-behavior: smooth;
+}
+.subtabs::-webkit-scrollbar {
+  display: none;
+}
+.subtab {
+  scroll-snap-align: center;
+  transition: background 0.25s ease, color 0.25s ease, transform 0.18s ease;
+}
+.subtab:active {
+  transform: scale(0.94);
+}
+
+/* 4. Tactile Micro-interaction pada Navigasi & Tombol */
+.sb-item,
+.bottom-nav-item,
+.quick-btn,
+.btn {
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 0.22s ease,
+              box-shadow 0.22s ease,
+              color 0.2s ease;
+}
+.sb-item:active,
+.bottom-nav-item:active,
+.quick-btn:active,
+.btn:active {
+  transform: scale(0.95);
+}
+
+/* Modal muncul lebih membal (spring) */
+@keyframes modalPop {
+  from { opacity: 0; transform: translateY(16px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-backdrop.open .modal-box {
+  animation: modalPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scroll Snap ringan untuk kartu-kartu stat di layar kecil */
+@media (max-width: 640px) {
+  .stats-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .stats-grid::-webkit-scrollbar { display: none; }
+  .stats-grid .stat-card {
+    min-width: 175px;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
   </style>
 </head>
 <body>
