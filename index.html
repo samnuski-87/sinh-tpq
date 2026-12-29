@@ -97,12 +97,42 @@
     .login-hero-list i { width: 16px; height: 16px; color: #6ee7b7; flex-shrink: 0; }
     .login-form-panel { padding: 40px 32px; display: flex; flex-direction: column; justify-content: center; background: #fff; color: #0f172a; }
     @media (max-width: 760px) {
-      .login-split { grid-template-columns: 1fr; max-width: 420px; }
-      .login-hero { padding: 26px 24px; gap: 12px; }
-      .login-hero-list { display: none; }
-      .login-ayat { font-size: 1.65rem; margin: 6px 0 2px; }
-      .login-form-panel { padding: 26px 24px; }
-    }
+  .login-split { grid-template-columns: 1fr; max-width: 420px; }
+  .login-hero {
+    padding: 26px 24px;
+    gap: 12px;
+    text-align: center;
+  }
+  .login-hero > div:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .login-ayat {
+    order: 1;
+    font-size: 1.65rem;
+    margin: 0 0 2px;
+    text-align: center !important;
+  }
+  .login-hero > div:first-child > div:nth-child(3) {
+    order: 2;
+    margin-bottom: 14px !important;
+  }
+  .login-hero-logo {
+    order: 3;
+    margin: 0 auto 10px;
+  }
+  #loginAppName {
+    order: 4;
+    margin: 4px 0 4px !important;
+  }
+  .login-hero > div:first-child > div:last-child {
+    order: 5;
+  }
+  .login-hero-list { display: none; }
+  .login-form-panel { padding: 26px 24px; }
+}
 
     /* === SIDEBAR KIRI (TABLET & DESKTOP) === */
     .sidebar {
