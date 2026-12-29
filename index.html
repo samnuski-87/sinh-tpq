@@ -1281,17 +1281,27 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
     });
 
     function openAkunCreatedModal({ title, desc, username, password, wa, roleLabel }) {
-      const linkApp = window.location.origin;
-      const teks = `Assalamu'alaikum. Berikut akun SIMA NH (TPQ Nurul Hikmah) untuk ${roleLabel}:\nUsername: ${username}\nPassword: ${password}\nSilakan ganti password setelah login pertama.\nLink: ${linkApp}`;
-      lastAkunText = teks;
-      $("acTitle").textContent = title;
-      $("acDesc").textContent = desc;
-      $("acUser").textContent = username;
-      $("acPass").textContent = password;
-      $("acWaBtn").href = waLink(wa, teks) || ("https://wa.me/?text=" + encodeURIComponent(teks));
-      $("akunCreatedModal").classList.add("open");
-      if (window.lucide) lucide.createIcons();
-    }
+  const appName = getLembaga().appName || "SIMA NH";
+  const lembaga = getLembaga().nama || "TPQ Nurul Hikmah";
+  const linkApp = window.location.origin;
+
+  const teks =
+    `*${appName} — ${lembaga}*\n\n` +
+    `Assalamu'alaikum. Berikut akun ${appName} (${lembaga}) untuk ${roleLabel}:\n` +
+    `Username: ${username}\n` +
+    `Password: ${password}\n` +
+    `Silakan ganti password setelah login pertama.\n` +
+    `Link: ${linkApp}`;
+
+  lastAkunText = teks;
+  $("acTitle").textContent = title;
+  $("acDesc").textContent = desc;
+  $("acUser").textContent = username;
+  $("acPass").textContent = password;
+  $("acWaBtn").href = waLink(wa, teks) || ("https://wa.me/?text=" + encodeURIComponent(teks));
+  $("akunCreatedModal").classList.add("open");
+  if (window.lucide) lucide.createIcons();
+}
 
     function copyAkunText() {
       navigator.clipboard.writeText(lastAkunText);
