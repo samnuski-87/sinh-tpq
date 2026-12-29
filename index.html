@@ -667,40 +667,107 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
 
     <main class="container">
       <!-- BERANDA -->
-      <section id="view-dashboard" class="view active">
-        <div class="card" style="background:linear-gradient(120deg, rgba(6,78,59,0.08), rgba(56,189,248,0.12));">
-          <div style="font-size:1.15rem; font-weight:800; color:var(--text-main);" id="greetingText">Assalamu'alaikum!</div>
-          <div style="font-size:0.84rem; color:var(--text-muted);" id="todayDateText"></div>
-        </div>
+      <!-- BERANDA -->
+<section id="view-dashboard" class="view active">
+  <div class="dash-greet">
+    <div class="dash-date-top" id="todayDateText"></div>
+    <h1 class="dash-hello" id="greetingText">Assalamu'alaikum!</h1>
+    <div class="dash-sub-lembaga" id="greetLembaga">TPQ Nurul Hikmah</div>
+  </div>
 
-        <div class="card admin-only" id="checklistCard">
-          <div class="card-header" style="margin-bottom:4px;">
-            <h2 class="card-title"><i data-lucide="check-square"></i> Persiapan Aplikasi</h2>
-            <span style="font-size:0.82rem; font-weight:700; color:var(--aurora-2);" id="checkCount">0 / 6 selesai</span>
-          </div>
-          <div class="progress-bar"><div class="progress-fill" id="checkBar" style="width:0%;"></div></div>
-          <div class="check-grid" id="checkGrid"></div>
-        </div>
+  <!-- PERSIAPAN APLIKASI -->
+  <div class="card admin-only" id="checklistCard">
+    <div class="card-header" style="margin-bottom:6px;">
+      <h2 class="card-title" style="font-size:0.95rem;">Persiapan aplikasi</h2>
+      <span class="badge-pill-green" id="checkCount">0 dari 6 selesai</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="checkBar" style="width:0%;"></div></div>
+    <div class="check-list-vert" id="checkGrid"></div>
+  </div>
 
-        <div class="quick-grid staff-only">
-          <button class="quick-btn" onclick="switchView('santri')"><i data-lucide="user-plus"></i><span>+ Santri Baru</span></button>
-          <button class="quick-btn" onclick="switchView('absensi')"><i data-lucide="qr-code"></i><span>Isi Absensi</span></button>
-          <button class="quick-btn admin-only" onclick="switchView('keuangan')"><i data-lucide="wallet"></i><span>Catat Bayar</span></button>
-          <button class="quick-btn" onclick="switchView('setoran')"><i data-lucide="book-open"></i><span>Input Setoran</span></button>
-        </div>
+  <!-- 5 KARTU KPI -->
+  <div class="kpi-5-grid">
+    <div class="kpi-card">
+      <div class="kpi-top"><span class="kpi-ic"><i data-lucide="users"></i></span><span>Santri aktif</span></div>
+      <div class="kpi-val" id="stSantri">0</div>
+      <div class="kpi-foot" id="stSantriFoot">0 terdaftar · 0 kelas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span class="kpi-ic"><i data-lucide="check-circle"></i></span><span>Hadir hari ini</span></div>
+      <div class="kpi-val" id="stHadir">0</div>
+      <div class="kpi-foot" id="stHadirFoot">Belum ada absensi hari ini</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span class="kpi-ic"><i data-lucide="trending-up"></i></span><span id="stSppLabel">SPP masuk</span></div>
+      <div class="kpi-val" id="stKasMasuk">Rp 0</div>
+      <div class="kpi-foot">Total pemasukan bulan ini (dipesan)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span class="kpi-ic warn"><i data-lucide="alert-circle"></i></span><span>Tunggakan</span></div>
+      <div class="kpi-val" id="stTunggakan">Rp 0</div>
+      <div class="kpi-foot">0 tagihan belum lunas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top"><span class="kpi-ic"><i data-lucide="wallet"></i></span><span>Saldo kas</span></div>
+      <div class="kpi-val" id="stSaldo">Rp 0</div>
+      <div class="kpi-foot">Akumulasi seluruh transaksi</div>
+    </div>
+  </div>
 
-        <div class="stats-grid">
-          <div class="stat-card"><div class="stat-icon"><i data-lucide="users"></i></div><div><div class="stat-label">Santri Aktif</div><div class="stat-value" id="stSantri">—</div></div></div>
-          <div class="stat-card"><div class="stat-icon"><i data-lucide="user-check"></i></div><div><div class="stat-label">Asatidz</div><div class="stat-value" id="stUstadz">—</div></div></div>
-          <div class="stat-card"><div class="stat-icon"><i data-lucide="check-circle"></i></div><div><div class="stat-label">Hadir Hari Ini</div><div class="stat-value" id="stHadir">—</div></div></div>
-          <div class="stat-card"><div class="stat-icon"><i data-lucide="wallet"></i></div><div><div class="stat-label">Saldo Bulan Ini</div><div class="stat-value" id="stSaldo">—</div></div></div>
-        </div>
+  <!-- 4 AKSI CEPAT -->
+  <div class="quick-4-grid staff-only">
+    <button class="quick-4-btn" onclick="switchView('santri')"><i data-lucide="plus"></i><span>Santri baru</span></button>
+    <button class="quick-4-btn" onclick="switchView('absensi')"><i data-lucide="check-square"></i><span>Isi absensi</span></button>
+    <button class="quick-4-btn admin-only" onclick="switchView('keuangan')"><i data-lucide="wallet"></i><span>Catat bayar</span></button>
+    <button class="quick-4-btn" onclick="switchView('setoran')"><i data-lucide="book-open"></i><span>Input setoran</span></button>
+  </div>
 
-        <div class="card">
-          <div class="card-header"><h2 class="card-title"><i data-lucide="bar-chart-3"></i> Grafik Keuangan Bulan Ini</h2><button class="btn btn-primary btn-sm" onclick="loadDashboard()"><i data-lucide="refresh-cw"></i> Muat Ulang</button></div>
-          <div style="max-height:240px;"><canvas id="chartKas"></canvas></div>
-        </div>
-      </section>
+  <!-- ROW: GRAFIK & KELAS HARI INI -->
+  <div class="dash-2-col">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size:0.95rem;">Pemasukan & pengeluaran kas</h2>
+        <span style="font-size:0.76rem;color:var(--text-muted);">6 bulan terakhir</span>
+      </div>
+      <div style="max-height:220px;"><canvas id="chartKas"></canvas></div>
+      <button class="btn-link-sm" style="margin-top:10px;" onclick="switchView('keuangan')">▸ Lihat sebagai tabel</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size:0.95rem;">Kelas hari ini</h2>
+        <span style="font-size:0.76rem;color:var(--text-muted);" id="kelasHariIniMeta">0 kelas</span>
+      </div>
+      <div id="kelasHariIniList" class="dash-empty">Memuat daftar kelas...</div>
+    </div>
+  </div>
+
+  <!-- ROW: TUNGGAKAN & BELUM SETOR -->
+  <div class="dash-2-col">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size:0.95rem;">Tunggakan terbesar</h2>
+        <button class="btn btn-outline btn-sm" onclick="switchView('keuangan')">Semua</button>
+      </div>
+      <div id="tunggakanList" class="dash-empty">Alhamdulillah, tidak ada tunggakan.</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size:0.95rem;">Belum setor lebih dari 7 hari</h2>
+        <span class="badge-pill-green" id="belumSetorBadge">0 santri</span>
+      </div>
+      <div id="belumSetorList" class="dash-empty">Semua santri setor dalam 7 hari terakhir.</div>
+    </div>
+  </div>
+
+  <!-- SETORAN TERBARU -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title" style="font-size:0.95rem;">Setoran terbaru</h2>
+      <button class="btn btn-outline btn-sm" onclick="switchView('setoran')">Monitoring</button>
+    </div>
+    <div id="setoranTerbaruList" class="dash-empty">Belum ada setoran.</div>
+  </div>
+</section>
 
       <!-- SANTRI -->
       <section id="view-santri" class="view">
