@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SINH — Sistem Informasi Nurul Hikmah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --aurora-1: #0f172a;
+      --aurora-2: #064e3b;
+      --aurora-3: #0d9488;
+      --aurora-4: #38bdf8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.58);
+      --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 15%, rgba(16, 185, 129, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(13, 148, 136, 0.18), transparent 45%),
+        linear-gradient(135deg, #f8fafc 0%, #ecfdf5 48%, #f0f9ff 100%);
+      background-attachment: fixed;
+    }
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(120deg, var(--aurora-1), var(--aurora-2), var(--aurora-3));
+      color: #fff; padding: 13px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.18);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+      display: flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    .brand-title { font-weight: 700; font-size: 1rem; line-height: 1.2; }
+    .brand-sub { font-size: 0.72rem; opacity: 0.85; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border-radius: 999px; background: rgba(255,255,255,0.15); font-size: 0.74rem; font-weight: 600;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+    .status-dot.offline { background: #fbbf24; }
+    .status-dot.error { background: #f87171; }
+
+    /* Navbar Icon-Labeled Tabs */
+    .nav-tabs-desktop {
+      display: flex; gap: 6px; padding: 9px 16px;
+      background: rgba(255,255,255,0.78); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(15,23,42,0.08);
+      overflow-x: auto; position: sticky; top: 64px; z-index: 35;
+    }
+    .nav-tab {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px;
+      border-radius: var(--radius-md); color: var(--text-muted);
+      font-weight: 600; font-size: 0.84rem; background: transparent;
+      border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: .2s;
+    }
+    .nav-tab i { width: 16px; height: 16px; }
+    .nav-tab:hover { background: var(--accent-soft); color: var(--aurora-2); }
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--aurora-2), var(--aurora-3));
+      color: #fff; box-shadow: 0 4px 12px rgba(13,148,136,0.28);
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(15,23,42,0.08); overflow-x: auto;
+    }
+    .bottom-nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 5px 8px; border-radius: 10px; color: var(--text-muted);
+      font-size: 0.68rem; font-weight: 600; background: transparent; border: none;
+      cursor: pointer; white-space: nowrap;
+    }
+    .bottom-nav-item i { width: 19px; height: 19px; }
+    .bottom-nav-item.active {
+      color: var(--aurora-2);
+      background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(56,189,248,0.18));
+    }
+    @media (min-width: 900px) { .bottom-nav { display: none; } }
+    @media (max-width: 899px) { .nav-tabs-desktop { display: none; } body { padding-bottom: 76px; } }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 18px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn .2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--glass-bg); backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow); padding: 18px; margin-bottom: 16px;
+    }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--aurora-1); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+      padding: 15px; box-shadow: var(--glass-shadow); display: flex; align-items: center; gap: 12px;
+    }
+    .stat-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(56,189,248,0.22));
+      color: var(--aurora-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .stat-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 1.25rem; font-weight: 800; color: var(--aurora-1); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .form-group label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .form-control {
+      width: 100%; padding: 9px 11px; border-radius: var(--radius-sm);
+      border: 1px solid rgba(15,23,42,0.14); background: rgba(255,255,255,0.92);
+      font-family: inherit; font-size: 0.88rem;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+      border-radius: var(--radius-md); font-weight: 600; font-size: 0.85rem;
+      border: none; cursor: pointer; transition: .18s;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--aurora-2), var(--aurora-3)); color: #fff; }
+    .btn-outline { background: rgba(255,255,255,0.8); border: 1px solid rgba(15,23,42,0.15); color: var(--text-main); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(15,23,42,0.06); white-space: nowrap; }
+    th { font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: rgba(16,185,129,0.14); color: #047857; }
+
+    #toast {
+      position: fixed; top: 76px; right: 16px; z-index: 100;
+      padding: 11px 15px; border-radius: var(--radius-md);
+      background: var(--aurora-1); color: #fff; font-size: 0.84rem; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15,23,42,0.25); display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">NH</div>
+      <div>
+        <div class="brand-title">SINH — Nurul Hikmah</div>
+        <div class="brand-sub">Sistem Informasi TPQ & Manajemen Santri</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="status-pill" id="userBadge" style="display:none;"></span>
+      <div class="status-pill"><span class="status-dot" id="connDot"></span><span id="connText">Menghubungkan...</span></div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs-desktop">
+    <button class="nav-tab active" data-view="dashboard" onclick="switchView('dashboard')"><i data-lucide="layout-dashboard"></i><span>Beranda</span></button>
+    <button class="nav-tab" data-view="santri" onclick="switchView('santri')"><i data-lucide="users"></i><span>Santri</span></button>
+    <button class="nav-tab" data-view="asatidz" onclick="switchView('asatidz')"><i data-lucide="user-check"></i><span>Asatidz</span></button>
+    <button class="nav-tab" data-view="halaqoh" onclick="switchView('halaqoh')"><i data-lucide="layers"></i><span>Halaqoh</span></button>
+    <button class="nav-tab" data-view="absensi" onclick="switchView('absensi')"><i data-lucide="qr-code"></i><span>Absensi</span></button>
+    <button class="nav-tab" data-view="setoran" onclick="switchView('setoran')"><i data-lucide="book-open"></i><span>Setoran</span></button>
+    <button class="nav-tab" data-view="keuangan" onclick="switchView('keuangan')"><i data-lucide="wallet"></i><span>Syahriyah</span></button>
+    <button class="nav-tab" data-view="gaji" onclick="switchView('gaji')"><i data-lucide="banknote"></i><span>Honor</span></button>
+    <button class="nav-tab" data-view="ujian" onclick="switchView('ujian')"><i data-lucide="award"></i><span>Ujian</span></button>
+    <button class="nav-tab" data-view="info" onclick="switchView('info')"><i data-lucide="megaphone"></i><span>Info</span></button>
+    <button class="nav-tab" data-view="arsip" onclick="switchView('arsip')"><i data-lucide="folder-archive"></i><span>Arsip</span></button>
+    <button class="nav-tab" data-view="profil" onclick="switchView('profil')"><i data-lucide="settings"></i><span>Profil</span></button>
+  </nav>
+
+  <main class="container">
+    <!-- BERANDA -->
+    <section id="view-dashboard" class="view active">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="users"></i></div><div><div class="stat-label">Santri Aktif</div><div class="stat-value" id="stSantri">—</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="user-check"></i></div><div><div class="stat-label">Asatidz</div><div class="stat-value" id="stUstadz">—</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="check-circle"></i></div><div><div class="stat-label">Hadir Hari Ini</div><div class="stat-value" id="stHadir">—</div></div></div>
+        <div class="stat-card"><div class="stat-icon"><i data-lucide="wallet"></i></div><div><div class="stat-label">Saldo Bulan Ini</div><div class="stat-value" id="stSaldo">—</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="bar-chart-3"></i> Grafik Keuangan Bulan Ini</h2><button class="btn btn-primary" onclick="loadDashboard()"><i data-lucide="refresh-cw"></i> Muat Ulang</button></div>
+        <div style="max-height:240px;"><canvas id="chartKas"></canvas></div>
+      </div>
+    </section>
+
+    <!-- SANTRI -->
+    <section id="view-santri" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="user-plus"></i> Tambah Santri (Auto NIS & Akun Wali)</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Nama Santri</label><input class="form-control" id="sNama" /></div>
+          <div class="form-group"><label>JK</label><select class="form-control" id="sJk"><option>L</option><option>P</option></select></div>
+          <div class="form-group"><label>Halaqoh</label><input class="form-control" id="sHalaqoh" placeholder="Misal: Iqro 1" /></div>
+          <div class="form-group"><label>Nama Wali</label><input class="form-control" id="sWali" /></div>
+          <div class="form-group"><label>No WA Wali</label><input class="form-control" id="sWa" placeholder="08..." /></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitSantri()"><i data-lucide="save"></i> Simpan Santri</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="users"></i> Daftar Santri</h2><button class="btn btn-outline" onclick="loadSheet('Santri','tbSantri',['nis','nama','halaqoh','wali','wa','status'])">Muat Data</button></div>
+        <div class="table-wrap"><table><thead><tr><th>NIS</th><th>Nama</th><th>Halaqoh</th><th>Wali</th><th>WA</th><th>Status</th></tr></thead><tbody id="tbSantri"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ASATIDZ -->
+    <section id="view-asatidz" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="user-plus"></i> Tambah Asatidz</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Nama Ustadz/ah</label><input class="form-control" id="uNama" /></div>
+          <div class="form-group"><label>Username</label><input class="form-control" id="uUser" /></div>
+          <div class="form-group"><label>No WA</label><input class="form-control" id="uWa" /></div>
+          <div class="form-group"><label>Halaqoh</label><input class="form-control" id="uHalaqoh" /></div>
+          <div class="form-group"><label>Gaji Pokok</label><input type="number" class="form-control" id="uPokok" value="50000" /></div>
+          <div class="form-group"><label>Tarif Hadir</label><input type="number" class="form-control" id="uHadir" value="5000" /></div>
+          <div class="form-group"><label>Tarif Badal</label><input type="number" class="form-control" id="uBadal" value="5000" /></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitUstadz()"><i data-lucide="save"></i> Simpan Asatidz</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="user-check"></i> Data Asatidz</h2><button class="btn btn-outline" onclick="loadSheet('Ustadz','tbUstadz',['id','username','nama','wa','halaqoh','gaji_pokok'])">Muat Data</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Username</th><th>Nama</th><th>WA</th><th>Halaqoh</th><th>Pokok</th></tr></thead><tbody id="tbUstadz"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- HALAQOH -->
+    <section id="view-halaqoh" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="layers"></i> Tambah Halaqoh</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Nama Halaqoh</label><input class="form-control" id="hNama" /></div>
+          <div class="form-group"><label>Ustadz/ah Pengampu</label><input class="form-control" id="hUstadz" /></div>
+          <div class="form-group"><label>WA Pengampu</label><input class="form-control" id="hWa" /></div>
+          <div class="form-group"><label>Tingkat</label><input class="form-control" id="hTingkat" placeholder="Iqro / Tahfidz" /></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitHalaqoh()"><i data-lucide="save"></i> Simpan Halaqoh</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="layers"></i> Daftar Halaqoh</h2><button class="btn btn-outline" onclick="loadSheet('Halaqoh','tbHalaqoh',['id','nama','ustadz','wa_ustadz','tingkat'])">Muat Data</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Halaqoh</th><th>Pengampu</th><th>WA</th><th>Tingkat</th></tr></thead><tbody id="tbHalaqoh"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ABSENSI -->
+    <section id="view-absensi" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="qr-code"></i> Absensi Santri & Asatidz (Termasuk Badal)</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Tipe</label><select class="form-control" id="aTipe"><option>Santri</option><option>Ustadz</option></select></div>
+          <div class="form-group"><label>NIS / ID</label><input class="form-control" id="aKode" /></div>
+          <div class="form-group"><label>Nama</label><input class="form-control" id="aNama" /></div>
+          <div class="form-group"><label>Status</label><select class="form-control" id="aStatus"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option><option>Badal</option></select></div>
+          <div class="form-group"><label>Pengganti (jika Badal)</label><input class="form-control" id="aPengganti" /></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitAbsensi()"><i data-lucide="check-circle"></i> Simpan Absensi</button></div>
+      </div>
+    </section>
+
+    <!-- SETORAN & MUTABAAH -->
+    <section id="view-setoran" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="book-open"></i> Setoran Hafalan / Iqro</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>NIS</label><input class="form-control" id="stNis" /></div>
+          <div class="form-group"><label>Nama</label><input class="form-control" id="stNama" /></div>
+          <div class="form-group"><label>Jenis</label><select class="form-control" id="stJenis"><option>Hafalan</option><option>Iqro</option><option>Murojaah</option></select></div>
+          <div class="form-group"><label>Surah / Jilid</label><input class="form-control" id="stMateri" /></div>
+          <div class="form-group"><label>Nilai</label><select class="form-control" id="stNilai"><option>Mumtaz</option><option>Jayyid Jiddan</option><option>Jayyid</option><option>Ulang</option></select></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitSetoran()"><i data-lucide="save"></i> Simpan Setoran</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="heart-handshake"></i> Mutaba'ah Harian</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>NIS</label><input class="form-control" id="mNis" /></div>
+          <div class="form-group"><label>Sholat 5 Waktu</label><input class="form-control" id="mSholat" placeholder="5/5" /></div>
+          <div class="form-group"><label>Murojaah</label><input class="form-control" id="mMurojaah" placeholder="Ya/Tidak" /></div>
+          <div class="form-group"><label>Tilawah</label><input class="form-control" id="mTilawah" placeholder="1 halaman" /></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitMutabaah()"><i data-lucide="save"></i> Simpan Mutaba'ah</button></div>
+      </div>
+    </section>
+
+    <!-- KEUANGAN / SYAHRIYAH -->
+    <section id="view-keuangan" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="wallet"></i> Catat Syahriyah / Kas</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Jenis</label><select class="form-control" id="kJenis"><option>Masuk</option><option>Keluar</option></select></div>
+          <div class="form-group"><label>Kategori</label><select class="form-control" id="kKat"><option>Syahriyah</option><option>Infaq</option><option>Operasional</option><option>Honorarium</option></select></div>
+          <div class="form-group"><label>NIS / Nama</label><input class="form-control" id="kNama" /></div>
+          <div class="form-group"><label>Nominal (Rp)</label><input type="number" class="form-control" id="kNom" /></div>
+          <div class="form-group"><label>Metode</label><select class="form-control" id="kMetode"><option>QRIS</option><option>Tunai</option><option>Transfer</option></select></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitKeuangan()"><i data-lucide="save"></i> Simpan Transaksi</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="receipt"></i> Riwayat Keuangan</h2><button class="btn btn-outline" onclick="loadSheet('Keuangan','tbKeu',['tanggal','nama','jenis','kategori','nominal','metode','status'])">Muat Data</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Kategori</th><th>Nominal</th><th>Metode</th><th>Status</th></tr></thead><tbody id="tbKeu"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- HONORARIUM -->
+    <section id="view-gaji" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="banknote"></i> Rekap Honorarium Asatidz</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Bulan (YYYY-MM)</label><input type="month" class="form-control" id="gBulan" /></div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="hitungGaji()"><i data-lucide="calculator"></i> Hitung Rekap Honor</button>
+          <button class="btn btn-outline" onclick="loadSheet('Gaji','tbGaji',['bulan','nama','gaji_pokok','jml_hadir','jml_badal','total','status'])">Muat Data</button>
+        </div>
+      </div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Bulan</th><th>Nama</th><th>Pokok</th><th>Hadir</th><th>Badal</th><th>Total</th><th>Status</th></tr></thead><tbody id="tbGaji"></tbody></table></div></div>
+    </section>
+
+    <!-- UJIAN / MUNAQOSYAH -->
+    <section id="view-ujian" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="award"></i> Input Nilai Ujian / Munaqosyah</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Periode</label><input class="form-control" id="ujPeriode" placeholder="Ganjil 2026" /></div>
+          <div class="form-group"><label>NIS</label><input class="form-control" id="ujNis" /></div>
+          <div class="form-group"><label>Nama Santri</label><input class="form-control" id="ujNama" /></div>
+          <div class="form-group"><label>Jenis</label><select class="form-control" id="ujJenis"><option>Semester</option><option>Munaqosyah</option></select></div>
+          <div class="form-group"><label>Tahsin</label><input type="number" class="form-control" id="ujTahsin" value="0" /></div>
+          <div class="form-group"><label>Tahfidz</label><input type="number" class="form-control" id="ujTahfidz" value="0" /></div>
+          <div class="form-group"><label>Fiqih</label><input type="number" class="form-control" id="ujFiqih" value="0" /></div>
+          <div class="form-group"><label>Adab</label><input type="number" class="form-control" id="ujAdab" value="0" /></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitUjian()"><i data-lucide="save"></i> Simpan Nilai</button></div>
+      </div>
+    </section>
+
+    <!-- PENGUMUMAN -->
+    <section id="view-info" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="megaphone"></i> Buat Pengumuman</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Judul</label><input class="form-control" id="pJudul" /></div>
+          <div class="form-group"><label>Kategori</label><select class="form-control" id="pKat"><option>Umum</option><option>Libur</option><option>Ujian</option><option>Syahriyah</option></select></div>
+        </div>
+        <div class="form-group" style="margin-top:10px;"><label>Isi</label><textarea class="form-control" id="pIsi" rows="2"></textarea></div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitPengumuman()"><i data-lucide="send"></i> Terbitkan</button></div>
+      </div>
+    </section>
+
+    <!-- ARSIP -->
+    <section id="view-arsip" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="folder-archive"></i> Arsip Dokumen Yayasan</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Kategori</label><select class="form-control" id="arKat"><option>Surat</option><option>SK</option><option>Sertifikat</option><option>Laporan</option></select></div>
+          <div class="form-group"><label>Nama Dokumen</label><input class="form-control" id="arNama" /></div>
+          <div class="form-group"><label>Nomor</label><input class="form-control" id="arNo" /></div>
+          <div class="form-group"><label>Link Drive</label><input class="form-control" id="arLink" /></div>
+        </div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitArsip()"><i data-lucide="save"></i> Simpan Arsip</button></div>
+      </div>
+    </section>
+
+    <!-- PROFIL & LOGIN -->
+    <section id="view-profil" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="log-in"></i> Login SINH (Role-Based Access)</h2></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Username / No WA</label><input class="form-control" id="lgUser" placeholder="admin" /></div>
+          <div class="form-group"><label>Password</label><input type="password" class="form-control" id="lgPass" placeholder="sinh2026" /></div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="doLogin()"><i data-lucide="log-in"></i> Masuk</button>
+          <button class="btn btn-outline" onclick="doLogout()"><i data-lucide="log-out"></i> Keluar</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="settings"></i> Konfigurasi Endpoint Backend</h2></div>
+        <div class="form-group"><label>URL /exec Google Apps Script</label><input type="url" class="form-control" id="gasUrlInput" /></div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="saveConfig()"><i data-lucide="save"></i> Simpan URL</button>
+          <button class="btn btn-outline" onclick="testConnection()"><i data-lucide="wifi"></i> Tes Ping</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="bottom-nav-item active" data-view="dashboard" onclick="switchView('dashboard')"><i data-lucide="layout-dashboard"></i><span>Beranda</span></button>
+    <button class="bottom-nav-item" data-view="santri" onclick="switchView('santri')"><i data-lucide="users"></i><span>Santri</span></button>
+    <button class="bottom-nav-item" data-view="absensi" onclick="switchView('absensi')"><i data-lucide="qr-code"></i><span>Absen</span></button>
+    <button class="bottom-nav-item" data-view="setoran" onclick="switchView('setoran')"><i data-lucide="book-open"></i><span>Setoran</span></button>
+    <button class="bottom-nav-item" data-view="keuangan" onclick="switchView('keuangan')"><i data-lucide="wallet"></i><span>Kas</span></button>
+    <button class="bottom-nav-item" data-view="profil" onclick="switchView('profil')"><i data-lucide="settings"></i><span>Profil</span></button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script>
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzUjsL9EDqE20zYmfpe2Gnel5TMwhTH_8_DfDzNjeBe1ezfdQhtjAsuB6-oIiWOTEzN/exec";
+    const CONFIG = { get GAS_EXEC_URL() { return localStorage.getItem("SINH_GAS_URL") || DEFAULT_GAS_URL; } };
+    let kasChart = null;
+
+    const $ = id => document.getElementById(id);
+    const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    function showToast(msg) {
+      const el = $("toast"); el.textContent = msg; el.style.display = "block";
+      clearTimeout(window._t); window._t = setTimeout(() => el.style.display = "none", 3200);
+    }
+
+    function setConn(state, text) {
+      $("connDot").className = "status-dot" + (state === "offline" ? " offline" : state === "error" ? " error" : "");
+      $("connText").textContent = text;
+    }
+
+    async function apiCall(action, payload = {}) {
+      const res = await fetch(CONFIG.GAS_EXEC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...payload })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    }
+
+    function switchView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const el = $("view-" + name); if (el) el.classList.add("active");
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+    }
+
+    async function testConnection() {
+      setConn("offline", "Cek...");
+      try {
+        await apiCall("ping");
+        setConn("ok", "Online");
+        loadDashboard();
+      } catch (e) { setConn("error", "Gagal"); showToast("Gagal koneksi: " + e.message); }
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await apiCall("getDashboard");
+        if (res.status !== "ok") return;
+        const d = res.data;
+        $("stSantri").textContent = d.totalSantri;
+        $("stUstadz").textContent = d.totalUstadz;
+        $("stHadir").textContent = d.hadirHariIni;
+        $("stSaldo").textContent = rp(d.saldoBulanIni);
+        if (kasChart) kasChart.destroy();
+        kasChart = new Chart($("chartKas"), {
+          type: "bar",
+          data: { labels: ["Masuk", "Keluar", "Saldo"], datasets: [{ label: "Rupiah", data: [d.kasMasuk, d.kasKeluar, d.saldoBulanIni], backgroundColor: ["#10b981", "#ef4444", "#0d9488"], borderRadius: 8 }] },
+          options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+      } catch (e) {}
+    }
+
+    async function loadSheet(sheet, tbodyId, cols) {
+      const tb = $(tbodyId); tb.innerHTML = `<tr><td colspan="${cols.length}" style="text-align:center;">Memuat...</td></tr>`;
+      try {
+        const res = await apiCall("getAll", { sheet });
+        const rows = res.data || [];
+        if (!rows.length) { tb.innerHTML = `<tr><td colspan="${cols.length}" style="text-align:center;">Belum ada data</td></tr>`; return; }
+        tb.innerHTML = rows.map(r => `<tr>${cols.map(c => `<td>${c === 'nominal' || c === 'gaji_pokok' || c === 'total' ? rp(r[c]) : (r[c] ?? '-')}</td>`).join("")}</tr>`).join("");
+      } catch (e) { tb.innerHTML = `<tr><td colspan="${cols.length}" style="color:#ef4444;">Error: ${e.message}</td></tr>`; }
+    }
+
+    async function submitSantri() {
+      const r = await apiCall("tambahSantri", { nama: $("sNama").value, jk: $("sJk").value, halaqoh: $("sHalaqoh").value, wali: $("sWali").value, wa: $("sWa").value });
+      showToast(r.message + (r.nis ? " (" + r.nis + ")" : "")); $("sNama").value = "";
+    }
+    async function submitUstadz() {
+      const r = await apiCall("tambahUstadz", { nama: $("uNama").value, username: $("uUser").value, wa: $("uWa").value, halaqoh: $("uHalaqoh").value, gaji_pokok: $("uPokok").value, tarif_hadir: $("uHadir").value, tarif_badal: $("uBadal").value });
+      showToast(r.message); $("uNama").value = "";
+    }
+    async function submitHalaqoh() {
+      const r = await apiCall("tambahHalaqoh", { nama: $("hNama").value, ustadz: $("hUstadz").value, wa_ustadz: $("hWa").value, tingkat: $("hTingkat").value });
+      showToast(r.message); $("hNama").value = "";
+    }
+    async function submitAbsensi() {
+      const r = await apiCall("simpanAbsensi", { tipe: $("aTipe").value, kode: $("aKode").value, nama: $("aNama").value, status: $("aStatus").value, pengganti: $("aPengganti").value });
+      showToast(r.message); $("aKode").value = "";
+    }
+    async function submitSetoran() {
+      const r = await apiCall("simpanSetoran", { nis: $("stNis").value, nama: $("stNama").value, jenis: $("stJenis").value, materi: $("stMateri").value, nilai: $("stNilai").value });
+      showToast(r.message); $("stMateri").value = "";
+    }
+    async function submitMutabaah() {
+      const r = await apiCall("simpanMutabaah", { nis: $("mNis").value, sholat_5waktu: $("mSholat").value, murojaah: $("mMurojaah").value, tilawah: $("mTilawah").value });
+      showToast(r.message);
+    }
+    async function submitKeuangan() {
+      const r = await apiCall("simpanKeuangan", { jenis: $("kJenis").value, kategori: $("kKat").value, nama: $("kNama").value, nominal: $("kNom").value, metode: $("kMetode").value });
+      showToast(r.message); $("kNom").value = "";
+    }
+    async function hitungGaji() {
+      const r = await apiCall("hitungGaji", { bulan: $("gBulan").value });
+      showToast(r.message); loadSheet('Gaji','tbGaji',['bulan','nama','gaji_pokok','jml_hadir','jml_badal','total','status']);
+    }
+    async function submitUjian() {
+      const r = await apiCall("simpanUjian", { periode: $("ujPeriode").value, nis: $("ujNis").value, nama: $("ujNama").value, jenis: $("ujJenis").value, tahsin: $("ujTahsin").value, tahfidz: $("ujTahfidz").value, fiqih: $("ujFiqih").value, adab: $("ujAdab").value });
+      showToast(r.message + " Predikat: " + r.predikat);
+    }
+    async function submitPengumuman() {
+      const r = await apiCall("simpanPengumuman", { judul: $("pJudul").value, kategori: $("pKat").value, isi: $("pIsi").value });
+      showToast(r.message); $("pJudul").value = ""; $("pIsi").value = "";
+    }
+    async function submitArsip() {
+      const r = await apiCall("simpanArsip", { kategori: $("arKat").value, nama_dokumen: $("arNama").value, nomor: $("arNo").value, link_drive: $("arLink").value });
+      showToast(r.message); $("arNama").value = "";
+    }
+    async function doLogin() {
+      const r = await apiCall("login", { username: $("lgUser").value, password: $("lgPass").value });
+      if (r.status === "ok") {
+        localStorage.setItem("SINH_USER", JSON.stringify(r.user));
+        $("userBadge").textContent = r.user.nama + " (" + r.user.role + ")";
+        $("userBadge").style.display = "inline-flex";
+        showToast("Login berhasil: " + r.user.nama);
+      } else showToast(r.message);
+    }
+    function doLogout() { localStorage.removeItem("SINH_USER"); $("userBadge").style.display = "none"; showToast("Logout berhasil"); }
+    function saveConfig() { localStorage.setItem("SINH_GAS_URL", $("gasUrlInput").value.trim()); showToast("URL disimpan"); testConnection(); }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+      $("gasUrlInput").value = CONFIG.GAS_EXEC_URL;
+      $("gBulan").value = new Date().toISOString().slice(0, 7);
+      const u = localStorage.getItem("SINH_USER");
+      if (u) { const user = JSON.parse(u); $("userBadge").textContent = user.nama + " (" + user.role + ")"; $("userBadge").style.display = "inline-flex"; }
+      testConnection();
+    });
+  </script>
+</body>
+</html>
