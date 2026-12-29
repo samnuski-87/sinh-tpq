@@ -10,6 +10,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     :root {
       --aurora-1: #0f172a;
@@ -144,15 +145,27 @@
       border-radius: var(--radius-md); font-weight: 600; font-size: 0.85rem;
       border: none; cursor: pointer; transition: .18s; text-decoration: none;
     }
+    .btn-sm { padding: 4px 9px; font-size: 0.75rem; border-radius: 8px; }
     .btn-primary { background: linear-gradient(135deg, var(--aurora-2), var(--aurora-3)); color: #fff; }
-    .btn-outline { background: rgba(255,255,255,0.8); border: 1px solid rgba(15,23,42,0.15); color: var(--text-main); }
+    .btn-outline { background: rgba(255,255,255,0.85); border: 1px solid rgba(15,23,42,0.16); color: var(--text-main); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(15,23,42,0.06); white-space: nowrap; }
     th { font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
 
-    /* Modal Ganti Password Pertama Kali */
+    .qris-box {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+      padding: 14px; border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.08); border: 1px dashed rgba(13, 148, 136, 0.4);
+    }
+    .qris-img {
+      width: 150px; height: 150px; border-radius: 12px; background: #fff;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      border: 1px solid rgba(15,23,42,0.1);
+    }
+    #qrReader { width: 100%; max-width: 340px; margin: 10px auto 0; border-radius: 12px; overflow: hidden; }
+
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 200;
       background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px);
@@ -162,7 +175,7 @@
     .modal-box {
       width: 100%; max-width: 400px;
       background: #ffffff; border-radius: var(--radius-lg);
-      padding: 22px; box-shadow: 0 20px 50px rgba(15,23,42,0.28);
+      padding: 22px; box-shadow: 0 20px 50px rgba(15,23,42,0.28); text-align: left;
     }
 
     .role-hidden { display: none !important; }
@@ -295,10 +308,22 @@
       </div>
     </section>
 
-    <!-- ABSENSI -->
+    <!-- ABSENSI + SCANNER QR -->
     <section id="view-absensi" class="view">
       <div class="card staff-only">
-        <div class="card-header"><h2 class="card-title"><i data-lucide="qr-code"></i> Absensi Santri & Asatidz (Termasuk Badal)</h2></div>
+        <div class="card-header">
+          <h2 class="card-title"><i data-lucide="camera"></i> Scanner QR Code Absensi</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="startQRScanner()"><i data-lucide="scan-line"></i> Mulai Scan</button>
+            <button class="btn btn-outline" onclick="stopQRScanner()"><i data-lucide="square"></i> Stop</button>
+          </div>
+        </div>
+        <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Arahkan kamera ke kartu QR Santri atau Ustadz. Hasil scan otomatis tercatat <strong>Hadir</strong> hari ini.</p>
+        <div id="qrReader"></div>
+      </div>
+
+      <div class="card staff-only">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="qr-code"></i> Absensi Manual (Termasuk Badal)</h2></div>
         <div class="form-grid">
           <div class="form-group"><label>Tipe</label><select class="form-control" id="aTipe"><option>Santri</option><option>Ustadz</option></select></div>
           <div class="form-group"><label>NIS / ID</label><input class="form-control" id="aKode" /></div>
@@ -339,8 +364,24 @@
       </div>
     </section>
 
-    <!-- KEUANGAN / SYAHRIYAH -->
+    <!-- KEUANGAN / SYAHRIYAH + QRIS + KUITANSI WA -->
     <section id="view-keuangan" class="view">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title"><i data-lucide="qr-code"></i> Pembayaran Syahriyah (QRIS)</h2></div>
+        <div class="qris-box">
+          <div class="qris-img">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=QRIS-TPQ-NURUL-HIKMAH" alt="QRIS TPQ Nurul Hikmah" />
+          </div>
+          <div style="flex:1;min-width:200px;">
+            <div style="font-weight:700;color:var(--aurora-2);margin-bottom:4px;">TPQ Nurul Hikmah</div>
+            <p style="margin:0 0 6px;font-size:0.84rem;color:var(--text-muted);">
+              Jatuh tempo infaq syahriyah setiap <strong>tanggal 10</strong> per bulan. Setelah transfer/scan QRIS, konfirmasi ke admin untuk menerima kuitansi digital.
+            </p>
+            <div style="font-size:0.78rem;color:var(--text-muted);" id="jatuhTempoInfo"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="card admin-only">
         <div class="card-header"><h2 class="card-title"><i data-lucide="wallet"></i> Catat Syahriyah / Kas</h2></div>
         <div class="form-grid">
@@ -352,25 +393,26 @@
         </div>
         <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitKeuangan()"><i data-lucide="save"></i> Simpan Transaksi</button></div>
       </div>
+
       <div class="card">
-        <div class="card-header"><h2 class="card-title"><i data-lucide="receipt"></i> Riwayat Keuangan</h2><button class="btn btn-outline" onclick="loadSheet('Keuangan','tbKeu',['tanggal','nama','jenis','kategori','nominal','metode','status'])">Muat Data</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Kategori</th><th>Nominal</th><th>Metode</th><th>Status</th></tr></thead><tbody id="tbKeu"></tbody></table></div>
+        <div class="card-header"><h2 class="card-title"><i data-lucide="receipt"></i> Riwayat Keuangan & Kuitansi</h2><button class="btn btn-outline" onclick="loadKeuanganKuitansi()">Muat Data</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Jenis</th><th>Kategori</th><th>Nominal</th><th>Metode</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbKeu"></tbody></table></div>
       </div>
     </section>
 
-    <!-- HONORARIUM -->
+    <!-- HONORARIUM + SLIP WA -->
     <section id="view-gaji" class="view">
       <div class="card">
         <div class="card-header"><h2 class="card-title"><i data-lucide="banknote"></i> Rekap Honorarium Asatidz</h2></div>
         <div class="form-grid">
           <div class="form-group"><label>Bulan (YYYY-MM)</label><input type="month" class="form-control" id="gBulan" /></div>
         </div>
-        <div style="margin-top:12px; display:flex; gap:8px;">
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="hitungGaji()"><i data-lucide="calculator"></i> Hitung Rekap Honor</button>
-          <button class="btn btn-outline" onclick="loadSheet('Gaji','tbGaji',['bulan','nama','gaji_pokok','jml_hadir','jml_badal','total','status'])">Muat Data</button>
+          <button class="btn btn-outline" onclick="loadGajiSlip()">Muat Data</button>
         </div>
       </div>
-      <div class="card"><div class="table-wrap"><table><thead><tr><th>Bulan</th><th>Nama</th><th>Pokok</th><th>Hadir</th><th>Badal</th><th>Total</th><th>Status</th></tr></thead><tbody id="tbGaji"></tbody></table></div></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Bulan</th><th>Nama</th><th>Pokok</th><th>Hadir</th><th>Badal</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbGaji"></tbody></table></div></div>
     </section>
 
     <!-- UJIAN / MUNAQOSYAH -->
@@ -489,12 +531,27 @@
     </div>
   </div>
 
+  <!-- Modal Kartu QR Santri -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-box" style="text-align:center;">
+      <h3 style="margin:0 0 4px; color:var(--aurora-1);" id="qrModalNama">Kartu QR Santri</h3>
+      <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;" id="qrModalNis"></div>
+      <img id="qrModalImg" alt="QR Santri" style="width:200px;height:200px;border-radius:12px;border:1px solid #e2e8f0;padding:6px;background:#fff;" />
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;">
+        <button class="btn btn-outline" onclick="window.print()"><i data-lucide="printer"></i> Cetak</button>
+        <button class="btn btn-primary" onclick="$('qrModal').classList.remove('open')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzUjsL9EDqE20zYmfpe2Gnel5TMwhTH_8_DfDzNjeBe1ezfdQhtjAsuB6-oIiWOTEzN/exec";
     const CONFIG = { get GAS_EXEC_URL() { return localStorage.getItem("SINH_GAS_URL") || DEFAULT_GAS_URL; } };
     let kasChart = null;
+    let html5Qr = null;
+    let lastScanText = "";
 
     const ROLE_TABS = {
       guest:      ["dashboard", "info", "profil"],
@@ -565,6 +622,7 @@
     }
 
     function switchView(name) {
+      if (name !== "absensi" && html5Qr) stopQRScanner();
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       const el = $("view-" + name); if (el) el.classList.add("active");
       document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
@@ -611,7 +669,46 @@
       } catch (e) { tb.innerHTML = `<tr><td colspan="${cols.length}" style="color:#ef4444;">Error: ${e.message}</td></tr>`; }
     }
 
-    // === TAHAP 2: IMPORT EXCEL/CSV SANTRI & WA LANGSUNG ===
+    // === TAHAP 3: SCANNER QR KAMERA ===
+    function startQRScanner() {
+      if (typeof Html5Qrcode === "undefined") return showToast("Library QR belum termuat");
+      if (!html5Qr) html5Qr = new Html5Qrcode("qrReader");
+      html5Qr.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        async (decodedText) => {
+          if (decodedText === lastScanText) return;
+          lastScanText = decodedText;
+          setTimeout(() => { lastScanText = ""; }, 3500);
+          $("aKode").value = decodedText;
+          showToast("Scan berhasil: " + decodedText + " — Menyimpan Hadir...");
+          const r = await apiCall("simpanAbsensi", {
+            tipe: $("aTipe").value,
+            kode: decodedText,
+            nama: "",
+            status: "Hadir",
+            pengganti: ""
+          });
+          showToast(r.message || "Absensi QR tersimpan");
+        },
+        () => {}
+      ).catch(err => showToast("Kamera gagal: " + err));
+    }
+
+    function stopQRScanner() {
+      if (html5Qr && html5Qr.isScanning) {
+        html5Qr.stop().catch(() => {});
+      }
+    }
+
+    function showQRSantri(nis, nama) {
+      $("qrModalNama").textContent = nama || "Santri";
+      $("qrModalNis").textContent = "NIS: " + nis;
+      $("qrModalImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(nis);
+      $("qrModal").classList.add("open");
+    }
+
+    // === TAHAP 2: IMPORT EXCEL/CSV SANTRI & WA ===
     function downloadTemplateSantri() {
       const ws = XLSX.utils.json_to_sheet([
         { nama: "Ahmad Fauzan", jk: "L", halaqoh: "Iqro 1", wali: "Bpk. Budi", wa: "081234567890", alamat: "Malang" }
@@ -658,6 +755,7 @@
         tb.innerHTML = rows.map(r => {
           const msg = `Assalamu'alaikum ${r.wali || "Wali Santri"}, akun SINH untuk ananda *${r.nama}* (${r.nis}) sudah aktif.\nLogin No WA: ${r.wa}\nPassword awal: sinh2026`;
           const link = waLink(r.wa, msg);
+          const safeNama = String(r.nama || "").replace(/'/g, "");
           return `<tr>
             <td>${r.nis || "-"}</td>
             <td>${r.nama || "-"}</td>
@@ -665,7 +763,10 @@
             <td>${r.wali || "-"}</td>
             <td>${r.wa || "-"}</td>
             <td>${r.status || "Aktif"}</td>
-            <td>${link ? `<a class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;" href="${link}" target="_blank">WA Wali</a>` : "-"}</td>
+            <td style="display:flex;gap:4px;">
+              <button class="btn btn-outline btn-sm" onclick="showQRSantri('${r.nis || ""}','${safeNama}')">QR</button>
+              ${link ? `<a class="btn btn-outline btn-sm" href="${link}" target="_blank">WA Wali</a>` : ""}
+            </td>
           </tr>`;
         }).join("");
       } catch (e) {
@@ -691,11 +792,75 @@
             <td>${r.ustadz || "-"}</td>
             <td>${r.wa_ustadz || "-"}</td>
             <td>${r.tingkat || "-"}</td>
-            <td>${link ? `<a class="btn btn-outline" style="padding:4px 8px;font-size:0.76rem;" href="${link}" target="_blank">WA Ustadz</a>` : "-"}</td>
+            <td>${link ? `<a class="btn btn-outline btn-sm" href="${link}" target="_blank">WA Ustadz</a>` : "-"}</td>
           </tr>`;
         }).join("");
       } catch (e) {
         tb.innerHTML = `<tr><td colspan="6" style="color:#ef4444;">Error: ${e.message}</td></tr>`;
+      }
+    }
+
+    // === TAHAP 3: KUITANSI DIGITAL WA (SYAHRIYAH) ===
+    async function loadKeuanganKuitansi() {
+      const tb = $("tbKeu");
+      tb.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat...</td></tr>';
+      try {
+        const res = await apiCall("getAll", { sheet: "Keuangan" });
+        let rows = res.data || [];
+        const user = getUser();
+        if (user && user.role === "wali" && user.ref_id) {
+          rows = rows.filter(r => String(r.nis || "") === String(user.ref_id));
+        }
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="8" style="text-align:center;">Belum ada transaksi</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map(r => {
+          const teks = `*KUITANSI DIGITAL SINH — TPQ Nurul Hikmah*\nNo: ${r.id_tx || "-"}\nTanggal: ${r.tanggal || "-"}\nNama: ${r.nama || "-"}\nKategori: ${r.kategori || "-"}\nNominal: ${rp(r.nominal)}\nMetode: ${r.metode || "-"}\nStatus: ${r.status || "Lunas"}\nJazakumullahu khairan.`;
+          const link = "https://wa.me/?text=" + encodeURIComponent(teks);
+          return `<tr>
+            <td>${r.tanggal || "-"}</td>
+            <td>${r.nama || "-"}</td>
+            <td>${r.jenis || "-"}</td>
+            <td>${r.kategori || "-"}</td>
+            <td>${rp(r.nominal)}</td>
+            <td>${r.metode || "-"}</td>
+            <td>${r.status || "-"}</td>
+            <td><a class="btn btn-outline btn-sm" href="${link}" target="_blank">Kuitansi WA</a></td>
+          </tr>`;
+        }).join("");
+      } catch (e) {
+        tb.innerHTML = `<tr><td colspan="8" style="color:#ef4444;">Error: ${e.message}</td></tr>`;
+      }
+    }
+
+    // === TAHAP 3: SLIP HONORARIUM WA (ASATIDZ) ===
+    async function loadGajiSlip() {
+      const tb = $("tbGaji");
+      tb.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat...</td></tr>';
+      try {
+        const res = await apiCall("getAll", { sheet: "Gaji" });
+        const rows = res.data || [];
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="8" style="text-align:center;">Belum ada rekap honor</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map(r => {
+          const teks = `*SLIP HONORARIUM — TPQ Nurul Hikmah*\nBulan: ${r.bulan || "-"}\nNama: ${r.nama || "-"}\nGaji Pokok: ${rp(r.gaji_pokok)}\nHadir: ${r.jml_hadir || 0} sesi (${rp(r.honor_hadir)})\nBadal: ${r.jml_badal || 0} sesi (${rp(r.honor_badal)})\n*Total: ${rp(r.total)}*\nStatus: ${r.status || "-"}\nJazakumullahu khairan.`;
+          const link = "https://wa.me/?text=" + encodeURIComponent(teks);
+          return `<tr>
+            <td>${r.bulan || "-"}</td>
+            <td>${r.nama || "-"}</td>
+            <td>${rp(r.gaji_pokok)}</td>
+            <td>${r.jml_hadir || 0}</td>
+            <td>${r.jml_badal || 0}</td>
+            <td><strong>${rp(r.total)}</strong></td>
+            <td>${r.status || "-"}</td>
+            <td><a class="btn btn-outline btn-sm" href="${link}" target="_blank">Slip WA</a></td>
+          </tr>`;
+        }).join("");
+      } catch (e) {
+        tb.innerHTML = `<tr><td colspan="8" style="color:#ef4444;">Error: ${e.message}</td></tr>`;
       }
     }
 
@@ -729,7 +894,7 @@
     }
     async function hitungGaji() {
       const r = await apiCall("hitungGaji", { bulan: $("gBulan").value });
-      showToast(r.message); loadSheet('Gaji','tbGaji',['bulan','nama','gaji_pokok','jml_hadir','jml_badal','total','status']);
+      showToast(r.message); loadGajiSlip();
     }
     async function submitUjian() {
       const r = await apiCall("simpanUjian", { periode: $("ujPeriode").value, nis: $("ujNis").value, nama: $("ujNama").value, jenis: $("ujJenis").value, tahsin: $("ujTahsin").value, tahfidz: $("ujTahfidz").value, fiqih: $("ujFiqih").value, adab: $("ujAdab").value });
@@ -804,7 +969,12 @@
     document.addEventListener("DOMContentLoaded", () => {
       if (window.lucide) lucide.createIcons();
       $("gasUrlInput").value = CONFIG.GAS_EXEC_URL;
-      $("gBulan").value = new Date().toISOString().slice(0, 7);
+      const now = new Date();
+      $("gBulan").value = now.toISOString().slice(0, 7);
+      const tgl = now.getDate();
+      $("jatuhTempoInfo").textContent = tgl <= 10
+        ? `Status bulan ini: ${10 - tgl} hari menuju jatuh tempo (tgl 10).`
+        : "Status bulan ini: sudah melewati tanggal 10.";
       applyRBAC();
       const user = getUser();
       if (user && user.must_change_pw) $("pwModal").classList.add("open");
