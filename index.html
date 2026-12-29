@@ -1299,10 +1299,37 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
         renderChecklist(d);
         if (kasChart) kasChart.destroy();
         kasChart = new Chart($("chartKas"), {
-          type: "bar",
-          data: { labels: ["Masuk", "Keluar", "Saldo"], datasets: [{ label: "Rupiah", data: [d.kasMasuk, d.kasKeluar, d.saldoBulanIni], backgroundColor: ["#10b981", "#ef4444", "#0d9488"], borderRadius: 8 }] },
-          options: { responsive: true, plugins: { legend: { display: false } } }
-        });
+  type: "bar",
+  data: {
+    labels: ["Masuk", "Keluar", "Saldo"],
+    datasets: [{
+      label: "Rupiah",
+      data: [d.kasMasuk, d.kasKeluar, d.saldoBulanIni],
+      backgroundColor: ["#10b981", "#ef4444", "#0d9488"],
+      borderRadius: 8
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => "Rp " + Number(ctx.raw || 0).toLocaleString("id-ID")
+        }
+      }
+    },
+    scales: {
+      y: {
+        min: 100000,
+        ticks: {
+          stepSize: 100000,
+          callback: value => Number(value).toLocaleString("id-ID")
+        }
+      }
+    }
+  }
+});
       } catch (e) { renderChecklist({}); }
     }
     async function loadSheet(sheet, tbodyId, cols) {
