@@ -2381,6 +2381,43 @@ window.addEventListener('scroll', () => { const tb = $('#topbar'); if (tb) tb.cl
 window.addEventListener('online', () => { updateNetBadge(); toast('Kembali online', 'good'); });
 window.addEventListener('offline', () => { updateNetBadge(); toast('Koneksi terputus', 'warn'); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDialog(); closeModal(); } });
+// ======================================================================
+// NO. 5: MODE PWA (INSTALL KE LAYAR UTAMA HP/TABLET)
+// ======================================================================
+function initPwaManifest() {
+  try {
+    const manifest = {
+      name: 'SIMA NH · TPQ Nurul Hikmah',
+      short_name: 'SIMA NH',
+      description: 'Sistem Informasi Manajemen Akademik Nurul Hikmah',
+      start_url: location.origin + '/',
+      display: 'standalone',
+      background_color: '#F2F7F6',
+      theme_color: '#0F766E',
+      orientation: 'portrait-primary',
+      icons: [
+        {
+          src: LOGO_URL,
+          sizes: '192x192',
+          type: 'image/png',
+          purpose: 'any maskable'
+        },
+        {
+          src: LOGO_URL,
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'any maskable'
+        }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch (e) {}
+}
+initPwaManifest();
 
 async function boot() {
   applyTheme(lsGet('sima_theme', 'auto'));
