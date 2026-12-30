@@ -7,17 +7,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #f4f7fb;
-      --surface: rgba(255, 255, 255, 0.88);
+      --surface: rgba(255, 255, 255, 0.9);
       --surface-solid: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --primary: #0f766e;
       --primary-2: #0284c7;
-      --accent: #7c3aed;
       --danger: #dc2626;
       --success: #16a34a;
       --warn: #d97706;
@@ -25,7 +25,6 @@
       --radius: 16px;
       --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -37,8 +36,6 @@
         var(--bg);
       min-height: 100vh;
     }
-
-    /* Utilities */
     .hidden { display: none !important; }
     .flex { display: flex; }
     .items-center { align-items: center; }
@@ -51,21 +48,12 @@
     .mt-4 { margin-top: 16px; }
     .mb-3 { margin-bottom: 12px; }
     .text-muted { color: var(--muted); font-size: 13px; }
-    .text-right { text-align: right; }
 
-    /* Buttons & Inputs */
     button, .btn {
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 13px;
-      border: 0;
-      border-radius: 10px;
-      padding: 9px 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: transform .12s, opacity .15s, box-shadow .15s;
+      font-family: inherit; font-weight: 600; font-size: 13px;
+      border: 0; border-radius: 10px; padding: 9px 14px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+      transition: transform .12s, opacity .15s; text-decoration: none;
     }
     button:active { transform: scale(.98); }
     .btn-primary { background: var(--aurora); color: #fff; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25); }
@@ -76,199 +64,124 @@
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
     input, select, textarea {
-      width: 100%;
-      font-family: inherit;
-      font-size: 14px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      color: var(--text);
-      outline: none;
+      width: 100%; font-family: inherit; font-size: 14px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: #fff; color: var(--text); outline: none;
     }
     input:focus, select:focus, textarea:focus {
-      border-color: var(--primary-2);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
     }
     label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .field { margin-bottom: 12px; }
 
-    /* Login Page */
-    .login-wrap {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-    }
+    /* Login */
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
     .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      border-radius: 24px;
-      padding: 32px 28px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+      width: 100%; max-width: 420px; background: rgba(255,255,255,.94);
+      backdrop-filter: blur(14px); border-radius: 24px; padding: 32px 26px;
+      box-shadow: 0 24px 60px rgba(15,23,42,.12);
     }
     .brand-badge {
-      width: 56px; height: 56px;
-      border-radius: 16px;
-      background: var(--aurora);
-      color: #fff;
-      display: grid; place-items: center;
-      font-size: 24px;
-      margin: 0 auto 14px;
-      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.3);
+      width: 56px; height: 56px; border-radius: 16px; background: var(--aurora);
+      color: #fff; display: grid; place-items: center; font-size: 24px; margin: 0 auto 14px;
     }
     .login-card h1 { font-size: 22px; text-align: center; font-weight: 800; }
-    .login-card p.sub { text-align: center; color: var(--muted); font-size: 13px; margin: 4px 0 22px; }
-    .field { margin-bottom: 14px; }
+    .login-card p.sub { text-align: center; color: var(--muted); font-size: 13px; margin: 4px 0 20px; }
 
-    /* App Layout */
+    /* Layout */
     .app { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 256px;
-      flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(12px);
-      border-right: 1px solid var(--border);
-      padding: 18px 14px;
-      display: flex;
-      flex-direction: column;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
+      width: 260px; flex-shrink: 0; background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px); border-right: 1px solid var(--border);
+      padding: 16px 12px; display: flex; flex-direction: column;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
     }
     .side-brand {
       display: flex; align-items: center; gap: 10px;
-      padding: 6px 8px 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
+      padding: 4px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
     }
     .side-logo {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: var(--aurora); color: #fff;
-      display: grid; place-items: center; font-size: 18px;
+      width: 38px; height: 38px; border-radius: 12px; background: var(--aurora);
+      color: #fff; display: grid; place-items: center; font-size: 18px;
     }
     .nav-item {
-      width: 100%;
-      background: transparent;
-      color: #334155;
-      justify-content: flex-start;
-      padding: 10px 12px;
-      border-radius: 12px;
-      margin-bottom: 3px;
-      font-weight: 600;
-      font-size: 13.5px;
+      width: 100%; background: transparent; color: #334155; justify-content: flex-start;
+      padding: 9px 12px; border-radius: 11px; margin-bottom: 2px; font-weight: 600; font-size: 13px;
     }
     .nav-item i { width: 20px; text-align: center; }
     .nav-item:hover { background: #f1f5f9; }
-    .nav-item.active { background: var(--aurora); color: #fff; box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22); }
+    .nav-item.active { background: var(--aurora); color: #fff; box-shadow: 0 6px 14px rgba(2,132,199,.22); }
 
     .main { flex: 1; min-width: 0; padding: 18px 22px 88px; }
     .topbar {
-      background: var(--surface);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 18px;
+      background: var(--surface); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px 18px;
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow);
+      margin-bottom: 16px; box-shadow: var(--shadow);
     }
     .topbar h2 { font-size: 18px; font-weight: 800; }
 
-    /* Cards & Grid */
+    /* Cards & Grids */
     .grid { display: grid; gap: 14px; }
     .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
     .card {
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
+      background: var(--surface-solid); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
     }
-    .stat-card {
-      position: relative;
-      overflow: hidden;
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 17px; color: #fff; background: var(--aurora); margin-bottom: 10px;
     }
-    .stat-card .stat-icon {
-      width: 42px; height: 42px; border-radius: 12px;
-      display: grid; place-items: center;
-      font-size: 18px; color: #fff;
-      background: var(--aurora);
-      margin-bottom: 10px;
-    }
-    .stat-card .stat-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
-    .stat-card .stat-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 21px; font-weight: 800; }
+    .stat-lbl { font-size: 12.5px; color: var(--muted); font-weight: 600; }
 
     /* Table */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; text-align: left; white-space: nowrap; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; text-align: left; white-space: nowrap; }
     th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 12px; }
     tr:last-child td { border-bottom: 0; }
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 99px;
-      font-size: 11px; font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
     .b-ok { background: #dcfce7; color: #166534; }
     .b-warn { background: #fef3c7; color: #92400e; }
     .b-err { background: #fee2e2; color: #991b1b; }
     .b-info { background: #e0f2fe; color: #075985; }
 
-    /* Modal */
+    /* Modal & Toast */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
-      backdrop-filter: blur(4px);
+      position: fixed; inset: 0; background: rgba(15,23,42,.52); backdrop-filter: blur(4px);
       display: grid; place-items: center; padding: 16px; z-index: 100;
     }
     .modal {
-      width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
-      background: #fff; border-radius: 20px; padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      background: #fff; border-radius: 20px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.25);
     }
-    .modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 14px; }
-
-    /* Toast & Loader */
     #toast {
       position: fixed; bottom: 84px; right: 20px; z-index: 200;
       background: #0f172a; color: #fff; padding: 12px 16px;
       border-radius: 12px; font-size: 13px; font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
     }
     #loader {
-      position: fixed; inset: 0; background: rgba(255,255,255,0.65);
-      display: grid; place-items: center; z-index: 300;
-      font-weight: 700; color: var(--primary);
+      position: fixed; inset: 0; background: rgba(255,255,255,.65);
+      display: grid; place-items: center; z-index: 300; font-weight: 700; color: var(--primary);
     }
 
-    /* Mobile Bottom Nav */
+    /* Bottom Nav Mobile */
     .bottom-nav {
-      display: none;
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(255,255,255,0.95);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 6px 6px 8px;
-      z-index: 90;
-      justify-content: space-around;
+      display: none; position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(255,255,255,.96); border-top: 1px solid var(--border);
+      padding: 6px; z-index: 90; justify-content: space-around;
     }
     .bn-btn {
-      flex: 1; background: transparent; color: var(--muted);
-      flex-direction: column; gap: 3px; padding: 6px 4px;
-      font-size: 10.5px; border-radius: 10px;
+      flex: 1; background: transparent; color: var(--muted); flex-direction: column;
+      gap: 3px; padding: 6px 4px; font-size: 10.5px; border-radius: 10px;
     }
     .bn-btn i { font-size: 17px; }
     .bn-btn.active { color: var(--primary); background: #f0fdfa; }
 
-    /* Responsive (Tablet Huawei & HP) */
-    @media (max-width: 1024px) {
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
+    @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 820px) {
       .sidebar { display: none; }
       .bottom-nav { display: flex; }
@@ -284,16 +197,15 @@
 </head>
 <body>
 
-<div id="loader" class="hidden"><div><i class="fa-solid fa-spinner fa-spin"></i> Memuat data...</div></div>
+<div id="loader" class="hidden"><div><i class="fa-solid fa-spinner fa-spin"></i> Memuat...</div></div>
 <div id="toast" class="hidden"></div>
 
-<!-- ==================== LOGIN VIEW ==================== -->
+<!-- LOGIN -->
 <div id="loginView" class="login-wrap">
   <div class="login-card">
     <div class="brand-badge"><i class="fa-solid fa-mosque"></i></div>
     <h1>SIMA NH</h1>
     <p class="sub">Sistem Informasi Manajemen Akademik<br/>TPQ Nurul Hikmah</p>
-
     <form id="loginForm">
       <div class="field">
         <label>URL API Apps Script (/exec)</label>
@@ -301,20 +213,20 @@
       </div>
       <div class="field">
         <label>Username atau No. WhatsApp</label>
-        <input id="loginUser" type="text" placeholder="Contoh: admin / waznun / 0812..." required />
+        <input id="loginUser" type="text" placeholder="admin / waznun / 0812..." required />
       </div>
       <div class="field">
         <label>Password</label>
         <input id="loginPass" type="password" placeholder="Default: nurulhikmah" required />
       </div>
       <button type="submit" class="btn-primary" style="width:100%; justify-content:center; padding:12px;">
-        <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Aplikasi
+        <i class="fa-solid fa-right-to-bracket"></i> Masuk ke SIMA NH
       </button>
     </form>
   </div>
 </div>
 
-<!-- ==================== APP SHELL ==================== -->
+<!-- APP -->
 <div id="appView" class="app hidden">
   <aside class="sidebar">
     <div class="side-brand">
@@ -325,7 +237,7 @@
       </div>
     </div>
     <nav id="sideNav"></nav>
-    <div style="margin-top:auto; padding-top:12px; border-top:1px solid var(--border);">
+    <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--border);">
       <button class="nav-item" onclick="openChangePasswordModal()"><i class="fa-solid fa-key"></i> Ubah Password</button>
       <button class="nav-item" style="color:var(--danger);" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
     </div>
@@ -342,18 +254,16 @@
         <button class="btn-soft btn-sm" onclick="openChangePasswordModal()"><i class="fa-solid fa-user-shield"></i> Akun</button>
       </div>
     </header>
-
     <div id="tabContent"></div>
   </main>
-
   <nav class="bottom-nav" id="bottomNav"></nav>
 </div>
 
-<!-- ==================== MODAL ==================== -->
+<!-- MODAL -->
 <div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
   <div class="modal">
     <div class="flex items-center justify-between mb-3">
-      <h3 id="modalTitle" style="margin:0;">Form</h3>
+      <h3 id="modalTitle" style="font-size:17px; font-weight:800;">Form</h3>
       <button class="btn-soft btn-sm" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div id="modalBody"></div>
@@ -361,7 +271,6 @@
 </div>
 
 <script>
-/* ===================== KONFIGURASI & STATE ===================== */
 const STORE_URL = 'sima_nh_api_url';
 const STORE_TOKEN = 'sima_nh_token';
 const STORE_USER = 'sima_nh_user';
@@ -371,7 +280,8 @@ const state = {
   token: localStorage.getItem(STORE_TOKEN) || '',
   user: JSON.parse(localStorage.getItem(STORE_USER) || 'null'),
   tab: 'beranda',
-  cache: { Santri: [], Ustadz: [], Kelas: [], Tagihan: [], Kas: [], Gaji: [], Hafalan: [], Ujian: [], Pengumuman: [], Users: [], Pengaturan: [] }
+  cache: {},
+  chart: null
 };
 
 const TABS = [
@@ -379,16 +289,16 @@ const TABS = [
   { id: 'santri', label: 'Santri', icon: 'fa-children', mobile: true },
   { id: 'ustadz', label: 'Asatidz', icon: 'fa-chalkboard-user' },
   { id: 'kelas', label: 'Halaqoh', icon: 'fa-users-rectangle' },
-  { id: 'absensi', label: 'Absensi', icon: 'fa-qrcode', mobile: true },
-  { id: 'hafalan', label: 'Setoran', icon: 'fa-book-quran' },
+  { id: 'absensi', label: 'Absensi & Rekap', icon: 'fa-qrcode', mobile: true },
+  { id: 'hafalan', label: 'Setoran & Target', icon: 'fa-book-quran' },
+  { id: 'mutabaah', label: 'Mutabaah Harian', icon: 'fa-list-check' },
   { id: 'keuangan', label: 'Syahriyah & Kas', icon: 'fa-wallet', mobile: true },
   { id: 'gaji', label: 'Honorarium', icon: 'fa-money-check-dollar' },
   { id: 'ujian', label: 'Ujian & Raport', icon: 'fa-graduation-cap' },
   { id: 'pengumuman', label: 'Pengumuman', icon: 'fa-bullhorn', mobile: true },
-  { id: 'pengaturan', label: 'Pengaturan', icon: 'fa-gear' }
+  { id: 'pengaturan', label: 'Pengaturan & User', icon: 'fa-gear' }
 ];
 
-/* ===================== UTILITAS ===================== */
 const $ = id => document.getElementById(id);
 const rp = n => 'Rp' + (Number(n) || 0).toLocaleString('id-ID');
 const today = () => new Date().toISOString().slice(0, 10);
@@ -396,13 +306,12 @@ const thisMonth = () => new Date().toISOString().slice(0, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 function showToast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.remove('hidden');
-  clearTimeout(showToast._tm);
-  showToast._tm = setTimeout(() => t.classList.add('hidden'), 3200);
+  const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(showToast._tm); showToast._tm = setTimeout(() => t.classList.add('hidden'), 3200);
 }
 function setLoading(on) { $('loader').classList.toggle('hidden', !on); }
+function openModal(title, html) { $('modalTitle').textContent = title; $('modalBody').innerHTML = html; $('modalBg').classList.remove('hidden'); }
+function closeModal() { $('modalBg').classList.add('hidden'); }
 
 async function api(action, payload = {}) {
   if (!state.apiUrl) throw new Error('URL API Apps Script belum diisi.');
@@ -413,95 +322,52 @@ async function api(action, payload = {}) {
   });
   const json = await res.json();
   if (!json.ok) {
-    if (json.code === 'UNAUTHORIZED') {
-      clearSession();
-      showLogin();
-    }
+    if (json.code === 'UNAUTHORIZED') { clearSession(); showLogin(); }
     throw new Error(json.message || 'Terjadi kesalahan server.');
   }
   return json;
 }
 
 function clearSession() {
-  state.token = '';
-  state.user = null;
-  localStorage.removeItem(STORE_TOKEN);
-  localStorage.removeItem(STORE_USER);
+  state.token = ''; state.user = null;
+  localStorage.removeItem(STORE_TOKEN); localStorage.removeItem(STORE_USER);
 }
-
-/* ===================== MODAL ===================== */
-function openModal(title, html) {
-  $('modalTitle').textContent = title;
-  $('modalBody').innerHTML = html;
-  $('modalBg').classList.remove('hidden');
-}
-function closeModal() { $('modalBg').classList.add('hidden'); }
-
-/* ===================== NAVIGASI & INISIALISASI ===================== */
 function renderNav() {
   $('sideNav').innerHTML = TABS.map(t =>
-    `<button class="nav-item ${state.tab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
-       <i class="fa-solid ${t.icon}"></i> ${t.label}
-     </button>`
+    `<button class="nav-item ${state.tab===t.id?'active':''}" onclick="switchTab('${t.id}')"><i class="fa-solid ${t.icon}"></i> ${t.label}</button>`
   ).join('');
   $('bottomNav').innerHTML = TABS.filter(t => t.mobile).map(t =>
-    `<button class="bn-btn ${state.tab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
-       <i class="fa-solid ${t.icon}"></i><span>${t.label.split(' ')[0]}</span>
-     </button>`
+    `<button class="bn-btn ${state.tab===t.id?'active':''}" onclick="switchTab('${t.id}')"><i class="fa-solid ${t.icon}"></i><span>${t.label.split(' ')[0]}</span></button>`
   ).join('');
 }
-
-function showLogin() {
-  $('loginView').classList.remove('hidden');
-  $('appView').classList.add('hidden');
-  $('apiUrlInput').value = state.apiUrl;
-}
-
+function showLogin() { $('loginView').classList.remove('hidden'); $('appView').classList.add('hidden'); $('apiUrlInput').value = state.apiUrl; }
 function showApp() {
-  $('loginView').classList.add('hidden');
-  $('appView').classList.remove('hidden');
+  $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
   $('userGreet').textContent = `${state.user.nama} • ${state.user.role.replace('_', ' ').toUpperCase()}`;
   $('sideRole').textContent = state.user.role.replace('_', ' ').toUpperCase();
-  renderNav();
-  switchTab(state.tab);
-  if (state.user.is_default_pw) {
-    setTimeout(() => openChangePasswordModal(true), 400);
-  }
+  renderNav(); switchTab(state.tab);
+  if (state.user.is_default_pw) setTimeout(() => openChangePasswordModal(true), 400);
 }
 
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const url = $('apiUrlInput').value.trim();
-  const username = $('loginUser').value.trim();
-  const password = $('loginPass').value;
-  state.apiUrl = url;
-  localStorage.setItem(STORE_URL, url);
+  state.apiUrl = $('apiUrlInput').value.trim();
+  localStorage.setItem(STORE_URL, state.apiUrl);
   setLoading(true);
   try {
-    const res = await api('login', { username, password });
-    state.token = res.data.token;
-    state.user = res.data.user;
-    localStorage.setItem(STORE_TOKEN, state.token);
-    localStorage.setItem(STORE_USER, JSON.stringify(state.user));
-    showToast('Selamat datang, ' + state.user.nama);
-    showApp();
-  } catch (err) {
-    showToast(err.message);
-  } finally {
-    setLoading(false);
-  }
+    const res = await api('login', { username: $('loginUser').value.trim(), password: $('loginPass').value });
+    state.token = res.data.token; state.user = res.data.user;
+    localStorage.setItem(STORE_TOKEN, state.token); localStorage.setItem(STORE_USER, JSON.stringify(state.user));
+    showToast('Selamat datang, ' + state.user.nama); showApp();
+  } catch (err) { showToast(err.message); } finally { setLoading(false); }
 });
 
-async function logout() {
-  try { await api('logout'); } catch (_) {}
-  clearSession();
-  showLogin();
-}
+async function logout() { try { await api('logout'); } catch (_) {} clearSession(); showLogin(); }
 
-function openChangePasswordModal(isForced = false) {
-  openModal(isForced ? 'Wajib Ganti Password Default' : 'Ubah Password', `
+function openChangePasswordModal(forced = false) {
+  openModal(forced ? 'Wajib Ganti Password Default' : 'Ubah Password', `
     <form onsubmit="submitChangePw(event)">
-      ${isForced ? '<p class="text-muted mb-3">Demi keamanan, silakan ganti password default <b>nurulhikmah</b> terlebih dahulu.</p>' : ''}
+      ${forced ? '<p class="text-muted mb-3">Silakan ganti password default <b>nurulhikmah</b> terlebih dahulu.</p>' : ''}
       <div class="field"><label>Password Lama</label><input id="pwOld" type="password" required /></div>
       <div class="field"><label>Password Baru (min. 6 karakter)</label><input id="pwNew" type="password" minlength="6" required /></div>
       <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan Password</button>
@@ -509,64 +375,48 @@ function openChangePasswordModal(isForced = false) {
   `);
 }
 async function submitChangePw(e) {
-  e.preventDefault();
-  setLoading(true);
+  e.preventDefault(); setLoading(true);
   try {
     await api('changePassword', { oldPassword: $('pwOld').value, newPassword: $('pwNew').value });
-    state.user.is_default_pw = false;
-    localStorage.setItem(STORE_USER, JSON.stringify(state.user));
-    closeModal();
-    showToast('Password berhasil diperbarui.');
+    state.user.is_default_pw = false; localStorage.setItem(STORE_USER, JSON.stringify(state.user));
+    closeModal(); showToast('Password berhasil diperbarui.');
   } catch (err) { showToast(err.message); } finally { setLoading(false); }
 }
 
 async function switchTab(tabId) {
   state.tab = tabId;
-  const info = TABS.find(t => t.id === tabId) || TABS[0];
-  $('pageTitle').textContent = info.label;
-  renderNav();
-  await refreshCurrentTab();
+  $('pageTitle').textContent = (TABS.find(t => t.id === tabId) || TABS[0]).label;
+  renderNav(); await refreshCurrentTab();
 }
-
 async function refreshCurrentTab() {
   setLoading(true);
   try {
-    switch (state.tab) {
-      case 'beranda': await renderBeranda(); break;
-      case 'santri': await renderSantri(); break;
-      case 'ustadz': await renderUstadz(); break;
-      case 'kelas': await renderKelas(); break;
-      case 'absensi': await renderAbsensi(); break;
-      case 'hafalan': await renderHafalan(); break;
-      case 'keuangan': await renderKeuangan(); break;
-      case 'gaji': await renderGaji(); break;
-      case 'ujian': await renderUjian(); break;
-      case 'pengumuman': await renderPengumuman(); break;
-      case 'pengaturan': await renderPengaturan(); break;
-    }
+    const fn = {
+      beranda: renderBeranda, santri: renderSantri, ustadz: renderUstadz, kelas: renderKelas,
+      absensi: renderAbsensi, hafalan: renderHafalan, mutabaah: renderMutabaah,
+      keuangan: renderKeuangan, gaji: renderGaji, ujian: renderUjian,
+      pengumuman: renderPengumuman, pengaturan: renderPengaturan
+    }[state.tab];
+    if (fn) await fn();
   } catch (err) {
     $('tabContent').innerHTML = `<div class="card" style="color:var(--danger);">${esc(err.message)}</div>`;
-  } finally {
-    setLoading(false);
-  }
+  } finally { setLoading(false); }
 }
 
-/* ===================== 1. BERANDA ===================== */
+/* ================= 1. BERANDA + GRAFIK ================= */
 async function renderBeranda() {
   const { data } = await api('getDashboard');
   $('tabContent').innerHTML = `
     <div class="grid grid-4">
-      <div class="card stat-card"><div class="stat-icon"><i class="fa-solid fa-children"></i></div><div class="stat-val">${data.total_santri}</div><div class="stat-lbl">Santri Aktif</div></div>
-      <div class="card stat-card"><div class="stat-icon"><i class="fa-solid fa-chalkboard-user"></i></div><div class="stat-val">${data.total_ustadz}</div><div class="stat-lbl">Asatidz Aktif</div></div>
-      <div class="card stat-card"><div class="stat-icon"><i class="fa-solid fa-wallet"></i></div><div class="stat-val">${rp(data.saldo_kas)}</div><div class="stat-lbl">Saldo Kas</div></div>
-      <div class="card stat-card"><div class="stat-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div><div class="stat-val">${rp(data.total_tunggakan)}</div><div class="stat-lbl">Tunggakan Syahriyah</div></div>
+      <div class="card"><div class="stat-icon"><i class="fa-solid fa-children"></i></div><div class="stat-val">${data.total_santri}</div><div class="stat-lbl">Santri Aktif</div></div>
+      <div class="card"><div class="stat-icon"><i class="fa-solid fa-chalkboard-user"></i></div><div class="stat-val">${data.total_ustadz}</div><div class="stat-lbl">Asatidz Aktif</div></div>
+      <div class="card"><div class="stat-icon"><i class="fa-solid fa-wallet"></i></div><div class="stat-val">${rp(data.saldo_kas)}</div><div class="stat-lbl">Saldo Kas</div></div>
+      <div class="card"><div class="stat-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div><div class="stat-val">${rp(data.total_tunggakan)}</div><div class="stat-lbl">Tunggakan Syahriyah</div></div>
     </div>
     <div class="grid grid-2 mt-4">
       <div class="card">
-        <h3 style="font-size:15px; font-weight:800; margin-bottom:10px;"><i class="fa-solid fa-chart-line"></i> Arus Kas Bulan ${esc(data.periode)}</h3>
-        <div class="flex justify-between mt-2"><span>Pemasukan</span><b style="color:var(--success);">${rp(data.pemasukan_bulan)}</b></div>
-        <div class="flex justify-between mt-2"><span>Pengeluaran</span><b style="color:var(--danger);">${rp(data.pengeluaran_bulan)}</b></div>
-        <div class="flex justify-between mt-3" style="padding-top:10px; border-top:1px solid var(--border);"><span>Jumlah Halaqoh Aktif</span><b>${data.total_kelas} Kelas</b></div>
+        <h3 style="font-size:15px; font-weight:800; margin-bottom:10px;"><i class="fa-solid fa-chart-column"></i> Grafik Keuangan Bulan ${esc(data.periode)}</h3>
+        <canvas id="finChart" height="170"></canvas>
       </div>
       <div class="card">
         <h3 style="font-size:15px; font-weight:800; margin-bottom:10px;"><i class="fa-solid fa-bullhorn"></i> Pengumuman Terbaru</h3>
@@ -574,24 +424,38 @@ async function renderBeranda() {
           <div style="padding:8px 0; border-bottom:1px solid #f1f5f9;">
             <div style="font-weight:700; font-size:13.5px;">${esc(p.judul)}</div>
             <div class="text-muted">${esc(p.tanggal)} • ${esc(p.isi).slice(0, 90)}</div>
-          </div>
-        `).join('') : '<p class="text-muted">Belum ada pengumuman.</p>'}
+          </div>`).join('') : '<p class="text-muted">Belum ada pengumuman.</p>'}
       </div>
     </div>
   `;
+  if (state.chart) state.chart.destroy();
+  const ctx = $('finChart');
+  if (ctx && window.Chart) {
+    state.chart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Pemasukan', 'Pengeluaran', 'Tunggakan'],
+        datasets: [{
+          label: 'Rupiah',
+          data: [data.pemasukan_bulan || 0, data.pengeluaran_bulan || 0, data.total_tunggakan || 0],
+          backgroundColor: ['#16a34a', '#dc2626', '#d97706'],
+          borderRadius: 8
+        }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+  }
 }
 
-/* ===================== 2. SANTRI ===================== */
+/* ================= 2. SANTRI + QR KARTU + IMPORT CSV ================= */
 async function renderSantri() {
   const [sRes, kRes] = await Promise.all([api('getData', { sheet: 'Santri' }), api('getData', { sheet: 'Kelas' })]);
-  state.cache.Santri = sRes.data;
-  state.cache.Kelas = kRes.data;
+  state.cache.Santri = sRes.data; state.cache.Kelas = kRes.data;
   const kMap = Object.fromEntries(kRes.data.map(k => [k.id, k.nama_kelas]));
-
   $('tabContent').innerHTML = `
     <div class="card">
       <div class="flex justify-between items-center wrap gap-2">
-        <input id="searchSantri" placeholder="Cari nama / NIS santri..." style="max-width:260px;" oninput="filterTable('tblSantri', this.value)" />
+        <input placeholder="Cari nama / NIS santri..." style="max-width:250px;" oninput="filterTable('tblSantri', this.value)" />
         <div class="flex gap-2">
           <button class="btn-soft" onclick="openImportSantriModal()"><i class="fa-solid fa-file-import"></i> Import CSV</button>
           <button class="btn-primary" onclick="openSantriModal()"><i class="fa-solid fa-plus"></i> Tambah Santri</button>
@@ -602,16 +466,14 @@ async function renderSantri() {
           <thead><tr><th>NIS</th><th>Nama</th><th>Halaqoh</th><th>BilQolam</th><th>Wali & WA</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>
             ${sRes.data.map(s => {
-              const waMsg = encodeURIComponent(`Assalamu'alaikum ${s.nama_wali || 'Wali Santri'}, berikut akses SIMA NH:\nUsername: ${s.no_wa_wali}\nPassword default: nurulhikmah`);
+              const msg = encodeURIComponent(`Assalamu'alaikum ${s.nama_wali || 'Wali Santri'}, berikut akses SIMA NH TPQ Nurul Hikmah:\nUsername: ${s.no_wa_wali}\nPassword default: nurulhikmah`);
               return `<tr>
-                <td><b>${esc(s.nis)}</b></td>
-                <td>${esc(s.nama)}</td>
-                <td>${esc(kMap[s.kelas_id] || '-')}</td>
-                <td>${esc(s.jilid_bilqolam || '-')}</td>
-                <td>${esc(s.nama_wali || '-')} (${esc(s.no_wa_wali || '-')})</td>
+                <td><b>${esc(s.nis)}</b></td><td>${esc(s.nama)}</td><td>${esc(kMap[s.kelas_id] || '-')}</td>
+                <td>${esc(s.jilid_bilqolam || '-')}</td><td>${esc(s.nama_wali || '-')} (${esc(s.no_wa_wali || '-')})</td>
                 <td><span class="badge ${s.status==='aktif'?'b-ok':'b-warn'}">${esc(s.status || 'aktif')}</span></td>
                 <td class="flex gap-2">
-                  ${s.no_wa_wali ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${esc(s.no_wa_wali)}?text=${waMsg}"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                  <button class="btn-soft btn-sm" title="QR Kartu" onclick="showQrModal('${esc(s.nama)}','${esc(s.nis)}')"><i class="fa-solid fa-qrcode"></i></button>
+                  ${s.no_wa_wali ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${esc(s.no_wa_wali)}?text=${msg}"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
                   <button class="btn-soft btn-sm" onclick='openSantriModal(${JSON.stringify(s)})'><i class="fa-solid fa-pen"></i></button>
                   <button class="btn-danger btn-sm" onclick="delRow('Santri','${s.id}')"><i class="fa-solid fa-trash"></i></button>
                 </td>
@@ -623,9 +485,19 @@ async function renderSantri() {
     </div>
   `;
 }
-
+function showQrModal(nama, nis) {
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(nis)}`;
+  openModal('Kartu QR Santri', `
+    <div style="text-align:center; padding:10px;">
+      <img src="${qrUrl}" alt="QR ${esc(nis)}" style="border-radius:12px; border:1px solid var(--border); padding:8px;" />
+      <h4 class="mt-3">${esc(nama)}</h4>
+      <div class="text-muted">NIS: <b>${esc(nis)}</b></div>
+      <button class="btn-primary mt-3" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak Kartu</button>
+    </div>
+  `);
+}
 function openSantriModal(s = {}) {
-  const kOpts = state.cache.Kelas.map(k => `<option value="${k.id}" ${s.kelas_id===k.id?'selected':''}>${esc(k.nama_kelas)}</option>`).join('');
+  const kOpts = (state.cache.Kelas || []).map(k => `<option value="${k.id}" ${s.kelas_id===k.id?'selected':''}>${esc(k.nama_kelas)}</option>`).join('');
   openModal(s.id ? 'Edit Santri' : 'Tambah Santri', `
     <form onsubmit="saveGeneric(event, 'Santri', '${s.id || ''}')">
       <div class="grid grid-2">
@@ -643,58 +515,43 @@ function openSantriModal(s = {}) {
     </form>
   `);
 }
-
 function openImportSantriModal() {
   openModal('Import Massal Santri (CSV)', `
-    <p class="text-muted mb-3">Tempel baris CSV dengan format: <b>nama, jk, nama_wali, no_wa_wali, jilid_bilqolam</b> (tanpa header).</p>
-    <textarea id="csvSantri" rows="6" placeholder="Ahmad, L, Budi, 08123456789, Jilid 1&#10;Aisyah, P, Siti, 08198765432, Jilid 2"></textarea>
+    <p class="text-muted mb-3">Format per baris: <b>nama, jk, nama_wali, no_wa_wali, jilid_bilqolam</b></p>
+    <textarea id="csvSantri" rows="6" placeholder="Ahmad, L, Budi, 08123456789, Jilid 1"></textarea>
     <button class="btn-primary mt-3" style="width:100%; justify-content:center;" onclick="doImportSantri()">Import Sekarang</button>
   `);
 }
 async function doImportSantri() {
-  const lines = $('csvSantri').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const rows = lines.map(l => {
+  const rows = $('csvSantri').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
     const [nama, jk, nama_wali, no_wa_wali, jilid_bilqolam] = l.split(',').map(x => (x || '').trim());
     return { nama, jk: jk || 'L', nama_wali, no_wa_wali, jilid_bilqolam: jilid_bilqolam || 'Jilid 1' };
   });
   setLoading(true);
-  try {
-    const res = await api('importSantri', { rows });
-    closeModal();
-    showToast(res.message);
-    renderSantri();
-  } catch (err) { showToast(err.message); } finally { setLoading(false); }
+  try { const res = await api('importSantri', { rows }); closeModal(); showToast(res.message); renderSantri(); }
+  catch (err) { showToast(err.message); } finally { setLoading(false); }
 }
 
-/* ===================== 3. ASATIDZ ===================== */
+/* ================= 3. ASATIDZ ================= */
 async function renderUstadz() {
   const { data } = await api('getData', { sheet: 'Ustadz' });
   state.cache.Ustadz = data;
   $('tabContent').innerHTML = `
     <div class="card">
       <div class="flex justify-between items-center wrap gap-2">
-        <input placeholder="Cari asatidz..." style="max-width:260px;" oninput="filterTable('tblUstadz', this.value)" />
+        <input placeholder="Cari asatidz..." style="max-width:250px;" oninput="filterTable('tblUstadz', this.value)" />
         <button class="btn-primary" onclick="openUstadzModal()"><i class="fa-solid fa-plus"></i> Tambah Asatidz</button>
       </div>
-      <div class="table-wrap">
-        <table id="tblUstadz">
-          <thead><tr><th>Nama</th><th>Username</th><th>No. WA</th><th>Pokok</th><th>/Hadir</th><th>/Badal</th><th>Aksi</th></tr></thead>
-          <tbody>
-            ${data.map(u => `<tr>
-              <td><b>${esc(u.nama)}</b></td>
-              <td>${esc(u.username || '-')}</td>
-              <td>${esc(u.no_wa || '-')}</td>
-              <td>${rp(u.gaji_pokok || 50000)}</td>
-              <td>${rp(u.tarif_hadir || 5000)}</td>
-              <td>${rp(u.tarif_badal || 10000)}</td>
-              <td class="flex gap-2">
-                <button class="btn-soft btn-sm" onclick='openUstadzModal(${JSON.stringify(u)})'><i class="fa-solid fa-pen"></i></button>
-                <button class="btn-danger btn-sm" onclick="delRow('Ustadz','${u.id}')"><i class="fa-solid fa-trash"></i></button>
-              </td>
-            </tr>`).join('') || '<tr><td colspan="7" class="text-muted">Belum ada data asatidz.</td></tr>'}
-          </tbody>
-        </table>
-      </div>
+      <div class="table-wrap"><table id="tblUstadz">
+        <thead><tr><th>Nama</th><th>Username</th><th>No. WA</th><th>Pokok</th><th>/Hadir</th><th>/Badal</th><th>Aksi</th></tr></thead>
+        <tbody>${data.map(u => `<tr>
+          <td><b>${esc(u.nama)}</b></td><td>${esc(u.username||'-')}</td><td>${esc(u.no_wa||'-')}</td>
+          <td>${rp(u.gaji_pokok||50000)}</td><td>${rp(u.tarif_hadir||5000)}</td><td>${rp(u.tarif_badal||5000)}</td>
+          <td class="flex gap-2">
+            <button class="btn-soft btn-sm" onclick='openUstadzModal(${JSON.stringify(u)})'><i class="fa-solid fa-pen"></i></button>
+            <button class="btn-danger btn-sm" onclick="delRow('Ustadz','${u.id}')"><i class="fa-solid fa-trash"></i></button>
+          </td></tr>`).join('') || '<tr><td colspan="7" class="text-muted">Belum ada data asatidz.</td></tr>'}</tbody>
+      </table></div>
     </div>
   `;
 }
@@ -703,68 +560,60 @@ function openUstadzModal(u = {}) {
     <form onsubmit="saveGeneric(event, 'Ustadz', '${u.id || ''}')">
       <div class="grid grid-2">
         <div class="field"><label>Nama Lengkap</label><input name="nama" value="${esc(u.nama)}" required /></div>
-        <div class="field"><label>Username Login</label><input name="username" value="${esc(u.username)}" placeholder="otomatis jika kosong" /></div>
+        <div class="field"><label>Username</label><input name="username" value="${esc(u.username)}" placeholder="otomatis jika kosong" /></div>
         <div class="field"><label>No. WA</label><input name="no_wa" value="${esc(u.no_wa)}" /></div>
-        <div class="field"><label>Gaji Pokok (Rp)</label><input name="gaji_pokok" type="number" value="${esc(u.gaji_pokok || 50000)}" /></div>
-        <div class="field"><label>Tarif Hadir (Rp)</label><input name="tarif_hadir" type="number" value="${esc(u.tarif_hadir || 5000)}" /></div>
-        <div class="field"><label>Tarif Badal (Rp)</label><input name="tarif_badal" type="number" value="${esc(u.tarif_badal || 10000)}" /></div>
+        <div class="field"><label>Gaji Pokok (Rp)</label><input name="gaji_pokok" type="number" value="${esc(u.gaji_pokok||50000)}" /></div>
+        <div class="field"><label>Tarif Hadir (Rp)</label><input name="tarif_hadir" type="number" value="${esc(u.tarif_hadir||5000)}" /></div>
+        <div class="field"><label>Tarif Badal (Rp)</label><input name="tarif_badal" type="number" value="${esc(u.tarif_badal||5000)}" /></div>
       </div>
       <div class="field"><label>Status</label><select name="status"><option value="aktif">Aktif</option><option value="nonaktif" ${u.status==='nonaktif'?'selected':''}>Nonaktif</option></select></div>
-      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan Data Asatidz</button>
+      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan</button>
     </form>
   `);
 }
 
-/* ===================== 4. HALAQOH (KELAS) ===================== */
+/* ================= 4. HALAQOH ================= */
 async function renderKelas() {
   const [kRes, uRes] = await Promise.all([api('getData', { sheet: 'Kelas' }), api('getData', { sheet: 'Ustadz' })]);
-  state.cache.Kelas = kRes.data;
-  state.cache.Ustadz = uRes.data;
+  state.cache.Kelas = kRes.data; state.cache.Ustadz = uRes.data;
   const uMap = Object.fromEntries(uRes.data.map(u => [u.id, u.nama]));
   $('tabContent').innerHTML = `
     <div class="card">
-      <div class="flex justify-between items-center">
-        <span class="text-muted">Daftar Halaqoh / Kelas TPQ</span>
-        <button class="btn-primary" onclick="openKelasModal()"><i class="fa-solid fa-plus"></i> Tambah Halaqoh</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Nama Halaqoh</th><th>Tingkat</th><th>Wali Kelas</th><th>Grup WA</th><th>Aksi</th></tr></thead>
-          <tbody>
-            ${kRes.data.map(k => `<tr>
-              <td><b>${esc(k.nama_kelas)}</b></td>
-              <td>${esc(k.tingkat || '-')}</td>
-              <td>${esc(uMap[k.wali_kelas_id] || '-')}</td>
-              <td>${k.link_wa ? `<a class="btn btn-wa btn-sm" target="_blank" href="${esc(k.link_wa)}"><i class="fa-brands fa-whatsapp"></i> Grup</a>` : '-'}</td>
-              <td class="flex gap-2">
-                <button class="btn-soft btn-sm" onclick='openKelasModal(${JSON.stringify(k)})'><i class="fa-solid fa-pen"></i></button>
-                <button class="btn-danger btn-sm" onclick="delRow('Kelas','${k.id}')"><i class="fa-solid fa-trash"></i></button>
-              </td>
-            </tr>`).join('') || '<tr><td colspan="5" class="text-muted">Belum ada halaqoh.</td></tr>'}
-          </tbody>
-        </table>
-      </div>
+      <div class="flex justify-between items-center"><span class="text-muted">Daftar Halaqoh / Kelas</span><button class="btn-primary" onclick="openKelasModal()"><i class="fa-solid fa-plus"></i> Tambah Halaqoh</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Nama Halaqoh</th><th>Tingkat</th><th>Wali Kelas</th><th>Grup WA</th><th>Aksi</th></tr></thead>
+        <tbody>${kRes.data.map(k => `<tr>
+          <td><b>${esc(k.nama_kelas)}</b></td><td>${esc(k.tingkat||'-')}</td><td>${esc(uMap[k.wali_kelas_id]||'-')}</td>
+          <td>${k.link_wa ? `<a class="btn btn-wa btn-sm" target="_blank" href="${esc(k.link_wa)}"><i class="fa-brands fa-whatsapp"></i> Grup</a>` : '-'}</td>
+          <td class="flex gap-2">
+            <button class="btn-soft btn-sm" onclick='openKelasModal(${JSON.stringify(k)})'><i class="fa-solid fa-pen"></i></button>
+            <button class="btn-danger btn-sm" onclick="delRow('Kelas','${k.id}')"><i class="fa-solid fa-trash"></i></button>
+          </td></tr>`).join('') || '<tr><td colspan="5" class="text-muted">Belum ada halaqoh.</td></tr>'}</tbody>
+      </table></div>
     </div>
   `;
 }
 function openKelasModal(k = {}) {
-  const uOpts = state.cache.Ustadz.map(u => `<option value="${u.id}" ${k.wali_kelas_id===u.id?'selected':''}>${esc(u.nama)}</option>`).join('');
+  const uOpts = (state.cache.Ustadz || []).map(u => `<option value="${u.id}" ${k.wali_kelas_id===u.id?'selected':''}>${esc(u.nama)}</option>`).join('');
   openModal(k.id ? 'Edit Halaqoh' : 'Tambah Halaqoh', `
     <form onsubmit="saveGeneric(event, 'Kelas', '${k.id || ''}')">
       <div class="field"><label>Nama Halaqoh</label><input name="nama_kelas" value="${esc(k.nama_kelas)}" required /></div>
-      <div class="field"><label>Tingkat</label><input name="tingkat" value="${esc(k.tingkat || 'BilQolam')}" /></div>
-      <div class="field"><label>Wali Kelas (Asatidz)</label><select name="wali_kelas_id"><option value="">- Pilih -</option>${uOpts}</select></div>
-      <div class="field"><label>Link Grup WhatsApp</label><input name="link_wa" value="${esc(k.link_wa)}" placeholder="https://chat.whatsapp.com/..." /></div>
-      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan Halaqoh</button>
+      <div class="field"><label>Tingkat</label><input name="tingkat" value="${esc(k.tingkat||'BilQolam')}" /></div>
+      <div class="field"><label>Wali Kelas</label><select name="wali_kelas_id"><option value="">- Pilih -</option>${uOpts}</select></div>
+      <div class="field"><label>Link Grup WA</label><input name="link_wa" value="${esc(k.link_wa)}" /></div>
+      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan</button>
     </form>
   `);
 }
 
-/* ===================== 5. ABSENSI ===================== */
+/* ================= 5. ABSENSI & REKAP ================= */
 async function renderAbsensi() {
-  const [sRes, uRes] = await Promise.all([api('getData', { sheet: 'Santri' }), api('getData', { sheet: 'Ustadz' })]);
-  state.cache.Santri = sRes.data;
-  state.cache.Ustadz = uRes.data;
+  const [sRes, uRes, rRes] = await Promise.all([
+    api('getData', { sheet: 'Santri' }),
+    api('getData', { sheet: 'Ustadz' }),
+    api('getRekapAbsensi', { periode: thisMonth(), target: 'santri' })
+  ]);
+  const sMap = Object.fromEntries(sRes.data.map(s => [s.id, s.nama]));
   $('tabContent').innerHTML = `
     <div class="grid grid-2">
       <div class="card">
@@ -788,52 +637,55 @@ async function renderAbsensi() {
         </form>
       </div>
     </div>
+    <div class="card mt-4">
+      <h3 style="font-size:15px; font-weight:800;">Rekap Absensi Santri Bulan ${esc(rRes.data.periode)}</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tanggal</th><th>Santri</th><th>Status</th><th>Keterangan</th></tr></thead>
+        <tbody>${(rRes.data.rows||[]).slice().reverse().slice(0,40).map(r => `<tr>
+          <td>${esc(r.tanggal)}</td><td><b>${esc(sMap[r.santri_id]||'-')}</b></td>
+          <td><span class="badge ${r.status==='H'?'b-ok':(r.status==='A'?'b-err':'b-warn')}">${esc(r.status)}</span></td><td>${esc(r.keterangan)}</td>
+        </tr>`).join('') || '<tr><td colspan="4" class="text-muted">Belum ada absensi bulan ini.</td></tr>'}</tbody>
+      </table></div>
+    </div>
   `;
 }
 async function submitAbsensiSantri(e) {
-  e.preventDefault();
-  setLoading(true);
-  try {
-    const res = await api('saveAbsensiSantri', { record: { tanggal: $('absSTgl').value, santri_id: $('absSId').value, status: $('absSStat').value, keterangan: $('absSKet').value } });
-    showToast(res.message);
-  } catch (err) { showToast(err.message); } finally { setLoading(false); }
+  e.preventDefault(); setLoading(true);
+  try { const res = await api('saveAbsensiSantri', { record: { tanggal: $('absSTgl').value, santri_id: $('absSId').value, status: $('absSStat').value, keterangan: $('absSKet').value } }); showToast(res.message); renderAbsensi(); }
+  catch (err) { showToast(err.message); } finally { setLoading(false); }
 }
 async function submitAbsensiUstadz(e) {
-  e.preventDefault();
-  setLoading(true);
-  try {
-    const res = await api('saveAbsensiUstadz', { record: { tanggal: $('absUTgl').value, ustadz_id: $('absUId').value, status: $('absUStat').value, is_badal: $('absUBadal').checked } });
-    showToast(res.message);
-  } catch (err) { showToast(err.message); } finally { setLoading(false); }
+  e.preventDefault(); setLoading(true);
+  try { const res = await api('saveAbsensiUstadz', { record: { tanggal: $('absUTgl').value, ustadz_id: $('absUId').value, status: $('absUStat').value, is_badal: $('absUBadal').checked } }); showToast(res.message); }
+  catch (err) { showToast(err.message); } finally { setLoading(false); }
 }
 
-/* ===================== 6. SETORAN / HAFALAN ===================== */
+/* ================= 6. SETORAN & TARGET ================= */
 async function renderHafalan() {
-  const [hRes, sRes] = await Promise.all([api('getData', { sheet: 'Hafalan' }), api('getData', { sheet: 'Santri' })]);
+  const [hRes, tRes, sRes] = await Promise.all([api('getData', { sheet: 'Hafalan' }), api('getData', { sheet: 'Target' }), api('getData', { sheet: 'Santri' })]);
   state.cache.Santri = sRes.data;
   const sMap = Object.fromEntries(sRes.data.map(s => [s.id, s.nama]));
   $('tabContent').innerHTML = `
     <div class="card">
-      <div class="flex justify-between items-center">
-        <span class="text-muted">Riwayat Setoran BilQolam, Tahfidz & Doa</span>
-        <button class="btn-primary" onclick="openHafalanModal()"><i class="fa-solid fa-plus"></i> Input Setoran</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Tanggal</th><th>Santri</th><th>Jenis</th><th>Surah / Jilid</th><th>Ayat / Hal</th><th>Nilai</th><th>Catatan</th></tr></thead>
-          <tbody>
-            ${hRes.data.slice().reverse().map(h => `<tr>
-              <td>${esc(h.tanggal)}</td>
-              <td><b>${esc(sMap[h.santri_id] || '-')}</b></td>
-              <td><span class="badge b-info">${esc(h.jenis)}</span></td>
-              <td>${esc(h.surah_jilid)}</td>
-              <td>${esc(h.ayat_halaman)}</td>
-              <td>${esc(h.nilai)}</td>
-              <td>${esc(h.catatan)}</td>
-            </tr>`).join('') || '<tr><td colspan="7" class="text-muted">Belum ada setoran.</td></tr>'}
-          </tbody>
-        </table>
-      </div>
+      <div class="flex justify-between items-center"><h3 style="font-size:15px; font-weight:800;">Setoran BilQolam / Tahfidz / Doa</h3><button class="btn-primary" onclick="openHafalanModal()"><i class="fa-solid fa-plus"></i> Input Setoran</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tanggal</th><th>Santri</th><th>Jenis</th><th>Surah / Jilid</th><th>Ayat / Hal</th><th>Nilai</th></tr></thead>
+        <tbody>${hRes.data.slice().reverse().map(h => `<tr>
+          <td>${esc(h.tanggal)}</td><td><b>${esc(sMap[h.santri_id]||'-')}</b></td><td><span class="badge b-info">${esc(h.jenis)}</span></td>
+          <td>${esc(h.surah_jilid)}</td><td>${esc(h.ayat_halaman)}</td><td>${esc(h.nilai)}</td>
+        </tr>`).join('') || '<tr><td colspan="6" class="text-muted">Belum ada setoran.</td></tr>'}</tbody>
+      </table></div>
+    </div>
+    <div class="card mt-4">
+      <div class="flex justify-between items-center"><h3 style="font-size:15px; font-weight:800;">Target Capaian Santri</h3><button class="btn-soft" onclick="openTargetModal()"><i class="fa-solid fa-plus"></i> Tambah Target</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Santri</th><th>Jenis</th><th>Target</th><th>Deadline</th><th>Progress</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>${tRes.data.slice().reverse().map(t => `<tr>
+          <td><b>${esc(sMap[t.santri_id]||'-')}</b></td><td>${esc(t.jenis)}</td><td>${esc(t.target_desk)}</td>
+          <td>${esc(t.deadline)}</td><td>${esc(t.progress||'0%')}</td><td><span class="badge b-info">${esc(t.status||'proses')}</span></td>
+          <td><button class="btn-danger btn-sm" onclick="delRow('Target','${t.id}')"><i class="fa-solid fa-trash"></i></button></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="text-muted">Belum ada target capaian.</td></tr>'}</tbody>
+      </table></div>
     </div>
   `;
 }
@@ -844,100 +696,145 @@ function openHafalanModal() {
       <div class="field"><label>Santri</label><select id="hfSantri" required>${state.cache.Santri.map(s=>`<option value="${s.id}">${esc(s.nama)}</option>`).join('')}</select></div>
       <div class="field"><label>Jenis</label><select id="hfJenis"><option>BilQolam</option><option>Tahfidz</option><option>Doa Harian</option></select></div>
       <div class="grid grid-2">
-        <div class="field"><label>Surah / Jilid</label><input id="hfSurah" required placeholder="Jilid 2 / An-Naba" /></div>
-        <div class="field"><label>Ayat / Halaman</label><input id="hfHal" placeholder="Hal 10 / 1-10" /></div>
+        <div class="field"><label>Surah / Jilid</label><input id="hfSurah" required /></div>
+        <div class="field"><label>Ayat / Halaman</label><input id="hfHal" /></div>
       </div>
-      <div class="field"><label>Nilai / Predikat</label><input id="hfNilai" placeholder="Lancar / 90" /></div>
-      <div class="field"><label>Catatan</label><input id="hfCatatan" /></div>
+      <div class="field"><label>Nilai</label><input id="hfNilai" placeholder="Lancar / 90" /></div>
       <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan Setoran</button>
     </form>
   `);
 }
 async function submitHafalan(e) {
-  e.preventDefault();
-  setLoading(true);
-  try {
-    const res = await api('saveHafalan', { data: { tanggal: $('hfTgl').value, santri_id: $('hfSantri').value, jenis: $('hfJenis').value, surah_jilid: $('hfSurah').value, ayat_halaman: $('hfHal').value, nilai: $('hfNilai').value, catatan: $('hfCatatan').value } });
-    closeModal(); showToast(res.message); renderHafalan();
-  } catch (err) { showToast(err.message); } finally { setLoading(false); }
+  e.preventDefault(); setLoading(true);
+  try { const res = await api('saveHafalan', { data: { tanggal: $('hfTgl').value, santri_id: $('hfSantri').value, jenis: $('hfJenis').value, surah_jilid: $('hfSurah').value, ayat_halaman: $('hfHal').value, nilai: $('hfNilai').value } }); closeModal(); showToast(res.message); renderHafalan(); }
+  catch (err) { showToast(err.message); } finally { setLoading(false); }
+}
+function openTargetModal() {
+  openModal('Tambah Target Capaian', `
+    <form onsubmit="saveGeneric(event, 'Target', '')">
+      <div class="field"><label>Santri</label><select name="santri_id" required>${state.cache.Santri.map(s=>`<option value="${s.id}">${esc(s.nama)}</option>`).join('')}</select></div>
+      <div class="field"><label>Jenis</label><select name="jenis"><option>BilQolam</option><option>Tahfidz Juz 30</option><option>Doa Harian</option></select></div>
+      <div class="field"><label>Deskripsi Target</label><input name="target_desk" required placeholder="Tuntas Jilid 3" /></div>
+      <div class="grid grid-2">
+        <div class="field"><label>Deadline</label><input name="deadline" type="date" /></div>
+        <div class="field"><label>Progress</label><input name="progress" placeholder="50%" /></div>
+      </div>
+      <div class="field"><label>Status</label><select name="status"><option value="proses">Proses</option><option value="tercapai">Tercapai</option></select></div>
+      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan Target</button>
+    </form>
+  `);
 }
 
-/* ===================== 7. KEUANGAN (SYAHRIYAH & KAS) ===================== */
-async function renderKeuangan() {
-  const [tRes, kRes, sRes] = await Promise.all([api('getData', { sheet: 'Tagihan' }), api('getData', { sheet: 'Kas' }), api('getData', { sheet: 'Santri' })]);
+/* ================= 7. MUTABAAH HARIAN ================= */
+async function renderMutabaah() {
+  const [mRes, sRes] = await Promise.all([api('getData', { sheet: 'Mutabaah' }), api('getData', { sheet: 'Santri' })]);
+  state.cache.Santri = sRes.data;
   const sMap = Object.fromEntries(sRes.data.map(s => [s.id, s.nama]));
+  $('tabContent').innerHTML = `
+    <div class="card">
+      <div class="flex justify-between items-center"><span class="text-muted">Mutaba'ah Yaumiyah (Monitoring Ibadah Harian)</span><button class="btn-primary" onclick="openMutabaahModal()"><i class="fa-solid fa-plus"></i> Catat Mutaba'ah</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tanggal</th><th>Santri</th><th>Sholat 5</th><th>Tilawah</th><th>Murajaah</th><th>Doa</th><th>Catatan Wali</th><th>Paraf</th></tr></thead>
+        <tbody>${mRes.data.slice().reverse().map(m => `<tr>
+          <td>${esc(m.tanggal)}</td><td><b>${esc(sMap[m.santri_id]||'-')}</b></td><td>${esc(m.sholat_5)}</td>
+          <td>${esc(m.tilawah)}</td><td>${esc(m.murajaah)}</td><td>${esc(m.doa_harian)}</td>
+          <td>${esc(m.catatan_wali)}</td><td>${esc(m.paraf_ustadz||'-')}</td>
+        </tr>`).join('') || '<tr><td colspan="8" class="text-muted">Belum ada catatan mutabaah.</td></tr>'}</tbody>
+      </table></div>
+    </div>
+  `;
+}
+function openMutabaahModal() {
+  openModal('Catat Mutaba\'ah Harian', `
+    <form onsubmit="saveGeneric(event, 'Mutabaah', '')">
+      <div class="grid grid-2">
+        <div class="field"><label>Tanggal</label><input name="tanggal" type="date" value="${today()}" required /></div>
+        <div class="field"><label>Santri</label><select name="santri_id" required>${state.cache.Santri.map(s=>`<option value="${s.id}">${esc(s.nama)}</option>`).join('')}</select></div>
+        <div class="field"><label>Sholat 5 Waktu</label><select name="sholat_5"><option>5/5</option><option>4/5</option><option>3/5</option><option>Kurang</option></select></div>
+        <div class="field"><label>Tilawah</label><select name="tilawah"><option>Ya</option><option>Tidak</option></select></div>
+        <div class="field"><label>Murajaah</label><select name="murajaah"><option>Ya</option><option>Tidak</option></select></div>
+        <div class="field"><label>Doa Harian</label><select name="doa_harian"><option>Ya</option><option>Tidak</option></select></div>
+      </div>
+      <div class="field"><label>Catatan Wali</label><input name="catatan_wali" /></div>
+      <div class="field"><label>Paraf Ustadz</label><input name="paraf_ustadz" placeholder="Nama ustadz" /></div>
+      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan Mutaba'ah</button>
+    </form>
+  `);
+}
+
+/* ================= 8. SYAHRIYAH, QRIS, KWITANSI & KAS ================= */
+async function renderKeuangan() {
+  const [tRes, kRes, sRes, pRes] = await Promise.all([
+    api('getData', { sheet: 'Tagihan' }),
+    api('getData', { sheet: 'Kas' }),
+    api('getData', { sheet: 'Santri' }),
+    api('getData', { sheet: 'Pengaturan' })
+  ]);
+  const sMap = Object.fromEntries(sRes.data.map(s => [s.id, s.nama]));
+  const cfg = Object.fromEntries(pRes.data.map(r => [r.key, r.value]));
   $('tabContent').innerHTML = `
     <div class="card">
       <div class="flex justify-between items-center wrap gap-2">
         <h3 style="font-size:15px; font-weight:800;">Tagihan Syahriyah (Jatuh Tempo tgl 10)</h3>
-        <div class="flex gap-2">
+        <div class="flex gap-2 wrap">
+          ${cfg.qris_url ? `<button class="btn-soft" onclick="openModal('QRIS Pembayaran', '<div style=text-align:center><img src=${esc(cfg.qris_url)} style=max-width:100%;border-radius:12px /></div>')"><i class="fa-solid fa-qrcode"></i> Lihat QRIS</button>` : ''}
           <input id="genPeriode" type="month" value="${thisMonth()}" style="width:auto;" />
           <button class="btn-primary" onclick="doGenerateTagihan()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Tagihan</button>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Kode</th><th>Santri</th><th>Periode</th><th>Nominal</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr></thead>
-          <tbody>
-            ${tRes.data.slice().reverse().map(t => `<tr>
-              <td>${esc(t.kode_tagihan)}</td>
-              <td><b>${esc(sMap[t.santri_id] || '-')}</b></td>
-              <td>${esc(t.periode)}</td>
-              <td>${rp(t.nominal)}</td>
-              <td>${rp(t.sisa)}</td>
-              <td><span class="badge ${t.status==='lunas'?'b-ok':(t.status==='cicil'?'b-warn':'b-err')}">${esc(t.status)}</span></td>
-              <td>${t.status!=='lunas' ? `<button class="btn-success btn-sm" onclick="doBayarTagihan('${t.id}', ${Number(t.sisa)||0})"><i class="fa-solid fa-check"></i> Bayar</button>` : '<span class="text-muted">Lunas</span>'}</td>
-            </tr>`).join('') || '<tr><td colspan="7" class="text-muted">Belum ada tagihan.</td></tr>'}
-          </tbody>
-        </table>
-      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Kode</th><th>Santri</th><th>Periode</th><th>Nominal</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>${tRes.data.slice().reverse().map(t => `<tr>
+          <td>${esc(t.kode_tagihan)}</td><td><b>${esc(sMap[t.santri_id]||'-')}</b></td><td>${esc(t.periode)}</td>
+          <td>${rp(t.nominal)}</td><td>${rp(t.sisa)}</td>
+          <td><span class="badge ${t.status==='lunas'?'b-ok':(t.status==='cicil'?'b-warn':'b-err')}">${esc(t.status)}</span></td>
+          <td>${t.status!=='lunas' ? `<button class="btn-success btn-sm" onclick="doBayarTagihan('${t.id}', ${Number(t.sisa)||0})"><i class="fa-solid fa-check"></i> Bayar</button>` : `<button class="btn-soft btn-sm" onclick="cetakKwitansi('${esc(sMap[t.santri_id]||'-')}','${esc(t.kode_tagihan)}','${esc(t.periode)}',${Number(t.nominal)||0})"><i class="fa-solid fa-receipt"></i> Kwitansi</button>`}</td>
+        </tr>`).join('') || '<tr><td colspan="7" class="text-muted">Belum ada tagihan.</td></tr>'}</tbody>
+      </table></div>
     </div>
-
     <div class="card mt-4">
-      <div class="flex justify-between items-center">
-        <h3 style="font-size:15px; font-weight:800;">Buku Kas TPQ</h3>
-        <button class="btn-soft" onclick="openKasModal()"><i class="fa-solid fa-plus"></i> Catat Kas</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Nominal</th><th>Keterangan</th></tr></thead>
-          <tbody>
-            ${kRes.data.slice().reverse().slice(0, 30).map(k => `<tr>
-              <td>${esc(k.tanggal)}</td>
-              <td><span class="badge ${k.jenis==='masuk'?'b-ok':'b-err'}">${esc(k.jenis)}</span></td>
-              <td>${esc(k.kategori)}</td>
-              <td><b>${rp(k.nominal)}</b></td>
-              <td>${esc(k.keterangan)}</td>
-            </tr>`).join('') || '<tr><td colspan="5" class="text-muted">Belum ada transaksi kas.</td></tr>'}
-          </tbody>
-        </table>
-      </div>
+      <div class="flex justify-between items-center"><h3 style="font-size:15px; font-weight:800;">Buku Kas TPQ</h3><button class="btn-soft" onclick="openKasModal()"><i class="fa-solid fa-plus"></i> Catat Kas</button></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Nominal</th><th>Keterangan</th></tr></thead>
+        <tbody>${kRes.data.slice().reverse().slice(0,30).map(k => `<tr>
+          <td>${esc(k.tanggal)}</td><td><span class="badge ${k.jenis==='masuk'?'b-ok':'b-err'}">${esc(k.jenis)}</span></td>
+          <td>${esc(k.kategori)}</td><td><b>${rp(k.nominal)}</b></td><td>${esc(k.keterangan)}</td>
+        </tr>`).join('') || '<tr><td colspan="5" class="text-muted">Belum ada transaksi kas.</td></tr>'}</tbody>
+      </table></div>
     </div>
   `;
 }
+function cetakKwitansi(nama, kode, periode, nom) {
+  openModal('Kwitansi Digital SIMA NH', `
+    <div style="border:2px dashed var(--border); padding:18px; border-radius:14px;">
+      <h3 style="text-align:center;">TPQ NURUL HIKMAH</h3>
+      <p class="text-muted" style="text-align:center;">Kwitansi Pembayaran Infaq Syahriyah</p><hr style="margin:12px 0; border:0; border-top:1px solid var(--border);" />
+      <p><b>Kode Tagihan:</b> ${esc(kode)}</p>
+      <p><b>Nama Santri:</b> ${esc(nama)}</p>
+      <p><b>Periode:</b> ${esc(periode)}</p>
+      <p><b>Nominal:</b> <b>${rp(nom)}</b> (LUNAS)</p>
+      <button class="btn-primary mt-3 no-print" style="width:100%; justify-content:center;" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button>
+    </div>
+  `);
+}
 async function doGenerateTagihan() {
   setLoading(true);
-  try {
-    const res = await api('generateTagihan', { periode: $('genPeriode').value });
-    showToast(res.message); renderKeuangan();
-  } catch (err) { showToast(err.message); } finally { setLoading(false); }
+  try { const res = await api('generateTagihan', { periode: $('genPeriode').value }); showToast(res.message); renderKeuangan(); }
+  catch (err) { showToast(err.message); } finally { setLoading(false); }
 }
 async function doBayarTagihan(id, sisa) {
   const nom = prompt('Masukkan nominal pembayaran (Rp):', String(sisa));
   if (!nom) return;
   setLoading(true);
-  try {
-    const res = await api('bayarTagihan', { tagihan_id: id, nominal: Number(nom), metode: 'Tunai/QRIS' });
-    showToast(res.message + ' No Kwitansi: ' + res.data.pembayaran.no_kwitansi);
-    renderKeuangan();
-  } catch (err) { showToast(err.message); } finally { setLoading(false); }
+  try { const res = await api('bayarTagihan', { tagihan_id: id, nominal: Number(nom), metode: 'Tunai/QRIS' }); showToast(res.message + ' • ' + res.data.pembayaran.no_kwitansi); renderKeuangan(); }
+  catch (err) { showToast(err.message); } finally { setLoading(false); }
 }
 function openKasModal() {
   openModal('Catat Transaksi Kas', `
     <form onsubmit="saveGeneric(event, 'Kas', '')">
       <div class="field"><label>Tanggal</label><input name="tanggal" type="date" value="${today()}" required /></div>
       <div class="field"><label>Jenis</label><select name="jenis"><option value="masuk">Masuk</option><option value="keluar">Keluar</option></select></div>
-      <div class="field"><label>Kategori</label><input name="kategori" required placeholder="Infaq / Operasional" /></div>
+      <div class="field"><label>Kategori</label><input name="kategori" required /></div>
       <div class="field"><label>Nominal (Rp)</label><input name="nominal" type="number" required /></div>
       <div class="field"><label>Keterangan</label><input name="keterangan" /></div>
       <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan Kas</button>
@@ -945,50 +842,46 @@ function openKasModal() {
   `);
 }
 
-/* ===================== 8. HONORARIUM (GAJI) ===================== */
+/* ================= 9. HONORARIUM ================= */
 async function renderGaji() {
   const { data } = await api('getData', { sheet: 'Gaji' });
   $('tabContent').innerHTML = `
     <div class="card">
       <div class="flex justify-between items-center wrap gap-2">
         <span class="text-muted">Honorarium: Pokok Rp50.000 + Hadir Rp5.000 + Badal</span>
-        <div class="flex gap-2">
-          <input id="gajiPeriode" type="month" value="${thisMonth()}" style="width:auto;" />
-          <button class="btn-primary" onclick="doHitungGaji()"><i class="fa-solid fa-calculator"></i> Hitung Honor</button>
-        </div>
+        <div class="flex gap-2"><input id="gajiPeriode" type="month" value="${thisMonth()}" style="width:auto;" /><button class="btn-primary" onclick="doHitungGaji()"><i class="fa-solid fa-calculator"></i> Hitung Honor</button></div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Periode</th><th>Asatidz</th><th>Pokok</th><th>Hadir</th><th>Badal</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
-          <tbody>
-            ${data.slice().reverse().map(g => `<tr>
-              <td>${esc(g.periode)}</td>
-              <td><b>${esc(g.nama_ustadz)}</b></td>
-              <td>${rp(g.gaji_pokok)}</td>
-              <td>${esc(g.jml_hadir)}x (${rp(g.total_hadir)})</td>
-              <td>${esc(g.jml_badal)}x (${rp(g.total_badal)})</td>
-              <td><b>${rp(g.total_gaji)}</b></td>
-              <td><span class="badge ${g.status==='dibayar'?'b-ok':'b-warn'}">${esc(g.status)}</span></td>
-              <td>${g.status!=='dibayar' ? `<button class="btn-success btn-sm" onclick="doBayarGaji('${g.id}')">Tandai Dibayar</button>` : '-'}</td>
-            </tr>`).join('') || '<tr><td colspan="8" class="text-muted">Belum ada data honorarium.</td></tr>'}
-          </tbody>
-        </table>
-      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Periode</th><th>Asatidz</th><th>Pokok</th><th>Hadir</th><th>Badal</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>${data.slice().reverse().map(g => `<tr>
+          <td>${esc(g.periode)}</td><td><b>${esc(g.nama_ustadz)}</b></td><td>${rp(g.gaji_pokok)}</td>
+          <td>${esc(g.jml_hadir)}x (${rp(g.total_hadir)})</td><td>${esc(g.jml_badal)}x (${rp(g.total_badal)})</td>
+          <td><b>${rp(g.total_gaji)}</b></td><td><span class="badge ${g.status==='dibayar'?'b-ok':'b-warn'}">${esc(g.status)}</span></td>
+          <td class="flex gap-2">
+            <button class="btn-soft btn-sm" onclick='cetakSlip(${JSON.stringify(g)})'><i class="fa-solid fa-print"></i></button>
+            ${g.status!=='dibayar' ? `<button class="btn-success btn-sm" onclick="doBayarGaji('${g.id}')">Bayar</button>` : ''}
+          </td></tr>`).join('') || '<tr><td colspan="8" class="text-muted">Belum ada data honorarium.</td></tr>'}</tbody>
+      </table></div>
     </div>
   `;
 }
-async function doHitungGaji() {
-  setLoading(true);
-  try { const res = await api('hitungGaji', { periode: $('gajiPeriode').value }); showToast(res.message); renderGaji(); }
-  catch (err) { showToast(err.message); } finally { setLoading(false); }
+function cetakSlip(g) {
+  openModal('Slip Honorarium Asatidz', `
+    <div style="border:2px dashed var(--border); padding:18px; border-radius:14px;">
+      <h3 style="text-align:center;">SLIP HONORARIUM — TPQ NURUL HIKMAH</h3>
+      <p class="mt-2"><b>Nama:</b> ${esc(g.nama_ustadz)} (${esc(g.periode)})</p>
+      <p><b>Gaji Pokok:</b> ${rp(g.gaji_pokok)}</p>
+      <p><b>Kehadiran (${esc(g.jml_hadir)}x):</b> ${rp(g.total_hadir)}</p>
+      <p><b>Badal (${esc(g.jml_badal)}x):</b> ${rp(g.total_badal)}</p>
+      <p class="mt-2"><b>TOTAL: ${rp(g.total_gaji)}</b></p>
+      <button class="btn-primary mt-3 no-print" style="width:100%; justify-content:center;" onclick="window.print()">Cetak Slip</button>
+    </div>
+  `);
 }
-async function doBayarGaji(id) {
-  setLoading(true);
-  try { const res = await api('bayarGaji', { id }); showToast(res.message); renderGaji(); }
-  catch (err) { showToast(err.message); } finally { setLoading(false); }
-}
+async function doHitungGaji() { setLoading(true); try { const r = await api('hitungGaji', { periode: $('gajiPeriode').value }); showToast(r.message); renderGaji(); } catch (e) { showToast(e.message); } finally { setLoading(false); } }
+async function doBayarGaji(id) { setLoading(true); try { const r = await api('bayarGaji', { id }); showToast(r.message); renderGaji(); } catch (e) { showToast(e.message); } finally { setLoading(false); } }
 
-/* ===================== 9. UJIAN & RAPORT ===================== */
+/* ================= 10. UJIAN, RAPORT & SERTIFIKAT ================= */
 async function renderUjian() {
   const [uRes, sRes] = await Promise.all([api('getData', { sheet: 'Ujian' }), api('getData', { sheet: 'Santri' })]);
   state.cache.Santri = sRes.data;
@@ -996,29 +889,31 @@ async function renderUjian() {
   $('tabContent').innerHTML = `
     <div class="card">
       <div class="flex justify-between items-center wrap gap-2">
-        <span class="text-muted">Nilai Ujian Semester & Munaqosyah</span>
-        <div class="flex gap-2">
-          <button class="btn-soft no-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak Raport</button>
-          <button class="btn-primary no-print" onclick="openUjianModal()"><i class="fa-solid fa-plus"></i> Input Nilai</button>
-        </div>
+        <span class="text-muted">Ujian Semester, Munaqosyah, Raport & Sertifikat</span>
+        <button class="btn-primary no-print" onclick="openUjianModal()"><i class="fa-solid fa-plus"></i> Input Nilai</button>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Periode</th><th>Jenis</th><th>Santri</th><th>Rata-rata</th><th>Predikat</th><th>Keputusan</th></tr></thead>
-          <tbody>
-            ${uRes.data.slice().reverse().map(u => `<tr>
-              <td>${esc(u.periode)}</td>
-              <td>${esc(u.jenis)}</td>
-              <td><b>${esc(sMap[u.santri_id] || '-')}</b></td>
-              <td><b>${esc(u.rata_rata)}</b></td>
-              <td><span class="badge b-info">${esc(u.predikat)}</span></td>
-              <td>${esc(u.keputusan)}</td>
-            </tr>`).join('') || '<tr><td colspan="6" class="text-muted">Belum ada nilai ujian.</td></tr>'}
-          </tbody>
-        </table>
-      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Periode</th><th>Jenis</th><th>Santri</th><th>Rata-rata</th><th>Predikat</th><th>Keputusan</th><th>Cetak</th></tr></thead>
+        <tbody>${uRes.data.slice().reverse().map(u => `<tr>
+          <td>${esc(u.periode)}</td><td>${esc(u.jenis)}</td><td><b>${esc(sMap[u.santri_id]||'-')}</b></td>
+          <td><b>${esc(u.rata_rata)}</b></td><td><span class="badge b-info">${esc(u.predikat)}</span></td><td>${esc(u.keputusan)}</td>
+          <td><button class="btn-soft btn-sm" onclick='cetakSertifikat(${JSON.stringify(u)}, "${esc(sMap[u.santri_id]||'-')}")'><i class="fa-solid fa-award"></i> Raport/Sertifikat</button></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="text-muted">Belum ada nilai ujian.</td></tr>'}</tbody>
+      </table></div>
     </div>
   `;
+}
+function cetakSertifikat(u, nama) {
+  openModal('Raport & Sertifikat Kelulusan', `
+    <div style="border:3px double #0f766e; padding:22px; border-radius:14px; text-align:center;">
+      <h3>SERTIFIKAT & HASIL ${esc(u.jenis).toUpperCase()}</h3>
+      <p class="text-muted">TPQ Nurul Hikmah — Periode ${esc(u.periode)}</p>
+      <h2 style="margin:14px 0; color:#0f766e;">${esc(nama)}</h2>
+      <p>Rata-rata Nilai: <b>${esc(u.rata_rata)}</b> • Predikat: <b>${esc(u.predikat)}</b></p>
+      <p class="mt-2">Keputusan: <b>${esc(u.keputusan)}</b></p>
+      <button class="btn-primary mt-4 no-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button>
+    </div>
+  `);
 }
 function openUjianModal() {
   openModal('Input Nilai Ujian / Munaqosyah', `
@@ -1042,33 +937,23 @@ function openUjianModal() {
   `);
 }
 async function submitUjian(e) {
-  e.preventDefault();
-  setLoading(true);
-  try {
-    const res = await api('saveUjian', { data: { periode: $('ujPer').value, jenis: $('ujJenis').value, santri_id: $('ujSantri').value, nilai_bacaan: $('ujB').value, nilai_tajwid: $('ujT').value, nilai_hafalan: $('ujH').value, nilai_adab: $('ujA').value, nilai_tulis: $('ujTu').value } });
-    closeModal(); showToast(res.message); renderUjian();
-  } catch (err) { showToast(err.message); } finally { setLoading(false); }
+  e.preventDefault(); setLoading(true);
+  try { const res = await api('saveUjian', { data: { periode: $('ujPer').value, jenis: $('ujJenis').value, santri_id: $('ujSantri').value, nilai_bacaan: $('ujB').value, nilai_tajwid: $('ujT').value, nilai_hafalan: $('ujH').value, nilai_adab: $('ujA').value, nilai_tulis: $('ujTu').value } }); closeModal(); showToast(res.message); renderUjian(); }
+  catch (err) { showToast(err.message); } finally { setLoading(false); }
 }
 
-/* ===================== 10. PENGUMUMAN ===================== */
+/* ================= 11. PENGUMUMAN ================= */
 async function renderPengumuman() {
   const { data } = await api('getData', { sheet: 'Pengumuman' });
   $('tabContent').innerHTML = `
     <div class="card">
-      <div class="flex justify-between items-center mb-3">
-        <span class="text-muted">Papan Pengumuman TPQ Nurul Hikmah</span>
-        <button class="btn-primary" onclick="openPengumumanModal()"><i class="fa-solid fa-plus"></i> Buat Pengumuman</button>
-      </div>
+      <div class="flex justify-between items-center mb-3"><span class="text-muted">Papan Pengumuman TPQ Nurul Hikmah</span><button class="btn-primary" onclick="openPengumumanModal()"><i class="fa-solid fa-plus"></i> Buat Pengumuman</button></div>
       ${data.slice().reverse().map(p => `
         <div style="padding:14px; border:1px solid var(--border); border-radius:12px; margin-bottom:10px;">
-          <div class="flex justify-between items-center">
-            <b>${esc(p.judul)}</b>
-            <button class="btn-danger btn-sm" onclick="delRow('Pengumuman','${p.id}')"><i class="fa-solid fa-trash"></i></button>
-          </div>
-          <div class="text-muted mt-2">${esc(p.tanggal)} • ${esc(p.kategori || 'Umum')}</div>
+          <div class="flex justify-between items-center"><b>${esc(p.judul)}</b><button class="btn-danger btn-sm" onclick="delRow('Pengumuman','${p.id}')"><i class="fa-solid fa-trash"></i></button></div>
+          <div class="text-muted mt-2">${esc(p.tanggal)} • ${esc(p.kategori||'Umum')}</div>
           <p class="mt-2" style="font-size:13.5px;">${esc(p.isi)}</p>
-        </div>
-      `).join('') || '<p class="text-muted">Belum ada pengumuman.</p>'}
+        </div>`).join('') || '<p class="text-muted">Belum ada pengumuman.</p>'}
     </div>
   `;
 }
@@ -1077,27 +962,31 @@ function openPengumumanModal() {
     <form onsubmit="saveGeneric(event, 'Pengumuman', '')">
       <div class="field"><label>Judul</label><input name="judul" required /></div>
       <div class="field"><label>Tanggal</label><input name="tanggal" type="date" value="${today()}" required /></div>
-      <div class="field"><label>Isi Pengumuman</label><textarea name="isi" rows="4" required></textarea></div>
+      <div class="field"><label>Isi</label><textarea name="isi" rows="4" required></textarea></div>
       <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Terbitkan</button>
     </form>
   `);
 }
 
-/* ===================== 11. PENGATURAN & MANAJEMEN AKUN ===================== */
+/* ================= 12. PENGATURAN, USER & LOG ================= */
 async function renderPengaturan() {
-  const pRes = await api('getData', { sheet: 'Pengaturan' });
+  const [pRes, uRes, lRes] = await Promise.all([api('getData', { sheet: 'Pengaturan' }), api('getData', { sheet: 'Users' }), api('getData', { sheet: 'Log' })]);
   const map = Object.fromEntries(pRes.data.map(r => [r.key, r.value]));
   $('tabContent').innerHTML = `
     <div class="grid grid-2">
       <div class="card">
-        <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">Pengaturan Lembaga</h3>
+        <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">Profil Lembaga & Tarif Default</h3>
         <form onsubmit="submitPengaturan(event)">
-          <div class="field"><label>Nama TPQ</label><input name="nama_tpq" value="${esc(map.nama_tpq || 'TPQ Nurul Hikmah')}" /></div>
-          <div class="field"><label>Ketua Yayasan</label><input name="nama_ketua" value="${esc(map.nama_ketua || 'Waznun Nuschi, S.Psi')}" /></div>
-          <div class="field"><label>Default Syahriyah (Rp)</label><input name="default_syahriyah" type="number" value="${esc(map.default_syahriyah || 50000)}" /></div>
-          <div class="field"><label>Default Gaji Pokok (Rp)</label><input name="default_gaji_pokok" type="number" value="${esc(map.default_gaji_pokok || 50000)}" /></div>
-          <div class="field"><label>Default Tarif Hadir (Rp)</label><input name="default_gaji_hadir" type="number" value="${esc(map.default_gaji_hadir || 5000)}" /></div>
-          <div class="field"><label>Default Tarif Badal (Rp)</label><input name="default_gaji_badal" type="number" value="${esc(map.default_gaji_badal || 10000)}" /></div>
+          <div class="field"><label>Nama TPQ</label><input name="nama_tpq" value="${esc(map.nama_tpq||'TPQ Nurul Hikmah')}" /></div>
+          <div class="field"><label>Alamat TPQ</label><input name="alamat_tpq" value="${esc(map.alamat_tpq||'')}" /></div>
+          <div class="field"><label>Ketua Yayasan</label><input name="nama_ketua" value="${esc(map.nama_ketua||'Waznun Nuschi, S.Psi')}" /></div>
+          <div class="field"><label>URL Gambar QRIS</label><input name="qris_url" value="${esc(map.qris_url||'')}" placeholder="https://..." /></div>
+          <div class="grid grid-2">
+            <div class="field"><label>Syahriyah Default</label><input name="default_syahriyah" type="number" value="${esc(map.default_syahriyah||50000)}" /></div>
+            <div class="field"><label>Jatuh Tempo (Tgl)</label><input name="jatuh_tempo_tgl" type="number" value="${esc(map.jatuh_tempo_tgl||10)}" /></div>
+            <div class="field"><label>Gaji Pokok</label><input name="default_gaji_pokok" type="number" value="${esc(map.default_gaji_pokok||50000)}" /></div>
+            <div class="field"><label>Tarif Hadir</label><input name="default_gaji_hadir" type="number" value="${esc(map.default_gaji_hadir||5000)}" /></div>
+          </div>
           <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Simpan Pengaturan</button>
         </form>
       </div>
@@ -1111,32 +1000,39 @@ async function renderPengaturan() {
         </form>
       </div>
     </div>
+    <div class="card mt-4">
+      <h3 style="font-size:15px; font-weight:800;">Manajemen Akun Pengguna</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>${uRes.data.map(u => `<tr>
+          <td><b>${esc(u.username)}</b></td><td>${esc(u.nama)}</td><td>${esc(u.role)}</td><td><span class="badge b-ok">${esc(u.status)}</span></td>
+          <td><button class="btn-soft btn-sm" onclick="doResetPw('${u.id}')"><i class="fa-solid fa-key"></i> Reset PW</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+    <div class="card mt-4">
+      <h3 style="font-size:15px; font-weight:800;">Log Aktivitas Terbaru</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Detail</th></tr></thead>
+        <tbody>${lRes.data.slice().reverse().slice(0,25).map(l => `<tr>
+          <td>${esc(l.timestamp)}</td><td>${esc(l.username)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td>
+        </tr>`).join('') || '<tr><td colspan="4" class="text-muted">Belum ada log.</td></tr>'}</tbody>
+      </table></div>
+    </div>
   `;
 }
-async function submitPengaturan(e) {
-  e.preventDefault();
-  const items = Object.fromEntries(new FormData(e.target).entries());
-  setLoading(true);
-  try { const res = await api('savePengaturan', { items }); showToast(res.message); }
-  catch (err) { showToast(err.message); } finally { setLoading(false); }
-}
-async function submitTambahAdmin(e) {
-  e.preventDefault();
-  setLoading(true);
-  try { const res = await api('tambahAdmin', { username: $('admUser').value, nama: $('admNama').value, role: $('admRole').value }); showToast(res.message); e.target.reset(); }
-  catch (err) { showToast(err.message); } finally { setLoading(false); }
-}
+async function submitPengaturan(e) { e.preventDefault(); setLoading(true); try { const r = await api('savePengaturan', { items: Object.fromEntries(new FormData(e.target).entries()) }); showToast(r.message); } catch (er) { showToast(er.message); } finally { setLoading(false); } }
+async function submitTambahAdmin(e) { e.preventDefault(); setLoading(true); try { const r = await api('tambahAdmin', { username: $('admUser').value, nama: $('admNama').value, role: $('admRole').value }); showToast(r.message); renderPengaturan(); } catch (er) { showToast(er.message); } finally { setLoading(false); } }
+async function doResetPw(id) { if (!confirm('Reset password user ini ke default (nurulhikmah)?')) return; setLoading(true); try { const r = await api('resetPassword', { user_id: id }); showToast(r.message); } catch (er) { showToast(er.message); } finally { setLoading(false); } }
 
-/* ===================== HELPER CRUD ===================== */
+/* ================= HELPER ================= */
 async function saveGeneric(e, sheet, id) {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target).entries());
   if (id) data.id = id;
   setLoading(true);
-  try {
-    const res = await api('save', { sheet, data });
-    closeModal(); showToast(res.message); refreshCurrentTab();
-  } catch (err) { showToast(err.message); } finally { setLoading(false); }
+  try { const res = await api('save', { sheet, data }); closeModal(); showToast(res.message); refreshCurrentTab(); }
+  catch (err) { showToast(err.message); } finally { setLoading(false); }
 }
 async function delRow(sheet, id) {
   if (!confirm('Yakin ingin menghapus data ini?')) return;
@@ -1146,14 +1042,10 @@ async function delRow(sheet, id) {
 }
 function filterTable(tblId, q) {
   const s = q.toLowerCase();
-  document.querySelectorAll(`#${tblId} tbody tr`).forEach(tr => {
-    tr.style.display = tr.textContent.toLowerCase().includes(s) ? '' : 'none';
-  });
+  document.querySelectorAll(`#${tblId} tbody tr`).forEach(tr => { tr.style.display = tr.textContent.toLowerCase().includes(s) ? '' : 'none'; });
 }
 
-/* ===================== START ===================== */
-if (state.apiUrl && state.token && state.user) showApp();
-else showLogin();
+if (state.apiUrl && state.token && state.user) showApp(); else showLogin();
 </script>
 </body>
 </html>
