@@ -1372,29 +1372,301 @@ async function cetakRaportPdf(idSantri, sem) {
 }
 
 // ======================================================================
-// 5. KEUANGAN: SYAHRIYAH (JATUH TEMPO TGL 10) & KAS
+// 5. MODUL KEUANGAN LENGKAP (NO. 3)
 // ======================================================================
 VIEWS.keuangan = function () {
   const cur = S.tab.keu || 'tagihan';
-  const head = pageHead('Syahriyah & Kas', 'Pengelolaan infaq syahriyah (jatuh tempo tgl 10) dan arus kas') +
-    tabs('keu', [['tagihan', 'Tagihan Syahriyah'], ['kas', 'Buku Kas']], 'tagihan');
-  if (cur === 'kas') {
-    const list = (S.data.kas || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
-    return head + table([
-      { l: 'Tanggal', h: k => esc(fmtDate(k.tanggal, true)) },
-      { l: 'Keterangan', h: k => `<b>${esc(k.kategori || '-')}</b><div class="small muted">${esc(k.keterangan || '')}</div>` },
-      { l: 'Tipe', h: k => badge(k.tipe, k.tipe === 'Masuk' ? 'good' : 'warn') },
-      { l: 'Jumlah', cls: 'num', h: k => `<b>${rp(k.jumlah)}</b>` }
-    ], list, 'Belum ada transaksi kas.');
-  }
-  const list = (S.data.tagihan || []).slice().sort((a, b) => String(b.periode).localeCompare(String(a.periode)));
-  return head + table([
-    { l: 'Santri', h: t => `<b>${esc(nmSantri(t.id_santri))}</b><div class="small muted">${esc(t.jenis || 'Syahriyah')} · ${esc(fmtPeriode(t.periode))}</div>` },
-    { l: 'Nominal', cls: 'num', h: t => rp(t.nominal) },
-    { l: 'Terbayar', cls: 'num', h: t => rp(t.terbayar || 0) },
-    { l: 'Status', h: t => badge(t.status || 'Belum Lunas', t.status === 'Lunas' ? 'good' : 'warn') }
-  ], list, 'Belum ada tagihan syahriyah.');
+  const head = pageHead('Syahriyah, Kas & Honorarium', 'Pengelolaan infaq syahriyah (jatuh tempo tgl 10), verifikasi transfer, gaji asatidz & laporan donatur') +
+    tabs('keu', [
+      ['tagihan', 'Tagihan Syahriyah'],
+      ['verifikasi', 'Verifikasi Bayar'],
+      ['kas', 'Buku Kas'],
+      ['gaji', 'Gaji Asatidz'],
+      ['donatur', 'Laporan Donatur']
+    ], 'tagihan');
+
+  if (cur === 'tagihan') return head + tabKeuTagihan();
+  if (cur === 'verifikasi') return head + tabKeuVerifikasi();
+  if (cur === 'kas') return head + tabKeuKas();
+  if (cur === 'gaji') return head + tabKeuGaji();
+  return head + tabKeuDonatur();
 };
+
+// ---------- 3A. TAGIHAN SYAHRIYAH & BAYAR ----------
+function tabKeuTagihan() {
+  const pr = S.f.keuPr || thisMonth();
+  S.f.keuPr = pr;
+  const list = (S.data.tagihan || []).filter(t => !pr || t.periode === pr).sort((a, b) => String(nmSantri(a.id_santri)).localeCompare(String(nmSantri(b.id_santri))));
+  const totalTag = list.reduce((a, t) => a + Math.max(0, num(t.nominal) - num(t.diskon)), 0);
+  const totalBay = list.reduce((a, t) => a + num(t.terbayar), 0);
+
+  return `<div class="stats">
+    ${stat('Total Tagihan', rp(totalTag), list.length + ' santri · ' + fmtPeriode(pr), 'cash')}
+    ${stat('Sudah Terbayar', rp(totalBay), totalTag ? Math.round(totalBay / totalTag * 100) + '% lunas' : '-', 'tick', 'good')}
+    ${stat('Sisa Tunggakan', rp(Math.max(0, totalTag - totalBay)), list.filter(t => t.status !== 'Lunas').length + ' belum lunas', 'bell', totalTag > totalBay ? 'warn' : 'good')}
+  </div>
+  <section class="card list-card">
+    <div class="filters">
+      <div class="field"><label>Periode Bulan</label><input type="month" value="${esc(pr)}" onchange="S.f.keuPr=this.value;renderPage()"></div>
+      <div class="chips">
+        <button class="btn primary sm" onclick="formGenerateTagihan('${esc(pr)}')">${icon('plus', 15)} Generate Syahriyah</button>
+      </div>
+    </div>
+    ${table([
+      { l: 'Santri', h: t => `<b>${esc(nmSantri(t.id_santri))}</b><div class="small muted">${esc(t.jenis || 'SPP')} · JT ${esc(fmtDate(t.jatuh_tempo, true))}</div>` },
+      { l: 'Nominal', cls: 'num', h: t => rp(num(t.nominal) - num(t.diskon)) },
+      { l: 'Terbayar', cls: 'num', h: t => rp(t.terbayar || 0) },
+      { l: 'Status', h: t => badge(t.status || 'Belum', t.status === 'Lunas' ? 'good' : t.status === 'Sebagian' ? 'info' : 'warn') },
+      { l: 'Aksi', cls: 'act', h: t => t.status !== 'Lunas'
+        ? `<button class="btn soft sm" onclick="formBayarTagihan('${t.id_tagihan}')">Bayar</button>`
+        : `<button class="btn ghost sm" onclick="cetakKuitansiTagihan('${t.id_tagihan}')">${icon('print', 14)} Kuitansi</button>` }
+    ], list, 'Belum ada tagihan untuk periode ' + fmtPeriode(pr) + '. Klik "Generate Syahriyah" untuk membuat otomatis.')}
+  </section>`;
+}
+
+function formGenerateTagihan(pr) {
+  const st = S.data.settings || {};
+  openModal('Generate Tagihan Syahriyah', `
+    <p class="small muted">Membuat tagihan otomatis untuk seluruh santri aktif yang belum memiliki tagihan di periode ini.</p>
+    <div class="form-grid two">
+      <div class="field"><label>Periode Bulan</label><input id="gtPr" type="month" value="${esc(pr || thisMonth())}"></div>
+      <div class="field"><label>Jenis</label><input id="gtJns" value="SPP"></div>
+    </div>
+    <div class="field"><label>Nominal Default (kosongkan = ikut nominal santri)</label><input id="gtNom" type="number" placeholder="${esc(st.nominal_spp_default || 50000)}"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="prosesGenerateTagihan()">Generate Sekarang</button>`);
+}
+
+async function prosesGenerateTagihan() {
+  try {
+    const r = await api('generateTagihan', {
+      periode: $('#gtPr').value || thisMonth(),
+      jenis: ($('#gtJns').value || 'SPP').trim(),
+      nominal: num($('#gtNom').value)
+    });
+    closeModal(); await reload(true);
+    toast(r.dibuat + ' tagihan dibuat (' + (r.dilewati || 0) + ' dilewati)', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function formBayarTagihan(id) {
+  const tg = (S.data.tagihan || []).find(t => t.id_tagihan === id);
+  if (!tg) return;
+  const sisa = Math.max(0, num(tg.nominal) - num(tg.diskon) - num(tg.terbayar));
+  openModal('Catat Pembayaran Syahriyah', `
+    <div class="note-box"><b>${esc(nmSantri(tg.id_santri))}</b><br>${esc(tg.jenis || 'SPP')} · ${esc(fmtPeriode(tg.periode))}<br>Sisa tagihan: <b>${rp(sisa)}</b></div>
+    <div class="form-grid two">
+      <div class="field"><label>Tanggal Bayar</label><input id="byTgl" type="date" value="${today()}"></div>
+      <div class="field"><label>Metode</label><select id="byMet"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select></div>
+    </div>
+    <div class="field"><label>Jumlah Bayar (Rp)</label><input id="byJml" type="number" value="${sisa}"></div>
+    <div class="field"><label>Catatan</label><input id="byCat" placeholder="Opsional"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="prosesBayarTagihan('${id}')">Simpan Pembayaran</button>`);
+}
+
+async function prosesBayarTagihan(id) {
+  try {
+    await api('bayarTagihan', {
+      id_tagihan: id,
+      tanggal: $('#byTgl').value || today(),
+      metode: $('#byMet').value,
+      jumlah: num($('#byJml').value),
+      catatan: ($('#byCat').value || '').trim()
+    });
+    closeModal(); await reload(true);
+    toast('Pembayaran berhasil dicatat & masuk Kas', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function cetakKuitansiTagihan(id) {
+  const tg = (S.data.tagihan || []).find(t => t.id_tagihan === id);
+  if (!tg) return;
+  const st = S.data.settings || {};
+  const html = `<div class="kop"><h2>${esc(st.nama_lembaga || 'TPQ Nurul Hikmah')}</h2><p>KUITANSI PEMBAYARAN RESMI</p></div>
+  <table><tbody>
+    <tr><th style="width:32%">Telah Diterima Dari</th><td><b>${esc(nmSantri(tg.id_santri))}</b></td></tr>
+    <tr><th>Untuk Pembayaran</th><td>${esc(tg.jenis || 'Infaq Syahriyah')} · Periode ${esc(fmtPeriode(tg.periode))}</td></tr>
+    <tr><th>Total Dibayar</th><td><b style="font-size:16px">${rp(tg.terbayar)}</b></td></tr>
+    <tr><th>Status</th><td><b>${esc(tg.status)}</b></td></tr>
+  </tbody></table>
+  <div class="ttd">
+    <div><p>Wali Santri</p><div class="sp"></div><b>( ........................ )</b></div>
+    <div><p>${esc(st.kota || 'Malang')}, ${esc(fmtDate(today()))}<br>Bendahara / Admin</p><div class="sp"></div><b>${esc((S.user && S.user.nama) || st.bendahara || 'Admin')}</b></div>
+  </div>`;
+  printPreviewHtml('Kuitansi ' + nmSantri(tg.id_santri), html);
+}
+
+// ---------- 3B. VERIFIKASI TRANSFER & PEMBATALAN ----------
+function tabKeuVerifikasi() {
+  const list = (S.data.pembayaran || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  return table([
+    { l: 'Tanggal', h: b => esc(fmtDate(b.tanggal, true)) },
+    { l: 'Santri', h: b => `<b>${esc(nmSantri(b.id_santri))}</b><div class="small muted">${esc(b.metode || '-')} ${b.catatan ? '· ' + esc(b.catatan) : ''}</div>` },
+    { l: 'Jumlah', cls: 'num', h: b => `<b>${rp(b.jumlah)}</b>` },
+    { l: 'Status', h: b => badge(b.status_verifikasi || '-', b.status_verifikasi === 'Diterima' ? 'good' : b.status_verifikasi === 'Menunggu' ? 'warn' : 'bad') },
+    { l: 'Aksi', cls: 'act', h: b => {
+      let btn = b.bukti_url ? `<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(b.bukti_url)}">Bukti</a> ` : '';
+      if (b.status_verifikasi === 'Menunggu') {
+        btn += `<button class="btn soft sm" onclick="prosesVerifikasi('${b.id_bayar}',true)">Terima</button> <button class="btn ghost sm" onclick="prosesVerifikasi('${b.id_bayar}',false)">Tolak</button>`;
+      } else if (b.status_verifikasi === 'Diterima') {
+        btn += iconBtn('trash', 'Batalkan', `batalBayar('${b.id_bayar}')`, 'danger');
+      }
+      return btn;
+    }}
+  ], list, 'Belum ada riwayat pembayaran.');
+}
+
+async function prosesVerifikasi(id, terima) {
+  const catatan = terima ? 'Diterima' : prompt('Alasan penolakan:') || '';
+  if (!terima && !catatan) return;
+  try {
+    await api('verifikasiPembayaran', { id_bayar: id, terima, catatan });
+    await reload(true);
+    toast(terima ? 'Pembayaran diterima & masuk Kas' : 'Pembayaran ditolak', terima ? 'good' : 'warn');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function batalBayar(id) {
+  confirmBox('Batalkan pembayaran ini? Saldo kas & status tagihan akan dikembalikan.', async () => {
+    await api('batalPembayaran', { id_bayar: id, alasan: 'Dibatalkan admin' });
+    await reload(true); toast('Pembayaran dibatalkan', 'good');
+  }, { danger: true, yes: 'Ya, Batalkan' });
+}
+
+// ---------- 3C. BUKU KAS (TAMBAH / HAPUS MANUAL) ----------
+function tabKeuKas() {
+  const list = (S.data.kas || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  return `<div class="chips"><button class="btn primary sm" onclick="formKasBaru()">${icon('plus', 16)} Catat Transaksi Kas</button></div>` +
+    table([
+      { l: 'Tanggal', h: k => esc(fmtDate(k.tanggal, true)) },
+      { l: 'Kategori & Keterangan', h: k => `<b>${esc(k.kategori || '-')}</b><div class="small muted">${esc(k.keterangan || '')}</div>` },
+      { l: 'Tipe', h: k => badge(k.tipe, k.tipe === 'Masuk' ? 'good' : 'warn') },
+      { l: 'Jumlah', cls: 'num', h: k => `<b>${rp(k.jumlah)}</b>` },
+      { l: 'Aksi', cls: 'act', h: k => !k.ref_id ? iconBtn('trash', 'Hapus', `hapusKas('${k.id}')`, 'danger') : '<span class="small muted">Otomatis</span>' }
+    ], list, 'Belum ada transaksi kas.');
+}
+
+function formKasBaru() {
+  openModal('Catat Transaksi Kas Manual', `
+    <div class="form-grid two">
+      <div class="field"><label>Tanggal</label><input id="ksTgl" type="date" value="${today()}"></div>
+      <div class="field"><label>Tipe</label><select id="ksTipe"><option value="Masuk">Pemasukan</option><option value="Keluar">Pengeluaran</option></select></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Kategori</label><input id="ksKat" placeholder="Contoh: Infaq Donatur / Operasional"></div>
+      <div class="field"><label>Jumlah (Rp)</label><input id="ksJml" type="number" min="1"></div>
+    </div>
+    <div class="field"><label>Keterangan</label><input id="ksKet" placeholder="Rincian transaksi"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanKas()">Simpan Kas</button>`);
+}
+
+async function simpanKas() {
+  const data = {
+    tanggal: $('#ksTgl').value || today(),
+    tipe: $('#ksTipe').value,
+    kategori: ($('#ksKat').value || 'Lainnya').trim(),
+    jumlah: num($('#ksJml').value),
+    keterangan: ($('#ksKet').value || '').trim()
+  };
+  if (data.jumlah <= 0) return toast('Jumlah harus lebih dari 0', 'bad');
+  try {
+    await api('save', { table: 'Kas', data });
+    closeModal(); await reload(true);
+    toast('Transaksi kas tersimpan', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function hapusKas(id) {
+  confirmBox('Hapus transaksi kas manual ini?', async () => {
+    await api('remove', { table: 'Kas', id });
+    await reload(true); toast('Transaksi kas dihapus', 'good');
+  }, { danger: true, yes: 'Hapus' });
+}
+
+// ---------- 3D. GAJI / HONORARIUM ASATIDZ ----------
+function tabKeuGaji() {
+  const pr = S.f.gajiPr || thisMonth();
+  S.f.gajiPr = pr;
+  const list = (S.data.gaji || []).filter(g => g.periode === pr);
+  return `<section class="card list-card">
+    <div class="filters">
+      <div class="field"><label>Periode Bulan</label><input type="month" value="${esc(pr)}" onchange="S.f.gajiPr=this.value;renderPage()"></div>
+      <div class="chips"><button class="btn primary sm" onclick="prosesHitungGaji('${esc(pr)}')">${icon('chart', 15)} Hitung Honor Otomatis</button></div>
+    </div>
+    ${table([
+      { l: 'Ustadz/Ustadzah', h: g => `<b>${esc(nmUstadz(g.id_ustadz))}</b><div class="small muted">${g.jumlah_sesi || 0} sesi × ${rp(g.honor_per_sesi || 0)}</div>` },
+      { l: 'Pokok + Tunj.', cls: 'num', h: g => rp(num(g.honor_pokok) + num(g.tunjangan)) },
+      { l: 'Total Honor', cls: 'num', h: g => `<b>${rp(g.total)}</b>` },
+      { l: 'Status', h: g => badge(g.status || 'Draft', g.status === 'Dibayar' ? 'good' : 'warn') },
+      { l: 'Aksi', cls: 'act', h: g => g.status !== 'Dibayar'
+        ? `<button class="btn soft sm" onclick="prosesBayarGaji('${g.id_gaji}')">Bayar</button>`
+        : `<span class="small muted">${esc(fmtDate(g.tgl_bayar, true))}</span>` }
+    ], list, 'Belum ada data gaji untuk ' + fmtPeriode(pr) + '. Klik "Hitung Honor Otomatis".')}
+  </section>`;
+}
+
+async function prosesHitungGaji(pr) {
+  try {
+    const r = await api('hitungGaji', { periode: pr });
+    await reload(true);
+    toast(r.diproses + ' honor asatidz dihitung otomatis dari absensi + badal', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function prosesBayarGaji(id) {
+  confirmBox('Tandai honor ini <b>Dibayar</b> dan otomatis catat sebagai pengeluaran di Buku Kas?', async () => {
+    await api('bayarGaji', { id_gaji: id, tanggal: today() });
+    await reload(true); toast('Honor dibayar & tercatat di Kas', 'good');
+  }, { yes: 'Bayar Sekarang' });
+}
+
+// ---------- 3E. LAPORAN DONATUR / YAYASAN ----------
+function tabKeuDonatur() {
+  const pr = S.f.donPr || thisMonth();
+  S.f.donPr = pr;
+  const kasM = (S.data.kas || []).filter(k => String(k.tanggal).slice(0, 7) === pr);
+  const tM = kasM.filter(k => k.tipe === 'Masuk').reduce((a, b) => a + num(b.jumlah), 0);
+  const tK = kasM.filter(k => k.tipe === 'Keluar').reduce((a, b) => a + num(b.jumlah), 0);
+  const saldo = (S.data.kas || []).reduce((a, k) => a + (k.tipe === 'Masuk' ? 1 : -1) * num(k.jumlah), 0);
+  const sAktif = (S.data.santri || []).filter(s => s.status !== 'Nonaktif').length;
+  const uAktif = (S.data.ustadz || []).filter(u => u.status !== 'Nonaktif').length;
+
+  const waTeks = `*Laporan Bulanan ${APP_NAME} · ${fmtPeriode(pr)}*\n\n` +
+    `• Santri aktif: ${sAktif} | Pengajar: ${uAktif}\n` +
+    `• Pemasukan bulan ini: ${rp(tM)}\n` +
+    `• Pengeluaran bulan ini: ${rp(tK)}\n` +
+    `• Saldo kas saat ini: ${rp(saldo)}\n\n` +
+    `Jazakumullahu khairan atas dukungan Bapak/Ibu donatur. Semoga menjadi amal jariyah.`;
+
+  S._donWa = waTeks;
+  return `<section class="card list-card">
+    <div class="filters">
+      <div class="field"><label>Periode Laporan</label><input type="month" value="${esc(pr)}" onchange="S.f.donPr=this.value;renderPage()"></div>
+    </div>
+    <div class="stats">
+      ${stat('Pemasukan', rp(tM), fmtPeriode(pr), 'cash', 'good')}
+      ${stat('Pengeluaran', rp(tK), fmtPeriode(pr), 'cash', 'warn')}
+      ${stat('Saldo Kas', rp(saldo), sAktif + ' santri aktif', 'star', 'good')}
+    </div>
+    <div class="chips">
+      <button class="btn primary sm" onclick="cetakLaporanDonatur('${esc(pr)}',${tM},${tK},${saldo},${sAktif},${uAktif})">${icon('print', 15)} Cetak Laporan PDF</button>
+      <button class="btn ghost sm" onclick="copyText(S._donWa)">${icon('wa', 15)} Salin Ringkasan WhatsApp</button>
+    </div>
+  </section>`;
+}
+
+function cetakLaporanDonatur(pr, tM, tK, saldo, sAktif, uAktif) {
+  const st = S.data.settings || {};
+  const html = `<div class="kop"><h2>${esc(st.nama_lembaga || 'TPQ Nurul Hikmah')}</h2><p>LAPORAN BULANAN DONATUR & YAYASAN · ${esc(fmtPeriode(pr).toUpperCase())}</p></div>
+  <table><tbody>
+    <tr><th style="width:45%">Santri Aktif / Pengajar</th><td class="r">${sAktif} Santri / ${uAktif} Pengajar</td></tr>
+    <tr><th>Total Pemasukan (${esc(fmtPeriode(pr))})</th><td class="r"><b>${rp(tM)}</b></td></tr>
+    <tr><th>Total Pengeluaran (${esc(fmtPeriode(pr))})</th><td class="r"><b>${rp(tK)}</b></td></tr>
+    <tr><th>Saldo Kas Saat Ini</th><td class="r"><b>${rp(saldo)}</b></td></tr>
+  </tbody></table>
+  <p style="margin-top:16px">Jazakumullahu khairan atas dukungan Bapak/Ibu. Semoga menjadi amal jariyah yang terus mengalir.</p>
+  <div class="ttd"><div></div><div><p>${esc(st.kota || 'Malang')}, ${esc(fmtDate(today()))}<br>Ketua Yayasan / Kepala</p><div class="sp"></div><b>${esc(st.kepala || 'Waznun Nuschi, S.Psi')}</b></div></div>`;
+  printPreviewHtml('Laporan Donatur ' + pr, html);
+}
 
 // ======================================================================
 // 6. PENGUMUMAN, PENGATURAN, & PROFIL
