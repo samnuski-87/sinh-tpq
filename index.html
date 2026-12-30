@@ -1600,22 +1600,71 @@ function cetakSertifikatPdf(id) {
   printPreviewHtml('Sertifikat ' + nmSantri(u.id_santri), html);
 }
 
-// ---------- 2B. RAPORT SEMESTER (CETAK PDF) ----------
+// ---------- 2B. RAPORT SEMESTER (SATUAN & SEKELAS PDF) ----------
 function tabRaportSemester() {
   const sem = S.f.rapSem || semesterOf_(today());
+  const kelasList = (S.data.kelas || []).sort(byName('nama_kelas'));
+  const idk = S.f.rapKelas || (kelasList[0] ? kelasList[0].id_kelas : '');
   S.f.rapSem = sem;
-  const santriList = (S.data.santri || []).filter(s => s.status !== 'Nonaktif').sort(byName('nama'));
+  S.f.rapKelas = idk;
+
+  const santriList = (S.data.santri || [])
+    .filter(s => s.status !== 'Nonaktif' && (!idk || s.id_kelas === idk))
+    .sort(byName('nama'));
+
   return `<section class="card list-card">
     <div class="filters">
       <div class="field"><label>Semester</label><input value="${esc(sem)}" placeholder="Contoh: 2026/2027-1" onchange="S.f.rapSem=this.value;renderPage()"></div>
-      <div class="field"><button class="btn primary sm" onclick="muatRekapRaport()">${icon('chart', 15)} Muat Rekap & Raport</button></div>
+      <div class="field"><label>Kelas / Halaqah</label><select onchange="S.f.rapKelas=this.value;renderPage()">
+        ${kelasList.map(k => `<option value="${esc(k.id_kelas)}" ${k.id_kelas === idk ? 'selected' : ''}>${esc(k.nama_kelas)}</option>`).join('') || '<option value="">Semua Kelas</option>'}
+      </select></div>
+      <div class="chips">
+        <button class="btn ghost sm" onclick="muatRekapRaport()">${icon('chart', 15)} Muat Rekap</button>
+        <button class="btn primary sm" onclick="cetakRaportSekelas('${esc(idk)}','${esc(sem)}')">${icon('print', 15)} Cetak Raport Sekelas</button>
+      </div>
     </div>
-    <p class="small muted">Klik tombol <b>Cetak PDF</b> di samping nama santri untuk mencetak raport semester berkop lembaga.</p>
+    <p class="small muted">Pilih kelas lalu klik <b>Cetak Raport Sekelas</b> untuk mencetak seluruh raport santri sekaligus (otomatis 1 santri per halaman).</p>
     ${table([
       { l: 'Santri', h: s => personCell(s.nama, 'NIS: ' + (s.nis || '-') + ' · ' + nmKelas(s.id_kelas), s.jk) },
       { l: 'Aksi', cls: 'act', h: s => `<button class="btn soft sm" onclick="cetakRaportPdf('${s.id_santri}','${esc(sem)}')">${icon('print', 14)} Cetak Raport PDF</button>` }
-    ], santriList, 'Belum ada santri aktif.')}
+    ], santriList, 'Belum ada santri aktif di kelas ini.')}
   </section>`;
+}
+
+function buildHtmlRaportSatu(x, sem, st) {
+  return `<div class="kop"><h2>${esc(st.nama_lembaga || 'TPQ Nurul Hikmah')}</h2><p>LAPORAN HASIL BELAJAR SANTRI · SEMESTER ${esc(sem)}</p></div>
+  <table><tbody>
+    <tr><th style="width:28%">Nama Santri</th><td><b>${esc(x.nama)}</b></td><th style="width:22%">NIS</th><td>${esc(x.nis || '-')}</td></tr>
+    <tr><th>Kelas / Halaqah</th><td>${esc(nmKelas(x.id_kelas) || '-')}</td><th>Program</th><td>${esc(x.program || 'BilQolam')}</td></tr>
+  </tbody></table>
+  <p><b>A. Kehadiran</b></p>
+  <table><thead><tr><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Total Pertemuan</th></tr></thead>
+  <tbody><tr><td>${x.hadir.H}</td><td>${x.hadir.I}</td><td>${x.hadir.S}</td><td>${x.hadir.A}</td><td>${x.hadir.total}</td></tr></tbody></table>
+  <p><b>B. Capaian Setoran & Nilai</b></p>
+  <table><thead><tr><th>Total Setoran</th><th>Halaman BilQolam</th><th>Ayat Ziyadah</th><th>Rata-rata Nilai</th></tr></thead>
+  <tbody><tr><td>${x.setoran}</td><td>${x.halaman}</td><td>${x.ayat}</td><td><b>${x.nilai.rata || '-'}</b></td></tr></tbody></table>
+  <p><b>C. Ujian Semester / Munaqosyah</b></p>
+  ${x.ujian.length ? `<table><thead><tr><th>Tanggal</th><th>Ujian</th><th>Nilai</th><th>Hasil</th></tr></thead><tbody>${x.ujian.map(u => `<tr><td>${esc(fmtDate(u.tanggal, true))}</td><td>${esc(u.jenis + ' · ' + u.materi)}</td><td>${esc(u.nilai_akhir)}</td><td>${esc(u.hasil)}</td></tr>`).join('')}</tbody></table>` : '<p class="small muted">Belum ada ujian di semester ini.</p>'}
+  <div class="ttd">
+    <div><p>Wali Santri</p><div class="sp"></div><b>( ........................ )</b></div>
+    <div><p>${esc(st.kota || 'Malang')}, ${esc(fmtDate(today()))}<br>Kepala Lembaga</p><div class="sp"></div><b>${esc(st.kepala || 'Waznun Nuschi, S.Psi')}</b></div>
+  </div>`;
+}
+
+async function cetakRaportSekelas(idKelas, sem) {
+  try {
+    toast('Menyiapkan raport sekelas…');
+    const rk = await api('rekapSemester', { semester: sem, id_kelas: idKelas || '' });
+    const list = rk.santri || [];
+    if (!list.length) return toast('Tidak ada santri aktif di kelas ini', 'warn');
+    const st = S.data.settings || {};
+    const allHtml = list.map((x, idx) =>
+      `<div${idx < list.length - 1 ? ' class="pb"' : ''}>${buildHtmlRaportSatu(x, sem, st)}</div>`
+    ).join('');
+    printPreviewHtml('Raport Kelas ' + (nmKelas(idKelas) || 'Semua'), allHtml);
+  } catch (e) {
+    toast(e.message, 'bad');
+  }
 }
 
 async function muatRekapRaport() {
