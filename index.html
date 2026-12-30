@@ -653,9 +653,12 @@ function renderNav() {
   if (sn) sn.innerHTML = list.map(m => `<button class="nav-btn ${S.page === m.id ? 'on' : ''}" onclick="go('${m.id}')">${icon(m.ic, 18)}<span>${esc(m.l)}</span></button>`).join('');
   const bn = $('#bottomNav');
   if (bn) {
-    const mob = list.slice(0, 5);
-    bn.innerHTML = mob.map(m => `<button class="${S.page === m.id ? 'on' : ''}" onclick="go('${m.id}')">${icon(m.ic, 19)}<span>${esc(m.l.split(' ')[0])}</span></button>`).join('');
-  }
+  const mob = list.slice(0, 4);
+  const moreActive = list.slice(4).some(m => m.id === S.page);
+  bn.innerHTML =
+    mob.map(m => `<button class="${S.page === m.id ? 'on' : ''}" onclick="go('${m.id}')">${icon(m.ic, 19)}<span>${esc(m.l.split(' ')[0])}</span></button>`).join('') +
+    `<button class="${moreActive ? 'on' : ''}" onclick="openMoreMenu()">${icon('layers', 19)}<span>Lainnya</span></button>`;
+}
   if (S.user) {
     $('#sbName').textContent = S.user.nama || S.user.username;
     $('#sbRole').textContent = ROLE_LABEL[S.user.role] || S.user.role;
