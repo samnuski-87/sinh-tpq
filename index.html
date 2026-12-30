@@ -410,3 +410,340 @@
 
   <div id="toasts" class="toast-box"></div>
   <div id="tip" class="tip" hidden></div>
+  <script>
+// ======================================================================
+// KONFIGURASI UTAMA SIMA NH
+// ======================================================================
+const APP_NAME = 'SIMA NH';
+const APP_SUB = 'Sistem Informasi Manajemen Akademik Nurul Hikmah';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzUjsL9EDqE20zYmfpe2Gnel5TMwhTH_8_DfDzNjeBe1ezfdQhtjAsuB6-oIiWOTEzN/exec';
+const LOGO_URL = 'https://raw.githubusercontent.com/samnuski-87/sinh-tpq/main/assets/logo-tpq.png';
+
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const DAYS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const PROGRAMS = ['Tahfidz','Iqro','Tahsin','Bimbel'];
+const JENIS_UJIAN = ['Kenaikan Jilid Iqro','Khatam Iqro','Munaqosyah Juz',"Tasmi' Surat",'Ujian Semester'];
+
+const ROLE_LABEL = {
+  superadmin: 'Super Admin',
+  admin: 'Admin',
+  bendahara: 'Bendahara',
+  ustadz: 'Ustadz/Ustadzah',
+  wali: 'Wali Santri'
+};
+
+// State global aplikasi
+const S = {
+  token: null,
+  user: null,
+  data: { settings: {}, santri: [], ustadz: [], kelas: [], tagihan: [], kas: [], ujian: [], mutabaah: [], users: [], pengumuman: [] },
+  ix: { santri: {}, ustadz: {}, kelas: {} },
+  page: 'dashboard',
+  tab: {},
+  f: {},
+  setup: null
+};
+
+const VIEWS = {};
+
+// ======================================================================
+// HELPER DOM, STORAGE, FORMAT, & KEAMANAN
+// ======================================================================
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const num = v => Number(v) || 0;
+const p2 = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const thisMonth = () => today().slice(0, 7);
+const rp = n => 'Rp ' + Math.round(num(n)).toLocaleString('id-ID');
+const fmtDate = (d, short) => {
+  if (!d) return '-';
+  const s = String(d).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const [y, m, dt] = s.split('-');
+  return (+dt) + ' ' + (short ? BULAN[+m - 1].slice(0, 3) : BULAN[+m - 1]) + ' ' + y;
+};
+const fmtPeriode = p => {
+  if (!p || !/^\d{4}-\d{2}$/.test(String(p))) return p || '-';
+  const [y, m] = String(p).split('-');
+  return BULAN[+m - 1] + ' ' + y;
+};
+const waNum = hp => {
+  let s = String(hp || '').replace(/\D/g, '');
+  if (s.startsWith('0')) s = '62' + s.slice(1);
+  if (s.startsWith('8')) s = '62' + s;
+  return s;
+};
+const waLink = (hp, text) => 'https://wa.me/' + waNum(hp) + '?text=' + encodeURIComponent(text || '');
+const pesanAkun = (a) => `Assalamu'alaikum Wr. Wb.\n\nBerikut akses login *${APP_NAME}* (${APP_SUB}):\n• Nama/Untuk: *${a.untuk || a.nama}*\n• Username: \`${a.username}\`\n• Password awal: \`${a.password}\`\n• Link aplikasi: ${location.origin}\n\nMohon segera mengganti password setelah login pertama. Jazakumullahu khairan.`;
+
+function lsGet(k, def) { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch { return def; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch {} }
+
+function isAdminRole(r) { return r === 'admin' || r === 'superadmin'; }
+function canFinance(r) { return isAdminRole(r) || r === 'bendahara'; }
+
+function byName(key) { return (a, b) => String(a[key] || '').localeCompare(String(b[key] || ''), 'id'); }
+function nmSantri(id) { return (S.ix.santri[id] || {}).nama || '-'; }
+function nmUstadz(id) { return (S.ix.ustadz[id] || {}).nama || '-'; }
+function nmKelas(id) { return (S.ix.kelas[id] || {}).nama_kelas || '-'; }
+
+function buildIndex() {
+  S.ix = { santri: {}, ustadz: {}, kelas: {} };
+  (S.data.santri || []).forEach(x => { S.ix.santri[x.id_santri] = x; });
+  (S.data.ustadz || []).forEach(x => { S.ix.ustadz[x.id_ustadz] = x; });
+  (S.data.kelas || []).forEach(x => { S.ix.kelas[x.id_kelas] = x; });
+}
+
+// ======================================================================
+// IKON SVG RINGAN
+// ======================================================================
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  check: '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09c-.74-.02-1.25.4-1.51 1z"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+  wa: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  print: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  tick: '<polyline points="20 6 9 17 4 12"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  chevR: '<polyline points="9 18 15 12 9 6"/>'
+};
+const icon = (n, s = 19) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ICONS.star}</svg>`;
+
+// ======================================================================
+// KONEKSI BACKEND GOOGLE APPS SCRIPT (FETCH API UNTUK VERCEL/GITHUB)
+// ======================================================================
+async function callServer(action, payload = {}) {
+  const body = JSON.stringify(Object.assign({ action, token: S.token }, payload));
+  let res;
+  try {
+    res = await fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body,
+      redirect: 'follow'
+    });
+  } catch (e) {
+    const err = new Error('Gagal terhubung ke server GAS. Periksa koneksi internet Anda.');
+    err.network = true;
+    throw err;
+  }
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); }
+  catch { throw new Error('Respon server tidak valid. Pastikan Code.gs sudah di-deploy ulang sebagai Web App (Execute as: Me, Access: Anyone).'); }
+  if (json.ok === false || json.error) {
+    throw new Error(json.error || json.message || 'Terjadi kesalahan pada server');
+  }
+  return json.data !== undefined ? json.data : json;
+}
+const api = (action, payload) => callServer(action, payload);
+
+// ======================================================================
+// UI COMPONENTS (TOAST, MODAL, KONFIRMASI, TABEL, STAT)
+// ======================================================================
+function toast(msg, type = '') {
+  const box = $('#toasts'); if (!box) return;
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3400);
+}
+
+function openModal(title, bodyHtml, footHtml = '', wide = false) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = bodyHtml;
+  $('#modalFoot').innerHTML = footHtml;
+  $('#modalBox').classList.toggle('wide', !!wide);
+  $('#modal').hidden = false;
+}
+function closeModal() { $('#modal').hidden = true; }
+
+function confirmBox(html, onYes, opt = {}) {
+  $('#dlgTitle').textContent = opt.title || 'Konfirmasi';
+  $('#dlgBody').innerHTML = html;
+  $('#dlgFoot').innerHTML = `<button class="btn ghost sm" onclick="closeDialog()">Batal</button><button class="btn ${opt.danger ? 'danger' : 'primary'} sm" id="dlgYes">${esc(opt.yes || 'Ya, lanjutkan')}</button>`;
+  $('#dialog').hidden = false;
+  $('#dlgYes').onclick = async () => {
+    const b = $('#dlgYes'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try { await onYes(); closeDialog(); }
+    catch (e) { toast(e.message, 'bad'); b.disabled = false; b.textContent = opt.yes || 'Ya, lanjutkan'; }
+  };
+}
+function closeDialog() { $('#dialog').hidden = true; }
+
+function copyText(txt) {
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Disalin ke clipboard', 'good')).catch(() => toast('Gagal menyalin', 'warn'));
+  else toast('Browser tidak mendukung salin otomatis', 'warn');
+}
+
+const badge = (t, c = '') => `<span class="badge ${c}">${esc(t)}</span>`;
+const pageHead = (title, sub = '', right = '') => `<div class="page-h"><div><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right ? `<div class="chips">${right}</div>` : ''}</div>`;
+const stat = (label, val, sub = '', ic = 'star', tone = '') => `<div class="stat ${tone}"><div class="stat-top"><span>${esc(label)}</span><span class="stat-ic">${icon(ic, 17)}</span></div><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+const personCell = (nama, sub = '', jk = '') => `<div class="person"><div class="av ${jk === 'P' ? 'p' : ''}">${esc(String(nama || '?').trim().slice(0, 2).toUpperCase())}</div><div><b>${esc(nama)}</b>${sub ? `<div class="small muted">${sub}</div>` : ''}</div></div>`;
+const iconBtn = (ic, title, onclick, cls = '') => `<button class="icon-btn ${cls}" style="display:inline-grid;width:32px;height:32px" title="${esc(title)}" onclick="${onclick}">${icon(ic, 15)}</button>`;
+
+function tabs(key, items, def) {
+  const cur = S.tab[key] || def || items[0][0];
+  S.tab[key] = cur;
+  return `<div class="tabs">${items.map(([id, lbl]) => `<button class="tab ${cur === id ? 'on' : ''}" onclick="S.tab['${key}']='${id}';renderPage()">${esc(lbl)}</button>`).join('')}</div>`;
+}
+
+function table(cols, rows, emptyMsg = 'Belum ada data.') {
+  if (!rows || !rows.length) return `<div class="card empty">${icon('layers', 28)}<p>${esc(emptyMsg)}</p></div>`;
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr>${cols.map(c => `<th class="${c.cls || ''}">${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c.cls || ''}">${c.h(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+// ======================================================================
+// TEMA & STATUS JARINGAN
+// ======================================================================
+function applyTheme(mode) {
+  document.documentElement.setAttribute('data-theme', mode || 'auto');
+  lsSet('sima_theme', mode || 'auto');
+}
+function toggleTheme() {
+  const cur = lsGet('sima_theme', 'auto');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  toast('Tema diubah ke mode ' + (next === 'dark' ? 'gelap' : 'terang'));
+}
+function updateNetBadge() {
+  const el = $('#netBadge'); if (!el) return;
+  const on = navigator.onLine;
+  el.textContent = on ? 'Online' : 'Offline';
+  el.classList.toggle('off', !on);
+}
+
+// ======================================================================
+// MENU NAVIGASI BERDASARKAN ROLE
+// ======================================================================
+const MENU = [
+  { id: 'dashboard', l: 'Beranda', ic: 'home', roles: ['superadmin','admin','bendahara','ustadz','wali'] },
+  { id: 'santri', l: 'Santri', ic: 'users', roles: ['superadmin','admin','ustadz'] },
+  { id: 'kelas', l: 'Kelas & Ustadz', ic: 'layers', roles: ['superadmin','admin','ustadz'] },
+  { id: 'akademik', l: 'Absensi & Ujian', ic: 'check', roles: ['superadmin','admin','ustadz'] },
+  { id: 'keuangan', l: 'Syahriyah & Kas', ic: 'cash', roles: ['superadmin','admin','bendahara'] },
+  { id: 'pengumuman', l: 'Pengumuman', ic: 'bell', roles: ['superadmin','admin','bendahara','ustadz','wali'] },
+  { id: 'pengaturan', l: 'Pengaturan', ic: 'settings', roles: ['superadmin','admin'] },
+  { id: 'profil', l: 'Profil', ic: 'user', roles: ['superadmin','admin','bendahara','ustadz','wali'] }
+];
+
+function visibleMenu() {
+  const r = (S.user && S.user.role) || 'wali';
+  return MENU.filter(m => m.roles.includes(r));
+}
+
+function renderNav() {
+  const list = visibleMenu();
+  const sn = $('#sideNav');
+  if (sn) sn.innerHTML = list.map(m => `<button class="nav-btn ${S.page === m.id ? 'on' : ''}" onclick="go('${m.id}')">${icon(m.ic, 18)}<span>${esc(m.l)}</span></button>`).join('');
+  const bn = $('#bottomNav');
+  if (bn) {
+    const mob = list.slice(0, 5);
+    bn.innerHTML = mob.map(m => `<button class="${S.page === m.id ? 'on' : ''}" onclick="go('${m.id}')">${icon(m.ic, 19)}<span>${esc(m.l.split(' ')[0])}</span></button>`).join('');
+  }
+  if (S.user) {
+    $('#sbName').textContent = S.user.nama || S.user.username;
+    $('#sbRole').textContent = ROLE_LABEL[S.user.role] || S.user.role;
+    $('#sbAv').textContent = String(S.user.nama || S.user.username || 'NH').slice(0, 2).toUpperCase();
+  }
+}
+
+function go(page) {
+  S.page = page;
+  renderNav();
+  renderPage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderPage() {
+  const c = $('#content'); if (!c) return;
+  const fn = VIEWS[S.page] || VIEWS.dashboard;
+  c.innerHTML = fn ? fn() : '<div class="card empty">Halaman belum tersedia.</div>';
+}
+
+// ======================================================================
+// AUTENTIKASI (LOGIN, LOGOUT, GANTI PASSWORD)
+// ======================================================================
+function showLogin() {
+  $('#splash').hidden = true;
+  $('#setupView').hidden = true;
+  $('#app').hidden = true;
+  $('#loginView').hidden = false;
+}
+function clearSession() {
+  S.token = null; S.user = null;
+  lsDel('sima_token'); lsDel('sima_user');
+}
+
+async function doLogin() {
+  const username = ($('#lgUser').value || '').trim();
+  const password = $('#lgPass').value || '';
+  const errEl = $('#lgErr'), btn = $('#lgBtn');
+  errEl.hidden = true;
+  if (!username || !password) { errEl.textContent = 'Username dan password wajib diisi.'; errEl.hidden = false; return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Memeriksa akun…';
+  try {
+    const r = await callServer('login', { username, password });
+    S.token = r.token;
+    S.user = r.user;
+    lsSet('sima_token', S.token);
+    lsSet('sima_user', S.user);
+    await enterApp();
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Masuk ke SIMA NH';
+  }
+}
+
+function doLogout() {
+  confirmBox('Keluar dari akun <b>' + esc((S.user && S.user.nama) || '') + '</b>?', () => {
+    clearSession();
+    showLogin();
+    toast('Anda telah keluar', 'good');
+  }, { title: 'Keluar Aplikasi', yes: 'Keluar', danger: true });
+}
+
+async function enterApp() {
+  $('#splash').hidden = true;
+  $('#setupView').hidden = true;
+  $('#loginView').hidden = true;
+  $('#app').hidden = false;
+  updateNetBadge();
+  renderNav();
+  await reload(true);
+}
+
+async function reload(silent = false) {
+  if (!silent) toast('Memuat data terbaru…');
+  try {
+    const res = await callServer('bootstrap', {});
+    if (res && typeof res === 'object') {
+      S.data = Object.assign({ settings: {}, santri: [], ustadz: [], kelas: [], tagihan: [], kas: [], ujian: [], mutabaah: [], users: [], pengumuman: [] }, res);
+      buildIndex();
+    }
+    renderPage();
+    if (!silent) toast('Data diperbarui', 'good');
+  } catch (e) {
+    renderPage();
+    if (!silent) toast('Gagal memuat data: ' + e.message, 'warn');
+  }
+}
+
