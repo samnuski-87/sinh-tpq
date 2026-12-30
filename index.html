@@ -1382,7 +1382,50 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
     <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalKasKeluar')">Batal</button><button class="btn btn-primary" onclick="simpanKas('Pengeluaran')">Simpan</button></div>
   </div>
 </div>
+<!-- MODAL: UBAH / TAMBAH USTADZ -->
+<div class="modal-backdrop" id="modalFormUstadz">
+  <div class="modal-box" style="max-width:580px;">
+    <div class="modal-head"><h3 id="fuTitle">Ubah data ustadz</h3><button class="btn-icon" onclick="closeModal('modalFormUstadz')"><i data-lucide="x"></i></button></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Nama lengkap & gelar *</label><input id="fuNama" /></div>
+      <div class="form-group"><label>Jenis kelamin</label><select id="fuJk"><option>Laki-laki (Ustadz)</option><option>Perempuan (Ustadzah)</option></select></div>
+      <div class="form-group"><label>No. HP / Username login</label><input id="fuWa" /></div>
+      <div class="form-group"><label>Username</label><input id="fuUser" /></div>
+      <div class="form-group"><label>Tanggal bergabung</label><input type="date" id="fuTgl" /></div>
+      <div class="form-group"><label>Status</label><select id="fuStatus"><option>Aktif</option><option>Nonaktif</option></select></div>
+      <div class="form-group"><label>Honor per sesi (Rp)</label><input type="number" id="fuHonorSesi" value="5000" /></div>
+      <div class="form-group"><label>Honor pokok bulanan (Rp)</label><input type="number" id="fuPokok" value="50000" /></div>
+      <div class="form-group"><label>Tunjangan bulanan (Rp)</label><input type="number" id="fuTunjangan" value="0" /></div>
+      <div class="form-group"><label>Rekening</label><input id="fuRekening" placeholder="Bank & nomor rekening" /></div>
+    </div>
+    <div class="form-group"><label>Alamat</label><textarea id="fuAlamat" rows="2"></textarea></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalFormUstadz')">Batal</button><button class="btn btn-primary" onclick="simpanUstadzModal()">Simpan</button></div>
+  </div>
+</div>
 
+<!-- MODAL: UBAH GAJI -->
+<div class="modal-backdrop" id="modalUbahGaji">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-head"><h3 id="ugTitle">Ubah gaji</h3><button class="btn-icon" onclick="closeModal('modalUbahGaji')"><i data-lucide="x"></i></button></div>
+    <div class="form-group"><label>Jumlah sesi hadir</label><input type="number" id="ugSesi" value="0" /></div>
+    <div class="form-group"><label>Bonus (Rp)</label><input type="number" id="ugBonus" value="0" /></div>
+    <div class="form-group"><label>Potongan (Rp)</label><input type="number" id="ugPotongan" value="0" /></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalUbahGaji')">Batal</button><button class="btn btn-primary" onclick="closeModal('modalUbahGaji');showToast('Gaji diperbarui')">Simpan</button></div>
+  </div>
+</div>
+
+<!-- MODAL: PREVIEW CETAK / PDF LAPORAN -->
+<div class="modal-backdrop" id="modalPreviewLap">
+  <div class="modal-box" style="max-width:680px;">
+    <div class="modal-head"><h3 id="prevLapTitle">Preview Laporan</h3><button class="btn-icon" onclick="closeModal('modalPreviewLap')"><i data-lucide="x"></i></button></div>
+    <div id="prevLapBody" class="raport-paper"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalPreviewLap')">Tutup</button>
+      <button class="btn btn-primary" onclick="printSection('prevLapBody')"><i data-lucide="printer"></i> Cetak / Simpan PDF</button>
+    </div>
+  </div>
+</div>
+      
 <!-- RAPORT & UJIAN (3 Sub-Tab) -->
 <section id="view-ujian" class="view">
   <div class="santri-head">
