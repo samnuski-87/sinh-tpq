@@ -1083,34 +1083,176 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
       </section>
 
       <!-- ABSENSI -->
-      <section id="view-absensi" class="view">
-        <div class="card staff-only">
-          <div class="card-header">
-            <h2 class="card-title"><i data-lucide="camera"></i> Scanner QR Code Absensi</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" onclick="startQRScanner()"><i data-lucide="scan-line"></i> Mulai Scan</button>
-              <button class="btn btn-outline btn-sm" onclick="stopQRScanner()"><i data-lucide="square"></i> Stop</button>
-            </div>
-          </div>
-          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Arahkan kamera ke kartu QR Santri atau Ustadz. Hasil scan otomatis tercatat <strong>Hadir</strong> hari ini.</p>
-          <div id="qrReader"></div>
-        </div>
-        <div class="card staff-only">
-          <div class="card-header"><h2 class="card-title"><i data-lucide="qr-code"></i> Absensi Manual (Termasuk Badal)</h2></div>
-          <div class="form-grid">
-            <div class="form-group"><label>Tipe</label><select class="form-control" id="aTipe"><option>Santri</option><option>Ustadz</option></select></div>
-            <div class="form-group"><label>NIS / ID</label><input class="form-control" id="aKode" /></div>
-            <div class="form-group"><label>Nama</label><input class="form-control" id="aNama" /></div>
-            <div class="form-group"><label>Status</label><select class="form-control" id="aStatus"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option><option>Badal</option></select></div>
-            <div class="form-group"><label>Pengganti (jika Badal)</label><input class="form-control" id="aPengganti" /></div>
-          </div>
-          <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitAbsensi()"><i data-lucide="check-circle"></i> Simpan Absensi</button></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h2 class="card-title"><i data-lucide="clipboard-list"></i> Riwayat Absensi</h2><button class="btn btn-outline btn-sm" onclick="loadSheet('Absensi','tbAbsen',['tanggal','tipe','kode','nama','status','pengganti'])">Muat Data</button></div>
-          <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Tipe</th><th>NIS/ID</th><th>Nama</th><th>Status</th><th>Pengganti</th></tr></thead><tbody id="tbAbsen"></tbody></table></div>
-        </div>
-      </section>
+      <!-- ABSENSI (3 Sub-Tab) -->
+<section id="view-absensi" class="view">
+  <div class="santri-head">
+    <div>
+      <h1 class="santri-title">Absensi</h1>
+      <div class="santri-sub">Pilih kelas dan tanggal, lalu ketuk status setiap santri, atau pindai kartu QR santri.</div>
+    </div>
+  </div>
+  <div class="subtab-bar">
+    <button class="subtab-btn active" onclick="switchSubtab('abs', 'santri', this)">Absensi santri</button>
+    <button class="subtab-btn" onclick="switchSubtab('abs', 'qr', this)">Scan kartu QR</button>
+    <button class="subtab-btn" onclick="switchSubtab('abs', 'ustadz', this)">Kehadiran ustadz</button>
+  </div>
+
+  <!-- Sub-tab: Absensi santri -->
+  <div id="abs-santri" class="subtab-pane active">
+    <div class="card">
+      <div class="santri-filter" style="margin-bottom:10px;">
+        <select id="absKelas" onchange="renderAbsensiSantri()"><option value="">Semua kelas</option></select>
+        <input type="date" id="absTgl" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <span class="badge-pill-green">Hadir <b id="absCountH">0</b></span>
+        <span class="badge-pill-warn">Izin <b id="absCountI">0</b></span>
+        <span class="badge-pill-warn" style="background:#e0f2fe;color:#0369a1;">Sakit <b id="absCountS">0</b></span>
+        <span class="badge-pill-warn" style="background:#fee2e2;color:#b91c1c;">Alpa <b id="absCountA">0</b></span>
+      </div>
+      <div id="listAbsensiSantri"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="setSemuaHadir()"><i data-lucide="check-check"></i> Semua hadir</button>
+        <button class="btn btn-primary btn-sm" onclick="simpanAbsensiMassal()"><i data-lucide="save"></i> Simpan absensi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-tab: Scan kartu QR -->
+  <div id="abs-qr" class="subtab-pane">
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:4px;">Absensi cepat dengan kartu QR</h3>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">Setiap santri yang terdeteksi langsung ditandai Hadir di kelasnya.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn btn-primary btn-sm" onclick="showToast('Kamera QR aktif')"><i data-lucide="camera"></i> Pindai dengan kamera</button>
+        <input type="text" id="qrManualNis" placeholder="Ketik NIS lalu tekan Enter" style="flex:1;min-width:180px;padding:8px 12px;border-radius:10px;border:1px solid #cbd5e1;" onkeydown="if(event.key==='Enter') absenViaNis(this.value)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-tab: Kehadiran ustadz -->
+  <div id="abs-ustadz" class="subtab-pane">
+    <div class="santri-filter" style="justify-content:space-between;">
+      <input type="month" id="absUstBulan" />
+      <button class="btn btn-primary btn-sm" onclick="openModal('modalAbsUstadz')"><i data-lucide="plus"></i> Catat kehadiran</button>
+    </div>
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:8px;">Rekap Kehadiran Ustadz</h3>
+      <div id="rekapUstList" class="dash-empty">Belum ada catatan kehadiran ustadz di bulan ini.</div>
+    </div>
+  </div>
+</section>
+
+<!-- KEUANGAN (3 Sub-Tab) -->
+<section id="view-keuangan" class="view">
+  <div class="santri-head">
+    <div>
+      <h1 class="santri-title">Keuangan</h1>
+      <div class="santri-sub">Tagihan SPP, pembayaran, verifikasi transfer wali, serta kas infaq dan pengeluaran.</div>
+    </div>
+  </div>
+  <div class="subtab-bar">
+    <button class="subtab-btn active" onclick="switchSubtab('keu', 'tagihan', this)">Tagihan</button>
+    <button class="subtab-btn" onclick="switchSubtab('keu', 'bayar', this)">Pembayaran</button>
+    <button class="subtab-btn" onclick="switchSubtab('keu', 'kas', this)">Kas & Infaq</button>
+  </div>
+
+  <!-- Sub-tab: Tagihan -->
+  <div id="keu-tagihan" class="subtab-pane active">
+    <div class="ds-kpi-4" style="grid-template-columns:repeat(3,1fr);">
+      <div class="ds-kpi"><span>Total tagihan</span><strong id="keuTotTagihan">Rp 0</strong></div>
+      <div class="ds-kpi"><span>Sudah terbayar</span><strong id="keuTotBayar">Rp 0</strong></div>
+      <div class="ds-kpi"><span>Sisa</span><strong id="keuTotSisa">Rp 0</strong></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="btn btn-primary btn-sm" onclick="showToast('Tagihan SPP bulanan disiapkan')"><i data-lucide="zap"></i> Buat tagihan SPP bulanan</button>
+      <button class="btn btn-outline btn-sm" onclick="openModal('modalTagihanBaru')"><i data-lucide="plus"></i> Tagihan lain</button>
+    </div>
+    <div class="card"><div id="listTagihan" class="dash-empty">Tidak ada tagihan untuk filter ini.</div></div>
+  </div>
+
+  <!-- Sub-tab: Pembayaran -->
+  <div id="keu-bayar" class="subtab-pane">
+    <div class="card"><div id="listPembayaran" class="dash-empty">Belum ada pembayaran pada periode ini.</div></div>
+  </div>
+
+  <!-- Sub-tab: Kas & Infaq -->
+  <div id="keu-kas" class="subtab-pane">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="btn btn-primary btn-sm" onclick="openModal('modalKasMasuk')"><i data-lucide="plus"></i> Infaq / pemasukan</button>
+      <button class="btn btn-outline btn-sm" onclick="openModal('modalKasKeluar')"><i data-lucide="plus"></i> Pengeluaran</button>
+    </div>
+    <div class="ds-kpi-4" style="grid-template-columns:repeat(3,1fr);">
+      <div class="ds-kpi"><span>Pemasukan</span><strong id="kasIn">Rp 0</strong></div>
+      <div class="ds-kpi"><span>Pengeluaran</span><strong id="kasOut">Rp 0</strong></div>
+      <div class="ds-kpi"><span>Saldo kas saat ini</span><strong id="kasNet">Rp 0</strong></div>
+    </div>
+    <div class="card"><div id="listKas" class="dash-empty">Belum ada transaksi kas pada periode ini.</div></div>
+  </div>
+</section>
+
+<!-- HAFALAN & BILQOLAM -->
+<section id="view-setoran" class="view">
+  <div class="santri-head">
+    <div>
+      <h1 class="santri-title">Hafalan & Bilqolam</h1>
+      <div class="santri-sub">Urut setoran dalam 30 hari. Ketuk santri untuk melihat riwayat lengkap.</div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="openModal('modalSetoranSantri')"><i data-lucide="plus"></i> Input setoran</button>
+  </div>
+  <div class="santri-filter">
+    <div class="santri-search-wrap"><i data-lucide="search"></i><input id="searchHafalan" placeholder="Cari santri..." oninput="renderTabelHafalan()" /></div>
+    <select id="filterKelasHafalan" onchange="renderTabelHafalan()"><option value="">Semua kelas</option></select>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="table-wrap">
+      <table class="santri-table">
+        <thead><tr><th>SANTRI</th><th>POSISI TERAKHIR</th><th>SETORAN 30 HARI</th><th>RATA-RATA</th><th>TERAKHIR SETOR</th><th>AKSI</th></tr></thead>
+        <tbody id="tbodyHafalan"><tr><td colspan="6" class="dash-empty">Belum ada setoran.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- RAPORT & UJIAN (3 Sub-Tab) -->
+<section id="view-ujian" class="view">
+  <div class="santri-head">
+    <div>
+      <h1 class="santri-title">Raport & Ujian</h1>
+      <div class="santri-sub">Raport semester otomatis dari absensi & setoran, ujian kenaikan dengan sertifikat, serta target hafalan.</div>
+    </div>
+  </div>
+  <div class="subtab-bar">
+    <button class="subtab-btn active" onclick="switchSubtab('uj', 'raport', this)">Raport semester</button>
+    <button class="subtab-btn" onclick="switchSubtab('uj', 'ujian', this)">Ujian & sertifikat</button>
+    <button class="subtab-btn" onclick="switchSubtab('uj', 'target', this)">Target hafalan</button>
+  </div>
+  <div id="uj-raport" class="subtab-pane active">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <select id="rapSemester"><option>Semester 1 (Jul–Des) 2026/2027</option><option>Semester 2 (Jan–Jun) 2027/2028</option></select>
+      <button class="btn btn-primary btn-sm" onclick="openRaportSantri(true)"><i data-lucide="printer"></i> Cetak semua raport</button>
+    </div>
+    <div class="card"><div id="listRaportSem" class="dash-empty">Pilih santri untuk melihat & mengedit raport semester (Capaian Hafalan / Bilqolam).</div></div>
+  </div>
+  <div id="uj-ujian" class="subtab-pane">
+    <div class="ds-kpi-4" style="grid-template-columns:repeat(3,1fr);">
+      <div class="ds-kpi"><span>Ujian semester ini</span><strong id="ujTot">0</strong></div>
+      <div class="ds-kpi"><span>Lulus</span><strong id="ujLulus">0</strong></div>
+      <div class="ds-kpi"><span>Sertifikat terbit</span><strong id="ujSertif">0</strong></div>
+    </div>
+    <button class="btn btn-primary btn-sm" style="margin-bottom:12px;" onclick="showToast('Form catat ujian')"><i data-lucide="plus"></i> Catat ujian</button>
+    <div class="card"><div class="dash-empty">Belum ada ujian di semester ini.</div></div>
+  </div>
+  <div id="uj-target" class="subtab-pane">
+    <div class="ds-kpi-4" style="grid-template-columns:repeat(3,1fr);">
+      <div class="ds-kpi"><span>Punya target</span><strong>0/1</strong></div>
+      <div class="ds-kpi"><span>Rata-rata tercapai</span><strong>-</strong></div>
+      <div class="ds-kpi"><span>Tertinggal</span><strong>0</strong></div>
+    </div>
+    <button class="btn btn-primary btn-sm" style="margin-bottom:12px;" onclick="showToast('Atur target hafalan')"><i data-lucide="target"></i> Atur target sekaligus</button>
+    <div class="card"><div class="dash-empty">Belum ada target hafalan.</div></div>
+  </div>
+</section>
 
       <!-- SETORAN -->
       <section id="view-setoran" class="view">
