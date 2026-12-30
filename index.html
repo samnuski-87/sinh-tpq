@@ -2163,12 +2163,15 @@ function hapusPengumuman(id) {
 // ======================================================================
 VIEWS.pengaturan = function () {
   const cur = S.tab.set || 'lembaga';
-  const head = pageHead('Pengaturan & Akun', 'Identitas lembaga, konfigurasi syahriyah/honor, dan manajemen pengguna') +
+  const head = pageHead('Pengaturan & Akun', 'Identitas lembaga, konfigurasi syahriyah/honor, manajemen pengguna & arsip') +
     tabs('set', [
       ['lembaga', 'Profil Lembaga'],
-      ['users', 'Manajemen Akun']
+      ['users', 'Manajemen Akun'],
+      ['arsip', 'Arsip Data']
     ], 'lembaga');
-  return cur === 'users' ? head + tabManajemenAkun() : head + tabPengaturanLembaga();
+  if (cur === 'users') return head + tabManajemenAkun();
+  if (cur === 'arsip') return head + tabArsipData();
+  return head + tabPengaturanLembaga();
 };
 
 // ---------- 5A. EDIT PENGATURAN LEMBAGA ----------
