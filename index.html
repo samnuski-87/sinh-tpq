@@ -891,29 +891,295 @@ VIEWS.kelas = function () {
 };
 
 // ======================================================================
-// 4. ABSENSI & UJIAN
+// 4. MODUL AKADEMIK & PEMBELAJARAN (NO. 1)
 // ======================================================================
+function semesterOf_(tgl) {
+  const y = +String(tgl).slice(0, 4), mo = +String(tgl).slice(5, 7);
+  return mo >= 7 ? y + '/' + (y + 1) + '-1' : (y - 1) + '/' + y + '-2';
+}
+
+function predikatHafalan(h) {
+  const v = [num(h.n_kelancaran), num(h.n_tajwid), num(h.n_makhraj)].filter(x => x > 0);
+  if (!v.length) return '-';
+  const avg = v.reduce((a, b) => a + b, 0) / v.length;
+  return avg >= 90 ? 'Mumtaz' : avg >= 80 ? 'Jayyid Jiddan' : avg >= 70 ? 'Jayyid' : avg >= 60 ? 'Maqbul' : 'Ulang';
+}
+
 VIEWS.akademik = function () {
-  const cur = S.tab.akd || 'ujian';
-  const head = pageHead('Absensi & Ujian', 'Pencatatan kehadiran, munaqosyah, dan ujian semester') + tabs('akd', [['ujian', 'Ujian & Sertifikat'], ['mutabaah', "Mutaba'ah Wali"]], 'ujian');
-  if (cur === 'mutabaah') {
-    const list = (S.data.mutabaah || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
-    return head + table([
+  const cur = S.tab.akd || 'absSantri';
+  const head = pageHead('Akademik & Pembelajaran', 'Absensi, Badal, Setoran BilQolam, Target & Mutaba\'ah') +
+    tabs('akd', [
+      ['absSantri', 'Absensi Santri'],
+      ['absUstadz', 'Absensi Ustadz & Badal'],
+      ['hafalan', 'Setoran BilQolam'],
+      ['target', 'Target Semester'],
+      ['mutabaah', "Mutaba'ah Wali"]
+    ], 'absSantri');
+
+  if (cur === 'absSantri') return head + tabAbsensiSantri();
+  if (cur === 'absUstadz') return head + tabAbsensiUstadz();
+  if (cur === 'hafalan') return head + tabSetoranBilQolam();
+  if (cur === 'target') return head + tabTargetSemester();
+  return head + tabMutabaahWali();
+};
+
+// ---------- 1A. ABSENSI SANTRI ----------
+function tabAbsensiSantri() {
+  const tgl = S.f.absTgl || today();
+  const kelasList = (S.data.kelas || []).sort(byName('nama_kelas'));
+  const idk = S.f.absKelas || (kelasList[0] ? kelasList[0].id_kelas : '');
+  S.f.absTgl = tgl; S.f.absKelas = idk;
+
+  const santriList = (S.data.santri || []).filter(s => s.status !== 'Nonaktif' && (!idk || s.id_kelas === idk)).sort(byName('nama'));
+  const existing = {};
+  (S.data.absensiSantri || []).filter(a => a.tanggal === tgl && (!idk || a.id_kelas === idk)).forEach(a => { existing[a.id_santri] = a; });
+
+  return `<section class="card list-card">
+    <div class="filters">
+      <div class="field"><label>Tanggal</label><input type="date" value="${esc(tgl)}" onchange="S.f.absTgl=this.value;renderPage()"></div>
+      <div class="field"><label>Kelas / Halaqah</label><select onchange="S.f.absKelas=this.value;renderPage()">${kelasList.map(k => `<option value="${esc(k.id_kelas)}" ${k.id_kelas === idk ? 'selected' : ''}>${esc(k.nama_kelas)}</option>`).join('') || '<option value="">Belum ada kelas</option>'}</select></div>
+    </div>
+    ${santriList.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Santri</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>
+      ${santriList.map(s => {
+        const st = (existing[s.id_santri] || {}).status || 'H';
+        const ket = (existing[s.id_santri] || {}).keterangan || '';
+        return `<tr>
+          <td>${personCell(s.nama, 'NIS: ' + (s.nis || '-'), s.jk)}</td>
+          <td><select class="abs-st" data-id="${esc(s.id_santri)}" style="padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-solid)">
+            <option value="H" ${st === 'H' ? 'selected' : ''}>H - Hadir</option>
+            <option value="I" ${st === 'I' ? 'selected' : ''}>I - Izin</option>
+            <option value="S" ${st === 'S' ? 'selected' : ''}>S - Sakit</option>
+            <option value="A" ${st === 'A' ? 'selected' : ''}>A - Alpa</option>
+          </select></td>
+          <td><input class="abs-ket" data-id="${esc(s.id_santri)}" value="${esc(ket)}" placeholder="Catatan…" style="width:100%;min-width:120px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-solid)"></td>
+        </tr>`;
+      }).join('')}
+    </tbody></table></div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn primary" id="btnSaveAbs" onclick="simpanAbsensiSantri()">${icon('tick', 17)} Simpan Absensi</button></div>`
+    : '<p class="small muted center">Belum ada santri aktif di kelas ini.</p>'}
+  </section>`;
+}
+
+async function simpanAbsensiSantri() {
+  const idk = S.f.absKelas, tgl = S.f.absTgl || today();
+  if (!idk) return toast('Pilih kelas terlebih dahulu', 'bad');
+  const items = [];
+  document.querySelectorAll('.abs-st').forEach(el => {
+    const id = el.getAttribute('data-id');
+    const ketEl = document.querySelector(`.abs-ket[data-id="${id}"]`);
+    items.push({ id_santri: id, status: el.value, keterangan: ketEl ? ketEl.value.trim() : '' });
+  });
+  const btn = $('#btnSaveAbs'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Menyimpan…';
+  try {
+    await api('saveAbsensiSantri', { tanggal: tgl, id_kelas: idk, items });
+    await reload(true);
+    toast('Absensi ' + items.length + ' santri tersimpan', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+  finally { const b = $('#btnSaveAbs'); if (b) { b.disabled = false; b.textContent = 'Simpan Absensi'; } }
+}
+
+// ---------- 1B. ABSENSI USTADZ & BADAL ----------
+function tabAbsensiUstadz() {
+  const list = (S.data.absensiUstadz || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  return `<div class="chips"><button class="btn primary sm" onclick="formAbsensiUstadz()">${icon('plus', 16)} Catat Hadir / Badal</button></div>` +
+    table([
+      { l: 'Tanggal', h: a => esc(fmtDate(a.tanggal, true)) + (a.jam_masuk ? `<div class="small muted">${esc(a.jam_masuk)}</div>` : '') },
+      { l: 'Ustadz/Ustadzah', h: a => `<b>${esc(nmUstadz(a.id_ustadz))}</b><div class="small muted">${esc(nmKelas(a.id_kelas) || '-')}</div>` },
+      { l: 'Status', h: a => badge(a.status, a.status === 'Hadir' ? 'good' : 'warn') + (a.digantikan ? `<div class="small muted">Badal: ${esc(nmUstadz(a.digantikan))}</div>` : '') },
+      { l: 'Keterangan', h: a => esc(a.keterangan || '-') }
+    ], list, 'Belum ada data absensi ustadz.');
+}
+
+function formAbsensiUstadz() {
+  const uOpts = (S.data.ustadz || []).filter(u => u.status !== 'Nonaktif').map(u => `<option value="${esc(u.id_ustadz)}">${esc(u.nama)}</option>`).join('');
+  const kOpts = (S.data.kelas || []).map(k => `<option value="${esc(k.id_kelas)}">${esc(k.nama_kelas)}</option>`).join('');
+  openModal('Catat Absensi Ustadz / Badal', `
+    <div class="form-grid two">
+      <div class="field"><label>Tanggal</label><input id="auTgl" type="date" value="${today()}"></div>
+      <div class="field"><label>Jam Masuk</label><input id="auJam" type="time" value="${p2(new Date().getHours())}:${p2(new Date().getMinutes())}"></div>
+    </div>
+    <div class="field"><label>Ustadz / Ustadzah</label><select id="auId">${uOpts}</select></div>
+    <div class="field"><label>Kelas / Halaqah</label><select id="auKelas"><option value="">-- Umum --</option>${kOpts}</select></div>
+    <div class="field"><label>Status</label><select id="auSt"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select></div>
+    <div class="field"><label>Pengganti / Badal (opsional jika Izin/Sakit)</label><select id="auBadal"><option value="">-- Tanpa Badal --</option>${uOpts}</select></div>
+    <div class="field"><label>Keterangan</label><input id="auKet" placeholder="Contoh: Badal mengajar BilQolam 2"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanAbsensiUstadz()">Simpan</button>`);
+}
+
+async function simpanAbsensiUstadz() {
+  const payload = {
+    tanggal: $('#auTgl').value || today(),
+    jam_masuk: $('#auJam').value,
+    id_ustadz: $('#auId').value,
+    id_kelas: $('#auKelas').value,
+    status: $('#auSt').value,
+    badal: $('#auBadal').value,
+    keterangan: ($('#auKet').value || '').trim()
+  };
+  try {
+    await api('saveAbsensiUstadz', payload);
+    closeModal(); await reload(true);
+    toast('Absensi ustadz tersimpan', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+// ---------- 1C. SETORAN BILQOLAM (JILID 1-4 -> JUZ AMMA -> AL-QUR'AN) ----------
+function tabSetoranBilQolam() {
+  const list = (S.data.hafalan || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  return `<div class="chips"><button class="btn primary sm" onclick="formSetoran()">${icon('plus', 16)} Input Setoran</button></div>` +
+    table([
+      { l: 'Tanggal', h: h => esc(fmtDate(h.tanggal, true)) },
+      { l: 'Santri', h: h => `<b>${esc(nmSantri(h.id_santri))}</b>` },
+      { l: 'Materi', h: h => h.jenis === 'BilQolam' || h.jenis === 'Iqro'
+        ? `<b>${esc(h.jenis)} Jilid ${esc(h.jilid)}</b><div class="small muted">Hal. ${esc(h.halaman || '-')}</div>`
+        : `<b>${esc(h.jenis)} · ${esc(h.surat || '-')}</b><div class="small muted">Ayat ${esc(h.ayat_awal || 1)}–${esc(h.ayat_akhir || '-')}</div>` },
+      { l: 'Predikat', h: h => badge(h.predikat || predikatHafalan(h), (h.predikat || '') === 'Ulang' ? 'warn' : 'good') },
+      { l: 'Aksi', cls: 'act', h: h => iconBtn('trash', 'Hapus', `hapusSetoran('${h.id}')`, 'danger') }
+    ], list, 'Belum ada catatan setoran BilQolam / hafalan.');
+}
+
+function formSetoran() {
+  const sOpts = (S.data.santri || []).filter(s => s.status !== 'Nonaktif').sort(byName('nama')).map(s => `<option value="${esc(s.id_santri)}">${esc(s.nama)}</option>`).join('');
+  openModal('Input Setoran BilQolam / Hafalan', `
+    <div class="form-grid two">
+      <div class="field"><label>Tanggal</label><input id="hfTgl" type="date" value="${today()}"></div>
+      <div class="field"><label>Jenis Setoran</label><select id="hfJenis" onchange="toggleHfFields(this.value)">
+        <option value="BilQolam">BilQolam (Jilid 1–4)</option>
+        <option value="Juz Amma">Juz Amma</option>
+        <option value="Al-Qur'an">Al-Qur'an</option>
+        <option value="Ziyadah">Ziyadah (Hafalan Baru)</option>
+        <option value="Murojaah">Murojaah</option>
+        <option value="Tilawah">Tilawah</option>
+      </select></div>
+    </div>
+    <div class="field"><label>Santri</label><select id="hfSantri">${sOpts}</select></div>
+    <div id="hfBoxJilid" class="form-grid two">
+      <div class="field"><label>Jilid BilQolam (1–4)</label><select id="hfJilid"><option value="1">Jilid 1</option><option value="2">Jilid 2</option><option value="3">Jilid 3</option><option value="4">Jilid 4</option></select></div>
+      <div class="field"><label>Halaman</label><input id="hfHal" type="number" min="1" value="1"></div>
+    </div>
+    <div id="hfBoxSurat" class="form-grid two" hidden>
+      <div class="field full"><label>Surat</label><input id="hfSurat" placeholder="Contoh: An-Naba / Al-Baqarah"></div>
+      <div class="field"><label>Ayat Awal</label><input id="hfAw" type="number" min="1" value="1"></div>
+      <div class="field"><label>Ayat Akhir</label><input id="hfAk" type="number" min="1" value="10"></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Kelancaran (0–100)</label><input id="hfK" type="number" min="0" max="100" value="85"></div>
+      <div class="field"><label>Tajwid (0–100)</label><input id="hfT" type="number" min="0" max="100" value="85"></div>
+    </div>
+    <div class="field"><label>Makhraj (0–100)</label><input id="hfM" type="number" min="0" max="100" value="85"></div>
+    <div class="field"><label>Catatan Ustadz</label><input id="hfCat" placeholder="Opsional"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanSetoran()">Simpan Setoran</button>`);
+}
+
+function toggleHfFields(val) {
+  const isJilid = val === 'BilQolam' || val === 'Iqro';
+  $('#hfBoxJilid').hidden = !isJilid;
+  $('#hfBoxSurat').hidden = isJilid;
+}
+
+async function simpanSetoran() {
+  const data = {
+    tanggal: $('#hfTgl').value || today(),
+    jenis: $('#hfJenis').value,
+    id_santri: $('#hfSantri').value,
+    jilid: $('#hfJilid').value,
+    halaman: $('#hfHal').value,
+    surat: ($('#hfSurat').value || '').trim(),
+    ayat_awal: $('#hfAw').value,
+    ayat_akhir: $('#hfAk').value,
+    n_kelancaran: $('#hfK').value,
+    n_tajwid: $('#hfT').value,
+    n_makhraj: $('#hfM').value,
+    catatan: ($('#hfCat').value || '').trim()
+  };
+  try {
+    await api('saveHafalan', { data });
+    closeModal(); await reload(true);
+    toast('Setoran tersimpan', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function hapusSetoran(id) {
+  confirmBox('Hapus catatan setoran ini?', async () => {
+    await api('removeHafalan', { id });
+    await reload(true); toast('Setoran dihapus', 'good');
+  }, { danger: true, yes: 'Hapus' });
+}
+
+// ---------- 1D. TARGET HAFALAN SEMESTER ----------
+function tabTargetSemester() {
+  const sem = semesterOf_(today());
+  const list = (S.data.target || []).filter(t => t.semester === sem);
+  return `<div class="chips"><button class="btn primary sm" onclick="formTargetBaru('${sem}')">${icon('plus', 16)} Atur Target (${esc(sem)})</button></div>` +
+    table([
+      { l: 'Santri', h: t => `<b>${esc(nmSantri(t.id_santri))}</b>` },
+      { l: 'Target', h: t => `<b>${esc(t.jumlah)} ${esc(t.satuan)}</b>` },
+      { l: 'Catatan', h: t => esc(t.catatan || '-') }
+    ], list, 'Belum ada target hafalan untuk semester ' + sem + '.');
+}
+
+function formTargetBaru(sem) {
+  const sOpts = (S.data.santri || []).filter(s => s.status !== 'Nonaktif').sort(byName('nama')).map(s => `<option value="${esc(s.id_santri)}">${esc(s.nama)}</option>`).join('');
+  openModal('Atur Target · ' + sem, `
+    <div class="field"><label>Santri</label><select id="tgSantri">${sOpts}</select></div>
+    <div class="form-grid two">
+      <div class="field"><label>Satuan</label><select id="tgSat"><option value="halaman">Halaman BilQolam</option><option value="ayat">Ayat Hafalan</option></select></div>
+      <div class="field"><label>Jumlah Target</label><input id="tgJml" type="number" min="1" value="32"></div>
+    </div>
+    <div class="field"><label>Catatan</label><input id="tgCat" placeholder="Contoh: Tuntas Jilid 2 / Juz 30"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanTarget('${sem}')">Simpan Target</button>`);
+}
+
+async function simpanTarget(sem) {
+  try {
+    await api('saveTarget', { semester: sem, timpa: true, items: [{ id_santri: $('#tgSantri').value, satuan: $('#tgSat').value, jumlah: num($('#tgJml').value), catatan: ($('#tgCat').value || '').trim() }] });
+    closeModal(); await reload(true);
+    toast('Target semester tersimpan', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+// ---------- 1E. MUTABA'AH HARIAN WALI ----------
+function tabMutabaahWali() {
+  const list = (S.data.mutabaah || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  return `<div class="chips"><button class="btn primary sm" onclick="formMutabaah()">${icon('plus', 16)} Isi Mutaba'ah</button></div>` +
+    table([
       { l: 'Tanggal', h: m => esc(fmtDate(m.tanggal, true)) },
       { l: 'Santri', h: m => `<b>${esc(nmSantri(m.id_santri))}</b>` },
-      { l: 'Murojaah', h: m => badge(m.murojaah || 'Ya', m.murojaah === 'Ya' ? 'good' : 'warn') },
+      { l: 'Murojaah', h: m => badge(m.murojaah || 'Ya', m.murojaah === 'Ya' ? 'good' : 'warn') + (m.materi ? `<div class="small muted">${esc(m.materi)}</div>` : '') },
       { l: 'Sholat', cls: 'num', h: m => (m.sholat || 0) + '/5' }
     ], list, 'Belum ada catatan mutaba\'ah harian.');
-  }
-  const list = (S.data.ujian || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
-  return head + table([
-    { l: 'Tanggal', h: u => esc(fmtDate(u.tanggal, true)) },
-    { l: 'Santri', h: u => `<b>${esc(nmSantri(u.id_santri))}</b>` },
-    { l: 'Ujian / Materi', h: u => `<b>${esc(u.materi || '-')}</b><div class="small muted">${esc(u.jenis || '')}</div>` },
-    { l: 'Nilai', cls: 'num', h: u => `<b>${esc(u.nilai_akhir || '-')}</b>` },
-    { l: 'Hasil', h: u => badge(u.hasil || '-', u.hasil === 'Lulus' ? 'good' : 'warn') }
-  ], list, 'Belum ada data ujian.');
-};
+}
+
+function formMutabaah() {
+  const sOpts = (S.data.santri || []).filter(s => s.status !== 'Nonaktif').sort(byName('nama')).map(s => `<option value="${esc(s.id_santri)}">${esc(s.nama)}</option>`).join('');
+  openModal("Isi Mutaba'ah Harian", `
+    <div class="form-grid two">
+      <div class="field"><label>Tanggal</label><input id="mtTgl" type="date" value="${today()}"></div>
+      <div class="field"><label>Sholat Wajib (0–5)</label><select id="mtSholat"><option value="5">5 waktu</option><option value="4">4 waktu</option><option value="3">3 waktu</option><option value="2">2 waktu</option><option value="1">1 waktu</option><option value="0">0 waktu</option></select></div>
+    </div>
+    <div class="field"><label>Santri</label><select id="mtSantri">${sOpts}</select></div>
+    <div class="form-grid two">
+      <div class="field"><label>Murojaah di Rumah</label><select id="mtMur"><option value="Ya">Ya, sudah murojaah</option><option value="Tidak">Belum / Tidak</option></select></div>
+      <div class="field"><label>Durasi (menit)</label><input id="mtMenit" type="number" min="0" value="15"></div>
+    </div>
+    <div class="field"><label>Materi yang Diulang</label><input id="mtMat" placeholder="Contoh: BilQolam 2 hal. 10 / An-Naba"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanMutabaah()">Simpan</button>`);
+}
+
+async function simpanMutabaah() {
+  try {
+    await api('saveMutabaah', { data: {
+      tanggal: $('#mtTgl').value || today(),
+      id_santri: $('#mtSantri').value,
+      murojaah: $('#mtMur').value,
+      materi: ($('#mtMat').value || '').trim(),
+      menit: num($('#mtMenit').value),
+      sholat: num($('#mtSholat').value)
+    }});
+    closeModal(); await reload(true);
+    toast("Mutaba'ah harian tersimpan", 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
 
 // ======================================================================
 // 5. KEUANGAN: SYAHRIYAH (JATUH TEMPO TGL 10) & KAS
