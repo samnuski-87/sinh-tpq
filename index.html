@@ -665,6 +665,19 @@ function renderNav() {
     $('#sbAv').textContent = String(S.user.nama || S.user.username || 'NH').slice(0, 2).toUpperCase();
   }
 }
+function openMoreMenu() {
+  const rest = visibleMenu().slice(4);
+  const html = rest.map(m =>
+    `<button class="li li-btn" style="padding:12px 6px" onclick="closeModal();go('${m.id}')">
+      <span style="display:flex;align-items:center;gap:11px;font-weight:700">${icon(m.ic, 19)} ${esc(m.l)}</span>
+      ${icon('chevR', 17)}
+    </button>`
+  ).join('') +
+  `<button class="li li-btn" style="padding:12px 6px;color:var(--bad)" onclick="closeModal();doLogout()">
+    <span style="display:flex;align-items:center;gap:11px;font-weight:700">${icon('user', 19)} Keluar</span>
+  </button>`;
+  openModal('Menu Lainnya', html, '');
+}
 
 function go(page) {
   S.page = page;
