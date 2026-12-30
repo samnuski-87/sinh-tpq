@@ -1580,6 +1580,7 @@ async function cetakRaportPdf(idSantri, sem) {
 // 5. MODUL KEUANGAN LENGKAP (NO. 3)
 // ======================================================================
 VIEWS.keuangan = function () {
+  if (S.user && S.user.role === 'wali') return viewKeuanganWali();
   const cur = S.tab.keu || 'tagihan';
   const head = pageHead('Syahriyah, Kas & Honorarium', 'Pengelolaan infaq syahriyah (jatuh tempo tgl 10), verifikasi transfer, gaji asatidz & laporan donatur') +
     tabs('keu', [
