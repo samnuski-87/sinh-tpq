@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMA NH — TPQ Nurul Hikmah</title>
+  <title>SIMA NH — Sistem Informasi Manajemen Akademik Nurul Hikmah</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -81,29 +81,34 @@
       backdrop-filter: blur(14px); border-radius: 24px; padding: 32px 26px;
       box-shadow: 0 24px 60px rgba(15,23,42,.12);
     }
-    .brand-badge {
-      width: 56px; height: 56px; border-radius: 16px; background: var(--aurora);
-      color: #fff; display: grid; place-items: center; font-size: 24px; margin: 0 auto 14px;
+    .brand-logo-wrap {
+      width: 72px; height: 72px; border-radius: 18px; margin: 0 auto 12px;
+      display: grid; place-items: center; overflow: hidden; background: var(--aurora); color: #fff; font-size: 28px;
     }
+    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 4px; }
     .login-card h1 { font-size: 22px; text-align: center; font-weight: 800; }
-    .login-card p.sub { text-align: center; color: var(--muted); font-size: 13px; margin: 4px 0 20px; }
+    .login-card p.sub { text-align: center; color: var(--muted); font-size: 12.5px; margin: 4px 0 20px; line-height: 1.45; }
 
     /* Layout */
     .app { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 260px; flex-shrink: 0; background: rgba(255,255,255,.92);
+      width: 268px; flex-shrink: 0; background: rgba(255,255,255,.92);
       backdrop-filter: blur(12px); border-right: 1px solid var(--border);
       padding: 16px 12px; display: flex; flex-direction: column;
       position: sticky; top: 0; height: 100vh; overflow-y: auto;
     }
     .side-brand {
       display: flex; align-items: center; gap: 10px;
-      padding: 4px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+      padding: 4px 6px 14px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
     }
     .side-logo {
-      width: 38px; height: 38px; border-radius: 12px; background: var(--aurora);
-      color: #fff; display: grid; place-items: center; font-size: 18px;
+      width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; background: var(--aurora);
+      color: #fff; display: grid; place-items: center; font-size: 18px; overflow: hidden;
     }
+    .side-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px; }
+    .side-title { font-weight: 800; font-size: 15px; line-height: 1.15; }
+    .side-subtitle { font-size: 10.5px; color: var(--muted); line-height: 1.25; margin-top: 2px; font-weight: 600; }
+
     .nav-item {
       width: 100%; background: transparent; color: #334155; justify-content: flex-start;
       padding: 9px 12px; border-radius: 11px; margin-bottom: 2px; font-weight: 600; font-size: 13px;
@@ -203,9 +208,11 @@
 <!-- LOGIN -->
 <div id="loginView" class="login-wrap">
   <div class="login-card">
-    <div class="brand-badge"><i class="fa-solid fa-mosque"></i></div>
+    <div class="brand-logo-wrap" id="loginLogoBox">
+      <img src="assets/logo.png" alt="Logo SIMA NH" onerror="this.parentElement.innerHTML='<i class=\'fa-solid fa-mosque\'></i>'" />
+    </div>
     <h1>SIMA NH</h1>
-    <p class="sub">Sistem Informasi Manajemen Akademik<br/>TPQ Nurul Hikmah</p>
+    <p class="sub">Sistem Informasi Manajemen Akademik Nurul Hikmah<br/>TPQ Nurul Hikmah</p>
     <form id="loginForm">
       <div class="field">
         <label>URL API Apps Script (/exec)</label>
@@ -230,14 +237,17 @@
 <div id="appView" class="app hidden">
   <aside class="sidebar">
     <div class="side-brand">
-      <div class="side-logo"><i class="fa-solid fa-mosque"></i></div>
+      <div class="side-logo">
+        <img src="assets/logo.png" alt="Logo SIMA NH" onerror="this.parentElement.innerHTML='<i class=\'fa-solid fa-mosque\'></i>'" />
+      </div>
       <div>
-        <div style="font-weight:800; font-size:15px;">SIMA NH</div>
-        <div class="text-muted" style="font-size:11px;" id="sideRole">-</div>
+        <div class="side-title">SIMA NH</div>
+        <div class="side-subtitle">Sistem Informasi Manajemen Akademik Nurul Hikmah</div>
       </div>
     </div>
     <nav id="sideNav"></nav>
     <div style="margin-top:auto; padding-top:10px; border-top:1px solid var(--border);">
+      <div class="text-muted" style="font-size:11px; padding:0 10px 6px;" id="sideRole">-</div>
       <button class="nav-item" onclick="openChangePasswordModal()"><i class="fa-solid fa-key"></i> Ubah Password</button>
       <button class="nav-item" style="color:var(--danger);" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
     </div>
@@ -284,19 +294,20 @@ const state = {
   chart: null
 };
 
+/* Pembatasan Menu Berdasarkan Role */
 const TABS = [
-  { id: 'beranda', label: 'Beranda', icon: 'fa-house', mobile: true },
-  { id: 'santri', label: 'Santri', icon: 'fa-children', mobile: true },
-  { id: 'ustadz', label: 'Asatidz', icon: 'fa-chalkboard-user' },
-  { id: 'kelas', label: 'Halaqoh', icon: 'fa-users-rectangle' },
-  { id: 'absensi', label: 'Absensi & Rekap', icon: 'fa-qrcode', mobile: true },
-  { id: 'hafalan', label: 'Setoran & Target', icon: 'fa-book-quran' },
-  { id: 'mutabaah', label: 'Mutabaah Harian', icon: 'fa-list-check' },
-  { id: 'keuangan', label: 'Syahriyah & Kas', icon: 'fa-wallet', mobile: true },
-  { id: 'gaji', label: 'Honorarium', icon: 'fa-money-check-dollar' },
-  { id: 'ujian', label: 'Ujian & Raport', icon: 'fa-graduation-cap' },
-  { id: 'pengumuman', label: 'Pengumuman', icon: 'fa-bullhorn', mobile: true },
-  { id: 'pengaturan', label: 'Pengaturan & User', icon: 'fa-gear' }
+  { id: 'beranda', label: 'Beranda', icon: 'fa-house', mobile: true, roles: ['super_admin','admin','bendahara','ustadz','wali'] },
+  { id: 'santri', label: 'Santri', icon: 'fa-children', mobile: true, roles: ['super_admin','admin','bendahara','ustadz'] },
+  { id: 'ustadz', label: 'Asatidz', icon: 'fa-chalkboard-user', roles: ['super_admin','admin'] },
+  { id: 'kelas', label: 'Halaqoh', icon: 'fa-users-rectangle', roles: ['super_admin','admin','ustadz'] },
+  { id: 'absensi', label: 'Absensi & Rekap', icon: 'fa-qrcode', mobile: true, roles: ['super_admin','admin','ustadz'] },
+  { id: 'hafalan', label: 'Setoran & Target', icon: 'fa-book-quran', roles: ['super_admin','admin','ustadz','wali'] },
+  { id: 'mutabaah', label: 'Mutabaah Harian', icon: 'fa-list-check', roles: ['super_admin','admin','ustadz','wali'] },
+  { id: 'keuangan', label: 'Syahriyah & Kas', icon: 'fa-wallet', mobile: true, roles: ['super_admin','admin','bendahara','wali'] },
+  { id: 'gaji', label: 'Honorarium', icon: 'fa-money-check-dollar', roles: ['super_admin','admin','bendahara'] },
+  { id: 'ujian', label: 'Ujian & Raport', icon: 'fa-graduation-cap', roles: ['super_admin','admin','ustadz','wali'] },
+  { id: 'pengumuman', label: 'Pengumuman', icon: 'fa-bullhorn', mobile: true, roles: ['super_admin','admin','bendahara','ustadz','wali'] },
+  { id: 'pengaturan', label: 'Pengaturan & User', icon: 'fa-gear', roles: ['super_admin','admin'] }
 ];
 
 const $ = id => document.getElementById(id);
@@ -304,6 +315,15 @@ const rp = n => 'Rp' + (Number(n) || 0).toLocaleString('id-ID');
 const today = () => new Date().toISOString().slice(0, 10);
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const cleanWa = no => {
+  let s = String(no || '').replace(/\D/g, '');
+  if (s.startsWith('0')) s = '62' + s.slice(1);
+  return s;
+};
+const getAllowedTabs = () => {
+  const role = (state.user?.role || '').toLowerCase();
+  return TABS.filter(t => t.roles.includes(role) || role === 'super_admin');
+};
 
 function showToast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
@@ -333,10 +353,11 @@ function clearSession() {
   localStorage.removeItem(STORE_TOKEN); localStorage.removeItem(STORE_USER);
 }
 function renderNav() {
-  $('sideNav').innerHTML = TABS.map(t =>
+  const allowed = getAllowedTabs();
+  $('sideNav').innerHTML = allowed.map(t =>
     `<button class="nav-item ${state.tab===t.id?'active':''}" onclick="switchTab('${t.id}')"><i class="fa-solid ${t.icon}"></i> ${t.label}</button>`
   ).join('');
-  $('bottomNav').innerHTML = TABS.filter(t => t.mobile).map(t =>
+  $('bottomNav').innerHTML = allowed.filter(t => t.mobile).slice(0, 5).map(t =>
     `<button class="bn-btn ${state.tab===t.id?'active':''}" onclick="switchTab('${t.id}')"><i class="fa-solid ${t.icon}"></i><span>${t.label.split(' ')[0]}</span></button>`
   ).join('');
 }
@@ -344,7 +365,9 @@ function showLogin() { $('loginView').classList.remove('hidden'); $('appView').c
 function showApp() {
   $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden');
   $('userGreet').textContent = `${state.user.nama} • ${state.user.role.replace('_', ' ').toUpperCase()}`;
-  $('sideRole').textContent = state.user.role.replace('_', ' ').toUpperCase();
+  $('sideRole').textContent = `Peran: ${state.user.role.replace('_', ' ').toUpperCase()}`;
+  const allowed = getAllowedTabs();
+  if (!allowed.some(t => t.id === state.tab)) state.tab = allowed[0]?.id || 'beranda';
   renderNav(); switchTab(state.tab);
   if (state.user.is_default_pw) setTimeout(() => openChangePasswordModal(true), 400);
 }
@@ -384,6 +407,8 @@ async function submitChangePw(e) {
 }
 
 async function switchTab(tabId) {
+  const allowed = getAllowedTabs();
+  if (!allowed.some(t => t.id === tabId)) return showToast('Akses menu ini dibatasi untuk peran Anda.');
   state.tab = tabId;
   $('pageTitle').textContent = (TABS.find(t => t.id === tabId) || TABS[0]).label;
   renderNav(); await refreshCurrentTab();
@@ -466,14 +491,14 @@ async function renderSantri() {
           <thead><tr><th>NIS</th><th>Nama</th><th>Halaqoh</th><th>BilQolam</th><th>Wali & WA</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>
             ${sRes.data.map(s => {
-              const msg = encodeURIComponent(`Assalamu'alaikum ${s.nama_wali || 'Wali Santri'}, berikut akses SIMA NH TPQ Nurul Hikmah:\nUsername: ${s.no_wa_wali}\nPassword default: nurulhikmah`);
+              const msg = encodeURIComponent(`Assalamu'alaikum ${s.nama_wali || 'Wali Santri'}, berikut akses SIMA NH TPQ Nurul Hikmah:\nLink: ${location.origin}\nUsername: ${s.no_wa_wali}\nPassword default: nurulhikmah`);
               return `<tr>
                 <td><b>${esc(s.nis)}</b></td><td>${esc(s.nama)}</td><td>${esc(kMap[s.kelas_id] || '-')}</td>
                 <td>${esc(s.jilid_bilqolam || '-')}</td><td>${esc(s.nama_wali || '-')} (${esc(s.no_wa_wali || '-')})</td>
                 <td><span class="badge ${s.status==='aktif'?'b-ok':'b-warn'}">${esc(s.status || 'aktif')}</span></td>
                 <td class="flex gap-2">
                   <button class="btn-soft btn-sm" title="QR Kartu" onclick="showQrModal('${esc(s.nama)}','${esc(s.nis)}')"><i class="fa-solid fa-qrcode"></i></button>
-                  ${s.no_wa_wali ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${esc(s.no_wa_wali)}?text=${msg}"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+                  ${s.no_wa_wali ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${cleanWa(s.no_wa_wali)}?text=${msg}"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
                   <button class="btn-soft btn-sm" onclick='openSantriModal(${JSON.stringify(s)})'><i class="fa-solid fa-pen"></i></button>
                   <button class="btn-danger btn-sm" onclick="delRow('Santri','${s.id}')"><i class="fa-solid fa-trash"></i></button>
                 </td>
@@ -532,7 +557,7 @@ async function doImportSantri() {
   catch (err) { showToast(err.message); } finally { setLoading(false); }
 }
 
-/* ================= 3. ASATIDZ ================= */
+/* ================= 3. ASATIDZ + KIRIM WA ================= */
 async function renderUstadz() {
   const { data } = await api('getData', { sheet: 'Ustadz' });
   state.cache.Ustadz = data;
@@ -544,13 +569,17 @@ async function renderUstadz() {
       </div>
       <div class="table-wrap"><table id="tblUstadz">
         <thead><tr><th>Nama</th><th>Username</th><th>No. WA</th><th>Pokok</th><th>/Hadir</th><th>/Badal</th><th>Aksi</th></tr></thead>
-        <tbody>${data.map(u => `<tr>
-          <td><b>${esc(u.nama)}</b></td><td>${esc(u.username||'-')}</td><td>${esc(u.no_wa||'-')}</td>
-          <td>${rp(u.gaji_pokok||50000)}</td><td>${rp(u.tarif_hadir||5000)}</td><td>${rp(u.tarif_badal||5000)}</td>
-          <td class="flex gap-2">
-            <button class="btn-soft btn-sm" onclick='openUstadzModal(${JSON.stringify(u)})'><i class="fa-solid fa-pen"></i></button>
-            <button class="btn-danger btn-sm" onclick="delRow('Ustadz','${u.id}')"><i class="fa-solid fa-trash"></i></button>
-          </td></tr>`).join('') || '<tr><td colspan="7" class="text-muted">Belum ada data asatidz.</td></tr>'}</tbody>
+        <tbody>${data.map(u => {
+          const msg = encodeURIComponent(`Assalamu'alaikum ${u.nama}, berikut akun SIMA NH TPQ Nurul Hikmah:\nLink: ${location.origin}\nUsername: ${u.username || u.no_wa}\nPassword default: nurulhikmah`);
+          return `<tr>
+            <td><b>${esc(u.nama)}</b></td><td>${esc(u.username||'-')}</td><td>${esc(u.no_wa||'-')}</td>
+            <td>${rp(u.gaji_pokok||50000)}</td><td>${rp(u.tarif_hadir||5000)}</td><td>${rp(u.tarif_badal||5000)}</td>
+            <td class="flex gap-2">
+              ${u.no_wa ? `<a class="btn btn-wa btn-sm" title="Kirim Akses WA" target="_blank" href="https://wa.me/${cleanWa(u.no_wa)}?text=${msg}"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+              <button class="btn-soft btn-sm" onclick='openUstadzModal(${JSON.stringify(u)})'><i class="fa-solid fa-pen"></i></button>
+              <button class="btn-danger btn-sm" onclick="delRow('Ustadz','${u.id}')"><i class="fa-solid fa-trash"></i></button>
+            </td></tr>`;
+        }).join('') || '<tr><td colspan="7" class="text-muted">Belum ada data asatidz.</td></tr>'}</tbody>
       </table></div>
     </div>
   `;
@@ -968,7 +997,7 @@ function openPengumumanModal() {
   `);
 }
 
-/* ================= 12. PENGATURAN, USER & LOG ================= */
+/* ================= 12. PENGATURAN, USER & KIRIM WA ================= */
 async function renderPengaturan() {
   const [pRes, uRes, lRes] = await Promise.all([api('getData', { sheet: 'Pengaturan' }), api('getData', { sheet: 'Users' }), api('getData', { sheet: 'Log' })]);
   const map = Object.fromEntries(pRes.data.map(r => [r.key, r.value]));
@@ -991,23 +1020,31 @@ async function renderPengaturan() {
         </form>
       </div>
       <div class="card">
-        <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">Tambah Admin / Operator</h3>
+        <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">Tambah Admin / Bendahara / Operator</h3>
         <form onsubmit="submitTambahAdmin(event)">
-          <div class="field"><label>Username</label><input id="admUser" required /></div>
+          <div class="field"><label>Username</label><input id="admUser" required placeholder="contoh: bendahara1" /></div>
           <div class="field"><label>Nama Lengkap</label><input id="admNama" required /></div>
+          <div class="field"><label>No. WhatsApp (untuk kirim akses)</label><input id="admWa" placeholder="0812..." /></div>
           <div class="field"><label>Peran</label><select id="admRole"><option value="admin">Admin</option><option value="bendahara">Bendahara</option><option value="super_admin">Super Admin</option></select></div>
-          <button type="submit" class="btn-soft" style="width:100%; justify-content:center;">Tambah Akun</button>
+          <button type="submit" class="btn-primary" style="width:100%; justify-content:center;"><i class="fa-solid fa-user-plus"></i> Tambah Akun</button>
         </form>
       </div>
     </div>
     <div class="card mt-4">
       <h3 style="font-size:15px; font-weight:800;">Manajemen Akun Pengguna</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
-        <tbody>${uRes.data.map(u => `<tr>
-          <td><b>${esc(u.username)}</b></td><td>${esc(u.nama)}</td><td>${esc(u.role)}</td><td><span class="badge b-ok">${esc(u.status)}</span></td>
-          <td><button class="btn-soft btn-sm" onclick="doResetPw('${u.id}')"><i class="fa-solid fa-key"></i> Reset PW</button></td>
-        </tr>`).join('')}</tbody>
+        <thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>No. WA</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>${uRes.data.map(u => {
+          const msg = encodeURIComponent(`Assalamu'alaikum ${u.nama}, berikut akun SIMA NH TPQ Nurul Hikmah:\nLink: ${location.origin}\nUsername: ${u.username}\nPassword default: nurulhikmah\nPeran: ${u.role}`);
+          return `<tr>
+            <td><b>${esc(u.username)}</b></td><td>${esc(u.nama)}</td><td>${esc(u.role)}</td><td>${esc(u.no_wa||'-')}</td>
+            <td><span class="badge ${u.status==='aktif'?'b-ok':'b-warn'}">${esc(u.status)}</span></td>
+            <td class="flex gap-2">
+              ${u.no_wa ? `<a class="btn btn-wa btn-sm" target="_blank" href="https://wa.me/${cleanWa(u.no_wa)}?text=${msg}" title="Kirim Akses WA"><i class="fa-brands fa-whatsapp"></i></a>` : ''}
+              <button class="btn-soft btn-sm" onclick="doResetPw('${u.id}')"><i class="fa-solid fa-key"></i> Reset PW</button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
       </table></div>
     </div>
     <div class="card mt-4">
@@ -1022,7 +1059,29 @@ async function renderPengaturan() {
   `;
 }
 async function submitPengaturan(e) { e.preventDefault(); setLoading(true); try { const r = await api('savePengaturan', { items: Object.fromEntries(new FormData(e.target).entries()) }); showToast(r.message); } catch (er) { showToast(er.message); } finally { setLoading(false); } }
-async function submitTambahAdmin(e) { e.preventDefault(); setLoading(true); try { const r = await api('tambahAdmin', { username: $('admUser').value, nama: $('admNama').value, role: $('admRole').value }); showToast(r.message); renderPengaturan(); } catch (er) { showToast(er.message); } finally { setLoading(false); } }
+async function submitTambahAdmin(e) {
+  e.preventDefault(); setLoading(true);
+  const username = $('admUser').value.trim();
+  const nama = $('admNama').value.trim();
+  const role = $('admRole').value;
+  const no_wa = $('admWa').value.trim();
+  try {
+    const r = await api('tambahAdmin', { username, nama, role, no_wa });
+    const msg = encodeURIComponent(`Assalamu'alaikum ${nama}, akun SIMA NH TPQ Nurul Hikmah Anda sudah aktif:\nLink: ${location.origin}\nUsername: ${username}\nPassword default: nurulhikmah\nPeran: ${role}`);
+    const waBtn = no_wa
+      ? `<a class="btn btn-wa mt-3" style="width:100%; justify-content:center;" target="_blank" href="https://wa.me/${cleanWa(no_wa)}?text=${msg}"><i class="fa-brands fa-whatsapp"></i> Kirim Akses ke WhatsApp</a>`
+      : `<button class="btn-soft mt-3" style="width:100%; justify-content:center;" onclick="navigator.clipboard.writeText('Username: ${esc(username)} | Password: nurulhikmah'); showToast('Disalin!')"><i class="fa-solid fa-copy"></i> Salin Kredensial</button>`;
+    openModal('Akun Berhasil Dibuat', `
+      <p><b>Nama:</b> ${esc(nama)}</p>
+      <p><b>Username:</b> ${esc(username)}</p>
+      <p><b>Password Default:</b> <code>nurulhikmah</code></p>
+      <p><b>Peran:</b> ${esc(role)}</p>
+      ${waBtn}
+    `);
+    showToast(r.message);
+    renderPengaturan();
+  } catch (er) { showToast(er.message); } finally { setLoading(false); }
+}
 async function doResetPw(id) { if (!confirm('Reset password user ini ke default (nurulhikmah)?')) return; setLoading(true); try { const r = await api('resetPassword', { user_id: id }); showToast(r.message); } catch (er) { showToast(er.message); } finally { setLoading(false); } }
 
 /* ================= HELPER ================= */
