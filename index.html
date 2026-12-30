@@ -817,6 +817,83 @@ VIEWS.dashboard = function () {
       ${(d.pengumuman || []).slice(0, 3).map(p => `<div class="li"><div><b>${esc(p.judul || 'Info')}</b><div class="small muted">${esc(p.isi || '')}</div></div><span class="small muted">${esc(fmtDate(p.tanggal, true))}</span></div>`).join('') || '<p class="small muted">Belum ada pengumuman.</p>'}
     </section>`;
 };
+// ======================================================================
+// 1B. BERANDA KHUSUS WALI SANTRI (STREAK MUTABA'AH & TARGET)
+// ======================================================================
+function hitungStreakMutabaah(idSantri) {
+  const days = new Set((S.data.mutabaah || [])
+    .filter(m => m.id_santri === idSantri && m.murojaah === 'Ya')
+    .map(m => String(m.tanggal).slice(0, 10)));
+  let streak = 0;
+  const d = new Date();
+  for (let i = 0; i < 60; i++) {
+    const t = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    if (days.has(t)) streak++;
+    else if (i > 0) break;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function viewDashboardWali() {
+  const anak = (S.data.santri || []).slice().sort(byName('nama'));
+  const belumLunas = (S.data.tagihan || []).filter(t => t.status !== 'Lunas');
+  const sem = semesterOf_(today());
+  const d7 = new Date(); d7.setDate(d7.getDate() - 6);
+  const t7 = d7.getFullYear() + '-' + p2(d7.getMonth() + 1) + '-' + p2(d7.getDate());
+
+  const kartuAnak = anak.map(s => {
+    const streak = hitungStreakMutabaah(s.id_santri);
+    const m7 = (S.data.mutabaah || []).filter(m => m.id_santri === s.id_santri && String(m.tanggal).slice(0, 10) >= t7);
+    const rataSholat = m7.length ? (m7.reduce((a, b) => a + num(b.sholat), 0) / m7.length).toFixed(1) : '-';
+    const tg = (S.data.target || []).find(x => x.id_santri === s.id_santri && x.semester === sem);
+    const hf = (S.data.hafalan || []).filter(h => h.id_santri === s.id_santri).sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+    const last = hf[0];
+    const posisi = last
+      ? (last.jenis === 'BilQolam' || last.jenis === 'Iqro' ? `${last.jenis} Jilid ${last.jilid} Hal. ${last.halaman || '-'}` : `${last.jenis} · ${last.surat || '-'} (${last.ayat_awal || 1}-${last.ayat_akhir || '-'})`)
+      : 'Belum ada setoran';
+
+    let progHtml = '';
+    if (tg && num(tg.jumlah) > 0) {
+      const cap = tg.satuan === 'halaman'
+        ? hf.filter(h => h.jenis === 'BilQolam' || h.jenis === 'Iqro').length
+        : (num((S.data.ziyadah || {})[s.id_santri]) || 0);
+      const pct = Math.min(100, Math.round(cap / num(tg.jumlah) * 100));
+      progHtml = `<div style="margin-top:10px">
+        <div class="small" style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span>Target ${esc(sem)}: <b>${cap} / ${tg.jumlah} ${esc(tg.satuan)}</b></span>
+          <b>${pct}%</b>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${pct >= 100 ? 'gold' : ''}" style="width:${pct}%"></div></div>
+      </div>`;
+    }
+
+    return `<section class="card list-card">
+      <div class="card-h">
+        ${personCell(s.nama, (nmKelas(s.id_kelas) || '-') + ' · ' + (s.program || 'BilQolam'), s.jk)}
+        <span class="badge ${streak > 0 ? 'good' : ''}">🔥 ${streak} hari streak</span>
+      </div>
+      <div class="li"><span class="muted">Setoran Terakhir</span><b>${esc(posisi)}</b></div>
+      <div class="li"><span class="muted">Mutaba'ah 7 Hari Terakhir</span><b>${m7.length} hari · Sholat ${rataSholat}/5</b></div>
+      ${progHtml}
+      <div class="chips" style="margin-top:8px">
+        <button class="btn primary sm" onclick="formMutabaah()">${icon('plus', 15)} Isi Mutaba'ah Hari Ini</button>
+        <button class="btn ghost sm" onclick="go('keuangan')">${icon('cash', 15)} Tagihan & QRIS</button>
+      </div>
+    </section>`;
+  }).join('') || '<div class="card empty">Data santri belum terhubung ke akun ini.</div>';
+
+  return pageHead("Assalamu'alaikum, " + ((S.user && S.user.nama) || 'Wali Santri'), 'Pantau perkembangan mengaji, mutaba\'ah & syahriyah ananda') +
+    `<div class="stats">
+      ${stat('Jumlah Ananda', anak.length, 'terdaftar aktif', 'users', 'good')}
+      ${stat('Tagihan Belum Lunas', belumLunas.length, 'jatuh tempo tgl 10', 'cash', belumLunas.length ? 'warn' : 'good')}
+    </div>` +
+    kartuAnak +
+    `<section class="card list-card">
+      <div class="card-h"><h2>Pengumuman Terbaru</h2><button class="btn ghost sm" onclick="go('pengumuman')">Lihat semua</button></div>
+      ${(S.data.pengumuman || []).slice(0, 3).map(p => `<div class="li"><div><b>${esc(p.judul || 'Info')}</b><div class="small muted">${esc(p.isi || '')}</div></div><span class="small muted">${esc(fmtDate(p.tanggal, true))}</span></div>`).join('') || '<p class="small muted">Belum ada pengumuman.</p>'}
+    </section>`;
+}
 
 // ======================================================================
 // 2. DATA SANTRI + ONBOARDING WHATSAPP
