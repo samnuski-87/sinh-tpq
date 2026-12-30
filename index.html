@@ -866,30 +866,217 @@ async function simpanSantri(id) {
 }
 
 // ======================================================================
-// 3. KELAS / HALAQAH & USTADZ
+// 3. KELAS / HALAQAH, USTADZ & IMPORT MASSAL (NO. 4)
 // ======================================================================
 VIEWS.kelas = function () {
   const cur = S.tab.kelas || 'halaqah';
-  const head = pageHead('Kelas & Asatidz', 'Manajemen halaqah, wali kelas, dan data pengajar') + tabs('kelas', [['halaqah', 'Halaqah / Kelas'], ['ustadz', 'Ustadz / Ustadzah']], 'halaqah');
-  if (cur === 'ustadz') {
-    const list = (S.data.ustadz || []).sort(byName('nama'));
-    return head + table([
+  const head = pageHead('Kelas, Asatidz & Import', 'Manajemen halaqah, pengajar, dan import data massal dari Excel/CSV') +
+    tabs('kelas', [
+      ['halaqah', 'Halaqah / Kelas'],
+      ['ustadz', 'Ustadz / Ustadzah'],
+      ['import', 'Import Data Massal']
+    ], 'halaqah');
+
+  if (cur === 'ustadz') return head + tabMasterUstadz();
+  if (cur === 'import') return head + tabImportMassal();
+  return head + tabMasterKelas();
+};
+
+// ---------- 4A. CRUD KELAS / HALAQAH ----------
+function tabMasterKelas() {
+  const list = (S.data.kelas || []).sort(byName('nama_kelas'));
+  return (isAdminRole(S.user.role) ? `<div class="chips"><button class="btn primary sm" onclick="formKelas()">${icon('plus', 16)} Tambah Kelas / Halaqah</button></div>` : '') +
+    table([
+      { l: 'Nama Halaqah', h: k => `<b>${esc(k.nama_kelas)}</b><div class="small muted">${esc(k.program || 'BilQolam')}</div>` },
+      { l: 'Wali Kelas', h: k => esc(nmUstadz(k.id_ustadz)) },
+      { l: 'Jadwal', h: k => esc([k.hari, k.jam_mulai && k.jam_selesai ? k.jam_mulai + '–' + k.jam_selesai : ''].filter(Boolean).join(' · ') || '-') },
+      { l: 'Santri', cls: 'num', h: k => String((S.data.santri || []).filter(s => s.id_kelas === k.id_kelas).length) },
+      { l: 'Aksi', cls: 'act', h: k => isAdminRole(S.user.role)
+        ? iconBtn('edit', 'Edit', `formKelas('${k.id_kelas}')`) + ' ' + iconBtn('trash', 'Hapus', `hapusKelas('${k.id_kelas}')`, 'danger')
+        : '' }
+    ], list, 'Belum ada kelas/halaqah.');
+}
+
+function formKelas(id) {
+  const k = id ? Object.assign({}, S.ix.kelas[id]) : { program: 'BilQolam', hari: 'Senin-Jumat', jam_mulai: '15:30', jam_selesai: '17:00', kapasitas: 15 };
+  const uOpts = (S.data.ustadz || []).filter(u => u.status !== 'Nonaktif').sort(byName('nama')).map(u => `<option value="${esc(u.id_ustadz)}" ${k.id_ustadz === u.id_ustadz ? 'selected' : ''}>${esc(u.nama)}</option>`).join('');
+  const progs = ['BilQolam', 'Juz Amma', "Al-Qur'an", 'Tahfidz', 'Tahsin'];
+  openModal(id ? 'Edit Kelas / Halaqah' : 'Tambah Kelas / Halaqah', `
+    <div class="field"><label>Nama Kelas / Halaqah *</label><input id="fkNama" placeholder="Contoh: BilQolam 1A" value="${esc(k.nama_kelas || '')}"></div>
+    <div class="form-grid two">
+      <div class="field"><label>Program</label><select id="fkProg">${progs.map(p => `<option ${k.program === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></div>
+      <div class="field"><label>Wali Kelas / Pengajar</label><select id="fkUst"><option value="">-- Pilih --</option>${uOpts}</select></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Hari</label><input id="fkHari" value="${esc(k.hari || '')}" placeholder="Contoh: Senin–Jumat"></div>
+      <div class="field"><label>Kapasitas</label><input id="fkKap" type="number" value="${esc(k.kapasitas || 15)}"></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Jam Mulai</label><input id="fkMulai" type="time" value="${esc(k.jam_mulai || '15:30')}"></div>
+      <div class="field"><label>Jam Selesai</label><input id="fkSelesai" type="time" value="${esc(k.jam_selesai || '17:00')}"></div>
+    </div>
+    <div class="field"><label>Keterangan</label><input id="fkKet" value="${esc(k.keterangan || '')}" placeholder="Opsional"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanKelas('${id || ''}')">Simpan Kelas</button>`);
+}
+
+async function simpanKelas(id) {
+  const data = {
+    id_kelas: id,
+    nama_kelas: ($('#fkNama').value || '').trim(),
+    program: $('#fkProg').value,
+    id_ustadz: $('#fkUst').value,
+    hari: ($('#fkHari').value || '').trim(),
+    kapasitas: num($('#fkKap').value),
+    jam_mulai: $('#fkMulai').value,
+    jam_selesai: $('#fkSelesai').value,
+    keterangan: ($('#fkKet').value || '').trim()
+  };
+  if (!data.nama_kelas) return toast('Nama kelas wajib diisi', 'bad');
+  try {
+    await api('save', { table: 'Kelas', data });
+    closeModal(); await reload(true);
+    toast('Data kelas tersimpan', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function hapusKelas(id) {
+  confirmBox('Hapus kelas/halaqah ini? Pastikan tidak ada santri aktif di dalamnya.', async () => {
+    await api('remove', { table: 'Kelas', id });
+    await reload(true); toast('Kelas dihapus', 'good');
+  }, { danger: true, yes: 'Hapus' });
+}
+
+// ---------- 4B. CRUD USTADZ / USTADZAH ----------
+function tabMasterUstadz() {
+  const list = (S.data.ustadz || []).sort(byName('nama'));
+  return (isAdminRole(S.user.role) ? `<div class="chips"><button class="btn primary sm" onclick="formUstadz()">${icon('plus', 16)} Tambah Ustadz / Ustadzah</button></div>` : '') +
+    table([
       { l: 'Ustadz/Ustadzah', h: u => personCell(u.nama, u.spesialisasi || 'Pengajar TPQ', u.jk) },
       { l: 'No. HP / WA', h: u => esc(u.no_hp || '-') },
       { l: 'Honor / Sesi', cls: 'num', h: u => rp(u.honor_per_sesi || 0) },
-      { l: 'Honor Pokok', cls: 'num', h: u => rp(u.honor_pokok || 0) },
-      { l: 'Aksi', cls: 'act', h: u => u.no_hp ? `<a class="icon-btn" style="display:inline-grid;width:32px;height:32px" target="_blank" rel="noopener" href="${esc(waLink(u.no_hp, 'Assalamu\'alaikum ' + u.nama))}">${icon('wa', 15)}</a>` : '' }
+      { l: 'Status', h: u => badge(u.status || 'Aktif', (u.status || 'Aktif') === 'Aktif' ? 'good' : 'warn') },
+      { l: 'Aksi', cls: 'act', h: u =>
+        (u.no_hp ? `<a class="icon-btn" style="display:inline-grid;width:32px;height:32px" target="_blank" rel="noopener" title="WA" href="${esc(waLink(u.no_hp, 'Assalamu\'alaikum ' + u.nama))}">${icon('wa', 15)}</a> ` : '') +
+        (isAdminRole(S.user.role) ? iconBtn('edit', 'Edit', `formUstadz('${u.id_ustadz}')`) + ' ' + iconBtn('trash', 'Hapus', `hapusUstadz('${u.id_ustadz}')`, 'danger') : '') }
     ], list, 'Belum ada data ustadz/ustadzah.');
-  }
-  const list = (S.data.kelas || []).sort(byName('nama_kelas'));
-  return head + table([
-    { l: 'Nama Halaqah', h: k => `<b>${esc(k.nama_kelas)}</b><div class="small muted">${esc(k.program || 'TPQ')}</div>` },
-    { l: 'Wali Kelas', h: k => esc(nmUstadz(k.id_ustadz)) },
-    { l: 'Jadwal', h: k => esc([k.hari, k.jam_mulai && k.jam_selesai ? k.jam_mulai + '–' + k.jam_selesai : ''].filter(Boolean).join(' · ') || '-') },
-    { l: 'Santri', cls: 'num', h: k => String((S.data.santri || []).filter(s => s.id_kelas === k.id_kelas).length) }
-  ], list, 'Belum ada kelas/halaqah.');
-};
+}
 
+function formUstadz(id) {
+  const u = id ? Object.assign({}, S.ix.ustadz[id]) : { jk: 'L', status: 'Aktif', honor_per_sesi: (S.data.settings || {}).honor_per_sesi_default || 5000, honor_pokok: 0, tunjangan: 0 };
+  openModal(id ? 'Edit Ustadz / Ustadzah' : 'Tambah Ustadz / Ustadzah', `
+    <div class="field"><label>Nama Lengkap *</label><input id="fuNama" value="${esc(u.nama || '')}"></div>
+    <div class="form-grid two">
+      <div class="field"><label>L/P</label><select id="fuJk"><option value="L" ${u.jk === 'L' ? 'selected' : ''}>Laki-laki</option><option value="P" ${u.jk === 'P' ? 'selected' : ''}>Perempuan</option></select></div>
+      <div class="field"><label>No. WhatsApp * (jadi username)</label><input id="fuHp" placeholder="0812..." value="${esc(u.no_hp || '')}"></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Spesialisasi</label><input id="fuSpec" value="${esc(u.spesialisasi || '')}" placeholder="Contoh: BilQolam / Tahfidz"></div>
+      <div class="field"><label>Status</label><select id="fuSt"><option value="Aktif" ${u.status !== 'Nonaktif' ? 'selected' : ''}>Aktif</option><option value="Nonaktif" ${u.status === 'Nonaktif' ? 'selected' : ''}>Nonaktif</option></select></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Honor / Sesi (Rp)</label><input id="fuSesi" type="number" value="${esc(u.honor_per_sesi || 0)}"></div>
+      <div class="field"><label>Honor Pokok / bln (Rp)</label><input id="fuPokok" type="number" value="${esc(u.honor_pokok || 0)}"></div>
+    </div>
+    <div class="field"><label>Tunjangan / bln (Rp)</label><input id="fuTunj" type="number" value="${esc(u.tunjangan || 0)}"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanUstadz('${id || ''}')">Simpan</button>`);
+}
+
+async function simpanUstadz(id) {
+  const data = {
+    id_ustadz: id,
+    nama: ($('#fuNama').value || '').trim(),
+    jk: $('#fuJk').value,
+    no_hp: ($('#fuHp').value || '').trim(),
+    spesialisasi: ($('#fuSpec').value || '').trim(),
+    status: $('#fuSt').value,
+    honor_per_sesi: num($('#fuSesi').value),
+    honor_pokok: num($('#fuPokok').value),
+    tunjangan: num($('#fuTunj').value)
+  };
+  if (!data.nama || !data.no_hp) return toast('Nama dan No. WA ustadz wajib diisi', 'bad');
+  try {
+    const r = await api('save', { table: 'Ustadz', data });
+    closeModal(); await reload(true);
+    toast('Data ustadz tersimpan', 'good');
+    if (r && r.akun) {
+      confirmBox('Akun login ustadz otomatis dibuat. Kirim username & password via WhatsApp sekarang?', () => {
+        window.open(waLink(data.no_hp, pesanAkun(r.akun)), '_blank');
+      }, { title: 'Kirim Akun Ustadz', yes: 'Buka WhatsApp' });
+    }
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function hapusUstadz(id) {
+  confirmBox('Hapus data ustadz ini? Akun loginnya juga akan dinonaktifkan.', async () => {
+    await api('remove', { table: 'Ustadz', id });
+    await reload(true); toast('Data ustadz dihapus', 'good');
+  }, { danger: true, yes: 'Hapus' });
+}
+
+// ---------- 4C. IMPORT DATA MASSAL (TEMPEL EXCEL/SHEETS ATAU CSV) ----------
+function tabImportMassal() {
+  const jenis = S.f.impJenis || 'Santri';
+  S.f.impJenis = jenis;
+  const contoh = {
+    Ustadz: 'nama,jk,no_hp,honor_per_sesi,honor_pokok\nUstadz Ahmad,L,081234567890,10000,0',
+    Kelas: 'nama_kelas,program,hari,jam_mulai,jam_selesai\nBilQolam 1A,BilQolam,Senin-Jumat,15:30,17:00',
+    Santri: 'nama,jk,program,nama_wali,hp_wali,nominal_spp\nAisyah Putri,P,BilQolam,Bpk. Budi,081234567891,50000'
+  }[jenis];
+
+  return `<section class="card list-card">
+    <div class="note-box"><b>Urutan import yang disarankan:</b> 1) Ustadz → 2) Kelas → 3) Santri.<br>Pisahkan kolom dengan <b>koma (,)</b> atau <b>Tab</b> (bisa langsung salin/paste dari Excel atau Google Sheets). Baris pertama wajib berisi nama kolom (header).</div>
+    <div class="filters">
+      <div class="field"><label>Jenis Data</label><select onchange="S.f.impJenis=this.value;renderPage()">
+        <option value="Ustadz" ${jenis === 'Ustadz' ? 'selected' : ''}>Ustadz / Ustadzah</option>
+        <option value="Kelas" ${jenis === 'Kelas' ? 'selected' : ''}>Kelas / Halaqah</option>
+        <option value="Santri" ${jenis === 'Santri' ? 'selected' : ''}>Santri</option>
+      </select></div>
+    </div>
+    <div class="field">
+      <label>Tempel data CSV / Excel di sini</label>
+      <textarea id="impText" rows="7" placeholder="${esc(contoh)}"></textarea>
+    </div>
+    <div class="chips">
+      <button class="btn ghost sm" onclick="document.getElementById('impText').value=\`${contoh}\`">Isi Contoh Template</button>
+      <button class="btn primary sm" id="btnRunImp" onclick="prosesImportMassal('${jenis}')">${icon('upload', 15)} Import Sekarang</button>
+    </div>
+    <div id="impHasil"></div>
+  </section>`;
+}
+
+async function prosesImportMassal(table) {
+  const raw = ($('#impText').value || '').trim();
+  if (!raw) return toast('Data import masih kosong', 'bad');
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) return toast('Minimal harus ada 1 baris header dan 1 baris data', 'bad');
+  const sep = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ',');
+  const headers = lines[0].split(sep).map(h => h.trim().toLowerCase());
+  const btn = $('#btnRunImp'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Mengimport…';
+
+  let ok = 0, fail = 0;
+  const waList = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(sep).map(c => c.trim());
+    const data = {};
+    headers.forEach((h, idx) => { if (h) data[h] = cols[idx] !== undefined ? cols[idx] : ''; });
+    try {
+      const r = await api('save', { table, data });
+      ok++;
+      if (r && r.akun && (data.hp_wali || data.no_hp)) {
+        waList.push({ hp: data.hp_wali || data.no_hp, akun: r.akun });
+      }
+    } catch (e) { fail++; }
+  }
+  btn.disabled = false; btn.textContent = 'Import Sekarang';
+  await reload(true);
+  toast(`Import selesai: ${ok} berhasil, ${fail} gagal`, ok ? 'good' : 'bad');
+  const out = $('#impHasil');
+  if (out && waList.length) {
+    out.innerHTML = `<div class="note-box"><b>${waList.length} akun login otomatis dibuat!</b> Klik untuk kirim via WA:</div>` +
+      waList.map(w => `<div class="li"><span><b>${esc(w.akun.untuk)}</b> (<code>${esc(w.akun.username)}</code>)</span><a class="btn soft sm" target="_blank" rel="noopener" href="${esc(waLink(w.hp, pesanAkun(w.akun)))}">${icon('wa', 14)} Kirim WA</a></div>`).join('');
+  }
+}
+    
 // ======================================================================
 // 4. MODUL AKADEMIK & PEMBELAJARAN (NO. 1)
 // ======================================================================
