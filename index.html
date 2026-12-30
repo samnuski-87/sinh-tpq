@@ -2659,6 +2659,48 @@ switchView = function(name) {
 // <option>Murojaah (mengulang)</option>
 // <option>Tilawah / Tahsin</option>
 // <option>Bilqolam</option>
+    function openFormUstadz() { $("fuTitle").textContent = "Tambah ustadz"; openModal("modalFormUstadz"); }
+
+function openPreviewLaporan(judul, tableId) {
+  $("prevLapTitle").textContent = judul;
+  const tbl = $(tableId) ? $(tableId).innerHTML : "";
+  const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  $("prevLapBody").innerHTML = `
+    <div class="raport-kop">
+      <img src="assets/logo-tpq.png" style="width:44px;height:44px;object-fit:contain;" />
+      <div><div style="font-weight:800;font-size:1.05rem;">TPQ Nurul Hikmah</div><div style="font-size:0.74rem;color:#64748b;">Jl. Teluk Bayur No. 3B · Sistem Informasi Akademik SIMA NH</div></div>
+    </div>
+    <h4 style="text-align:center;margin:8px 0 12px;text-transform:uppercase;">${judul}</h4>
+    ${tbl}
+    <div style="text-align:right;margin-top:24px;font-size:0.8rem;">
+      Malang, ${tgl}<br>Mengetahui, Kepala<br><br><br><b>Waznun Nuschi, S.Ag., S.Psi</b>
+    </div>`;
+  openModal("modalPreviewLap");
+}
+
+function copyLaporan(tableId) {
+  const el = $(tableId);
+  if (!el) return;
+  navigator.clipboard.writeText(el.innerText);
+  showToast("Disalin ke clipboard");
+}
+
+function exportCSV(tableId, filename) {
+  const rows = [...document.querySelectorAll(`#${tableId} tr`)];
+  const csv = rows.map(r => [...r.querySelectorAll("th,td")].map(c => `"${c.innerText.replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function salinRingkasanDonaturWA() {
+  const pesan = $("donPesan").value.trim();
+  const teks = `*Laporan TPQ Nurul Hikmah*\nKehadiran: ${$("donHadir").textContent}\nHafalan baru: ${$("donHafal").textContent}\nSaldo kas: ${$("donSaldo").textContent}\n${pesan ? "\n" + pesan : ""}`;
+  navigator.clipboard.writeText(teks);
+  showToast("Disalin ke clipboard");
+}
  </script>
 </body>
 </html>
