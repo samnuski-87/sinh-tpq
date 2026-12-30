@@ -1873,6 +1873,108 @@ function cetakLaporanDonatur(pr, tM, tK, saldo, sAktif, uAktif) {
   <div class="ttd"><div></div><div><p>${esc(st.kota || 'Malang')}, ${esc(fmtDate(today()))}<br>Ketua Yayasan / Kepala</p><div class="sp"></div><b>${esc(st.kepala || 'Waznun Nuschi, S.Psi')}</b></div></div>`;
   printPreviewHtml('Laporan Donatur ' + pr, html);
 }
+    // ======================================================================
+// 3F. HALAMAN TAGIHAN, QRIS & UPLOAD BUKTI TRANSFER (KHUSUS WALI SANTRI)
+// ======================================================================
+function viewKeuanganWali() {
+  const st = S.data.settings || {};
+  const list = (S.data.tagihan || []).slice().sort((a, b) => String(b.periode).localeCompare(String(a.periode)));
+  const belum = list.filter(t => t.status !== 'Lunas');
+  const riwayat = (S.data.pembayaran || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  const qrisImg = (st.info_qris && /^https?:\/\//i.test(st.info_qris)) ? st.info_qris : QRIS_URL;
+
+  return pageHead('Tagihan & Pembayaran', 'Infaq syahriyah (jatuh tempo tgl 10), QRIS & konfirmasi transfer') +
+    `<div class="stats">
+      ${stat('Tagihan Belum Lunas', belum.length, 'segera dibayarkan', 'bell', belum.length ? 'warn' : 'good')}
+      ${stat('Total Tunggakan', rp(belum.reduce((a, t) => a + Math.max(0, num(t.nominal) - num(t.diskon) - num(t.terbayar)), 0)), 'seluruh anak', 'cash', belum.length ? 'warn' : 'good')}
+    </div>
+    <section class="card list-card">
+      <div class="card-h"><h2>Pembayaran QRIS & Rekening</h2></div>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center">
+        <div style="background:#fff;padding:10px;border-radius:14px;border:1px solid var(--line);max-width:210px">
+          <img src="${esc(qrisImg)}" alt="QRIS TPQ Nurul Hikmah" style="width:100%;height:auto;display:block;border-radius:8px" onerror="this.parentElement.innerHTML='<p class=small>QRIS belum tersedia</p>'">
+        </div>
+        <div style="flex:1;min-width:220px;display:grid;gap:8px">
+          <p class="small"><b>Scan QRIS di samping</b> menggunakan m-Banking, Dana, GoPay, OVO, atau ShopeePay untuk membayar infaq syahriyah.</p>
+          ${st.rekening ? `<div class="note-box"><b>Transfer Bank:</b><br>${esc(st.rekening)}</div>` : ''}
+          <p class="small muted">Setelah membayar, klik tombol <b>Konfirmasi Bayar</b> pada tagihan di bawah dan unggah bukti transfernya.</p>
+        </div>
+      </div>
+    </section>
+    <section class="card list-card">
+      <div class="card-h"><h2>Daftar Tagihan Syahriyah</h2></div>
+      ${table([
+        { l: 'Santri & Periode', h: t => `<b>${esc(nmSantri(t.id_santri))}</b><div class="small muted">${esc(t.jenis || 'SPP')} · ${esc(fmtPeriode(t.periode))}</div>` },
+        { l: 'Nominal', cls: 'num', h: t => rp(num(t.nominal) - num(t.diskon)) },
+        { l: 'Status', h: t => badge(t.status || 'Belum', t.status === 'Lunas' ? 'good' : t.status === 'Sebagian' ? 'info' : 'warn') },
+        { l: 'Aksi', cls: 'act', h: t => t.status !== 'Lunas'
+          ? `<button class="btn primary sm" onclick="formKonfirmasiWali('${t.id_tagihan}')">Konfirmasi Bayar</button>`
+          : `<button class="btn ghost sm" onclick="cetakKuitansiTagihan('${t.id_tagihan}')">${icon('print', 14)} Kuitansi</button>` }
+      ], list, 'Alhamdulillah, belum ada tagihan.')}
+    </section>
+    <section class="card list-card">
+      <div class="card-h"><h2>Riwayat Konfirmasi Pembayaran</h2></div>
+      ${table([
+        { l: 'Tanggal', h: b => esc(fmtDate(b.tanggal, true)) },
+        { l: 'Santri', h: b => `<b>${esc(nmSantri(b.id_santri))}</b><div class="small muted">${esc(b.metode || '-')}</div>` },
+        { l: 'Jumlah', cls: 'num', h: b => rp(b.jumlah) },
+        { l: 'Status', h: b => badge(b.status_verifikasi || '-', b.status_verifikasi === 'Diterima' ? 'good' : b.status_verifikasi === 'Menunggu' ? 'warn' : 'bad') }
+      ], riwayat, 'Belum ada riwayat konfirmasi pembayaran.')}
+    </section>`;
+}
+
+function formKonfirmasiWali(id) {
+  const tg = (S.data.tagihan || []).find(t => t.id_tagihan === id);
+  if (!tg) return;
+  const sisa = Math.max(0, num(tg.nominal) - num(tg.diskon) - num(tg.terbayar));
+  openModal('Konfirmasi Pembayaran', `
+    <div class="note-box"><b>${esc(nmSantri(tg.id_santri))}</b><br>${esc(tg.jenis || 'SPP')} · ${esc(fmtPeriode(tg.periode))}<br>Sisa tagihan: <b>${rp(sisa)}</b></div>
+    <div class="form-grid two">
+      <div class="field"><label>Tanggal Bayar</label><input id="kwTgl" type="date" value="${today()}"></div>
+      <div class="field"><label>Metode</label><select id="kwMet"><option>QRIS</option><option>Transfer Bank</option></select></div>
+    </div>
+    <div class="field"><label>Jumlah Dibayar (Rp)</label><input id="kwJml" type="number" value="${sisa}"></div>
+    <div class="field"><label>Upload Bukti Bayar (Foto/PDF)</label><input id="kwFile" type="file" accept="image/*,application/pdf"></div>
+    <div class="field"><label>Catatan (opsional)</label><input id="kwCat" placeholder="Contoh: Transfer a.n. Ibu Aisyah"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" id="btnKwSave" onclick="kirimKonfirmasiWali('${id}')">Kirim Konfirmasi</button>`);
+}
+
+function kirimKonfirmasiWali(id) {
+  const fileEl = $('#kwFile');
+  const file = fileEl && fileEl.files && fileEl.files[0];
+  const btn = $('#btnKwSave');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Mengirim…';
+
+  const kirim = async (fileObj) => {
+    try {
+      await api('konfirmasiTransfer', {
+        id_tagihan: id,
+        tanggal: $('#kwTgl').value || today(),
+        metode: $('#kwMet').value,
+        jumlah: num($('#kwJml').value),
+        catatan: ($('#kwCat').value || '').trim(),
+        file: fileObj
+      });
+      closeModal(); await reload(true);
+      toast('Konfirmasi terkirim! Menunggu verifikasi admin.', 'good');
+    } catch (e) {
+      toast(e.message, 'bad');
+      const b = $('#btnKwSave'); if (b) { b.disabled = false; b.textContent = 'Kirim Konfirmasi'; }
+    }
+  };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = String(reader.result || '').split(',')[1] || '';
+      kirim({ data: base64, mime: file.type || 'image/jpeg' });
+    };
+    reader.onerror = () => kirim(null);
+    reader.readAsDataURL(file);
+  } else {
+    kirim(null);
+  }
+}
 
 // ======================================================================
 // 6. PENGUMUMAN (CRUD), PENGATURAN, & PROFIL
