@@ -1192,27 +1192,61 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
 </section>
 
 <!-- HAFALAN & BILQOLAM -->
-<section id="view-setoran" class="view">
-  <div class="santri-head">
-    <div>
-      <h1 class="santri-title">Hafalan & Bilqolam</h1>
-      <div class="santri-sub">Urut setoran dalam 30 hari. Ketuk santri untuk melihat riwayat lengkap.</div>
+<!-- MODAL: CATAT KEHADIRAN USTADZ -->
+<div class="modal-backdrop" id="modalAbsUstadz">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-head"><h3>Catat kehadiran ustadz</h3><button class="btn-icon" onclick="closeModal('modalAbsUstadz')"><i data-lucide="x"></i></button></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Tanggal</label><input type="date" id="auTgl" /></div>
+      <div class="form-group"><label>Ustadz *</label><input id="auNama" placeholder="Nama ustadz" /></div>
+      <div class="form-group"><label>Kelas / Halaqoh</label><input id="auKelas" placeholder="Contoh: Bilqolam 1" /></div>
+      <div class="form-group"><label>Status</label><select id="auStatus"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select></div>
+      <div class="form-group"><label>Jam masuk</label><input type="time" id="auJam" /></div>
+      <div class="form-group"><label>Mengajar sebagai badal untuk</label><input id="auBadal" placeholder="Kosongkan jika bukan badal" /></div>
     </div>
-    <button class="btn btn-primary btn-sm" onclick="openModal('modalSetoranSantri')"><i data-lucide="plus"></i> Input setoran</button>
+    <div class="form-group"><label>Keterangan</label><textarea id="auKet" rows="2"></textarea></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalAbsUstadz')">Batal</button><button class="btn btn-primary" onclick="simpanAbsUstadz()">Simpan</button></div>
   </div>
-  <div class="santri-filter">
-    <div class="santri-search-wrap"><i data-lucide="search"></i><input id="searchHafalan" placeholder="Cari santri..." oninput="renderTabelHafalan()" /></div>
-    <select id="filterKelasHafalan" onchange="renderTabelHafalan()"><option value="">Semua kelas</option></select>
-  </div>
-  <div class="card" style="padding:0;overflow:hidden;">
-    <div class="table-wrap">
-      <table class="santri-table">
-        <thead><tr><th>SANTRI</th><th>POSISI TERAKHIR</th><th>SETORAN 30 HARI</th><th>RATA-RATA</th><th>TERAKHIR SETOR</th><th>AKSI</th></tr></thead>
-        <tbody id="tbodyHafalan"><tr><td colspan="6" class="dash-empty">Belum ada setoran.</td></tr></tbody>
-      </table>
+</div>
+
+<!-- MODAL: TAGIHAN BARU -->
+<div class="modal-backdrop" id="modalTagihanBaru">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-head"><h3>Tagihan baru</h3><button class="btn-icon" onclick="closeModal('modalTagihanBaru')"><i data-lucide="x"></i></button></div>
+    <div class="form-group"><label>Santri *</label><input id="tbSantri" placeholder="Nama / NIS santri" /></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Jenis</label><select id="tbJenis"><option>SPP</option><option>Pendaftaran</option><option>Seragam</option><option>Buku & Kitab</option><option>Kegiatan</option><option>Lainnya</option></select></div>
+      <div class="form-group"><label>Periode</label><input type="month" id="tbPeriode" /></div>
+      <div class="form-group"><label>Nominal (Rp) *</label><input type="number" id="tbNominal" value="50000" /></div>
+      <div class="form-group"><label>Diskon / beasiswa (Rp)</label><input type="number" id="tbDiskon" value="0" /></div>
     </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalTagihanBaru')">Batal</button><button class="btn btn-primary" onclick="simpanKeuModal('tb')">Simpan</button></div>
   </div>
-</section>
+</div>
+
+<!-- MODAL: CATAT PEMASUKAN -->
+<div class="modal-backdrop" id="modalKasMasuk">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-head"><h3>Catat pemasukan</h3><button class="btn-icon" onclick="closeModal('modalKasMasuk')"><i data-lucide="x"></i></button></div>
+    <div class="form-group"><label>Tanggal *</label><input type="date" id="kmTgl" /></div>
+    <div class="form-group"><label>Kategori</label><select id="kmKat"><option>Infaq</option><option>Donasi</option><option>Wakaf</option><option>Pendaftaran</option><option>Lainnya</option></select></div>
+    <div class="form-group"><label>Jumlah (Rp) *</label><input type="number" id="kmJml" /></div>
+    <div class="form-group"><label>Keterangan</label><input id="kmKet" placeholder="Contoh: Kotak infaq Jumat" /></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalKasMasuk')">Batal</button><button class="btn btn-primary" onclick="simpanKas('Pemasukan')">Simpan</button></div>
+  </div>
+</div>
+
+<!-- MODAL: CATAT PENGELUARAN -->
+<div class="modal-backdrop" id="modalKasKeluar">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-head"><h3>Catat pengeluaran</h3><button class="btn-icon" onclick="closeModal('modalKasKeluar')"><i data-lucide="x"></i></button></div>
+    <div class="form-group"><label>Tanggal *</label><input type="date" id="kkTgl" /></div>
+    <div class="form-group"><label>Kategori</label><select id="kkKat"><option>Listrik & Air</option><option>ATK</option><option>Konsumsi</option><option>Kitab & Bilqolam</option><option>Perawatan Gedung</option><option>Kegiatan</option><option>Lainnya</option></select></div>
+    <div class="form-group"><label>Jumlah (Rp) *</label><input type="number" id="kkJml" /></div>
+    <div class="form-group"><label>Keterangan</label><input id="kkKet" placeholder="Contoh: Token listrik" /></div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modalKasKeluar')">Batal</button><button class="btn btn-primary" onclick="simpanKas('Pengeluaran')">Simpan</button></div>
+  </div>
+</div>
 
 <!-- RAPORT & UJIAN (3 Sub-Tab) -->
 <section id="view-ujian" class="view">
