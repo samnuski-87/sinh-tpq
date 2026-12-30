@@ -734,7 +734,7 @@ async function enterApp() {
 async function reload(silent = false) {
   if (!silent) toast('Memuat data terbaru…');
   try {
-    const res = await callServer('bootstrap', {});
+    const res = await callServer('getData', {});
     if (res && typeof res === 'object') {
       S.data = Object.assign({ settings: {}, santri: [], ustadz: [], kelas: [], tagihan: [], kas: [], ujian: [], mutabaah: [], users: [], pengumuman: [] }, res);
       buildIndex();
