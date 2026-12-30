@@ -746,4 +746,253 @@ async function reload(silent = false) {
     if (!silent) toast('Gagal memuat data: ' + e.message, 'warn');
   }
 }
+// ======================================================================
+// HELPER FORM & GRAFIK SEDERHANA
+// ======================================================================
+function miniBarChart(labels, inVals, outVals) {
+  const max = Math.max(1, ...inVals, ...outVals);
+  return `<div class="chart-wrap"><div class="chart-bars">${labels.map((l, i) => `
+    <div class="cb-grp">
+      <div class="cb-cols">
+        <div class="cb-bar" style="height:${Math.max(4, Math.round((inVals[i] || 0) / max * 100))}%" title="Masuk: ${rp(inVals[i] || 0)}"></div>
+        <div class="cb-bar out" style="height:${Math.max(4, Math.round((outVals[i] || 0) / max * 100))}%" title="Keluar: ${rp(outVals[i] || 0)}"></div>
+      </div>
+      <span class="cb-lbl">${esc(l)}</span>
+    </div>`).join('')}</div>
+    <div class="chips small muted"><span>● Pemasukan (Hijau)</span><span>● Pengeluaran (Kuning)</span></div></div>`;
+}
 
+// ======================================================================
+// 1. DASHBOARD / BERANDA
+// ======================================================================
+VIEWS.dashboard = function () {
+  const d = S.data;
+  const santriAktif = (d.santri || []).filter(s => s.status !== 'Nonaktif');
+  const ustadzAktif = (d.ustadz || []).filter(u => u.status !== 'Nonaktif');
+  const bln = thisMonth();
+  const kasBln = (d.kas || []).filter(k => String(k.tanggal).slice(0, 7) === bln);
+  const masukBln = kasBln.filter(k => k.tipe === 'Masuk').reduce((a, b) => a + num(b.jumlah), 0);
+  const keluarBln = kasBln.filter(k => k.tipe === 'Keluar').reduce((a, b) => a + num(b.jumlah), 0);
+  const saldoKas = (d.kas || []).reduce((a, k) => a + (k.tipe === 'Masuk' ? 1 : -1) * num(k.jumlah), 0);
+  const tunggakan = (d.tagihan || []).filter(t => t.status !== 'Lunas');
+
+  // Data grafik 6 bulan terakhir
+  const labels = [], inV = [], outV = [];
+  for (let i = 5; i >= 0; i--) {
+    const dt = new Date(); dt.setDate(1); dt.setMonth(dt.getMonth() - i);
+    const ym = dt.getFullYear() + '-' + p2(dt.getMonth() + 1);
+    labels.push(BULAN[dt.getMonth()].slice(0, 3));
+    inV.push((d.kas || []).filter(k => k.tipe === 'Masuk' && String(k.tanggal).slice(0, 7) === ym).reduce((a, b) => a + num(b.jumlah), 0));
+    outV.push((d.kas || []).filter(k => k.tipe === 'Keluar' && String(k.tanggal).slice(0, 7) === ym).reduce((a, b) => a + num(b.jumlah), 0));
+  }
+
+  return pageHead('Assalamu\'alaikum, ' + ((S.user && S.user.nama) || 'Sahabat'), 'Ringkasan ' + APP_SUB + ' · ' + fmtPeriode(bln)) +
+    `<div class="stats">
+      ${stat('Santri Aktif', santriAktif.length, (d.kelas || []).length + ' halaqah/kelas', 'users', 'good')}
+      ${stat('Asatidz', ustadzAktif.length, 'pengajar aktif', 'star')}
+      ${canFinance(S.user.role) ? stat('Saldo Kas', rp(saldoKas), 'Masuk bln ini: ' + rp(masukBln), 'cash', 'good') : stat('Ujian Tercatat', (d.ujian || []).length, 'total munaqosyah', 'book')}
+      ${canFinance(S.user.role) ? stat('Tagihan Belum Lunas', tunggakan.length, 'jatuh tempo tgl 10', 'bell', tunggakan.length ? 'warn' : 'good') : stat('Pengumuman', (d.pengumuman || []).length, 'info terbaru', 'bell')}
+    </div>` +
+    (canFinance(S.user.role) ? `<section class="card list-card"><div class="card-h"><h2>Arus Kas 6 Bulan Terakhir</h2><span class="badge info">Keluar bln ini: ${rp(keluarBln)}</span></div>${miniBarChart(labels, inV, outV)}</section>` : '') +
+    `<section class="card list-card">
+      <div class="card-h"><h2>Pengumuman Terbaru</h2><button class="btn ghost sm" onclick="go('pengumuman')">Lihat semua</button></div>
+      ${(d.pengumuman || []).slice(0, 3).map(p => `<div class="li"><div><b>${esc(p.judul || 'Info')}</b><div class="small muted">${esc(p.isi || '')}</div></div><span class="small muted">${esc(fmtDate(p.tanggal, true))}</span></div>`).join('') || '<p class="small muted">Belum ada pengumuman.</p>'}
+    </section>`;
+};
+
+// ======================================================================
+// 2. DATA SANTRI + ONBOARDING WHATSAPP
+// ======================================================================
+VIEWS.santri = function () {
+  const q = String(S.f.qSantri || '').toLowerCase();
+  const list = (S.data.santri || []).filter(s => !q || String(s.nama).toLowerCase().includes(q) || String(s.nis || '').includes(q)).sort(byName('nama'));
+  return pageHead('Data Santri', list.length + ' santri terdaftar',
+    isAdminRole(S.user.role) ? `<button class="btn primary sm" onclick="formSantri()">${icon('plus', 16)} Tambah Santri</button>` : '') +
+    `<div class="filters"><div class="field"><input type="search" placeholder="Cari nama atau NIS santri…" value="${esc(S.f.qSantri || '')}" oninput="S.f.qSantri=this.value;renderPage()"></div></div>` +
+    table([
+      { l: 'Santri', h: s => personCell(s.nama, 'NIS: ' + (s.nis || '-') + ' · ' + (s.program || 'TPQ'), s.jk) },
+      { l: 'Kelas', h: s => esc(nmKelas(s.id_kelas) || s.kelas || '-') },
+      { l: 'Wali / WA', h: s => esc(s.nama_wali || '-') + (s.hp_wali ? `<div class="small muted">${esc(s.hp_wali)}</div>` : '') },
+      { l: 'Status', h: s => badge(s.status || 'Aktif', (s.status || 'Aktif') === 'Aktif' ? 'good' : 'warn') },
+      { l: 'Aksi', cls: 'act', h: s => (s.hp_wali ? `<a class="icon-btn" style="display:inline-grid;width:32px;height:32px" target="_blank" rel="noopener" title="Kirim WA Wali" href="${esc(waLink(s.hp_wali, 'Assalamu\'alaikum Wr. Wb. Wali dari ' + s.nama + ','))}">${icon('wa', 15)}</a>` : '') + (isAdminRole(S.user.role) ? ' ' + iconBtn('edit', 'Edit', `formSantri('${s.id_santri}')`) : '') }
+    ], list, 'Belum ada data santri.');
+};
+
+function formSantri(id) {
+  const s = id ? Object.assign({}, S.ix.santri[id]) : { jk: 'L', status: 'Aktif', program: 'Iqro', nominal_spp: 100000 };
+  const kOpts = (S.data.kelas || []).map(k => `<option value="${esc(k.id_kelas)}" ${s.id_kelas === k.id_kelas ? 'selected' : ''}>${esc(k.nama_kelas)}</option>`).join('');
+  openModal(id ? 'Edit Santri' : 'Tambah Santri Baru', `
+    <div class="field"><label>Nama Lengkap Santri *</label><input id="fsNama" value="${esc(s.nama || '')}"></div>
+    <div class="form-grid two">
+      <div class="field"><label>NIS (kosongkan = otomatis)</label><input id="fsNis" value="${esc(s.nis || '')}"></div>
+      <div class="field"><label>L/P</label><select id="fsJk"><option value="L" ${s.jk === 'L' ? 'selected' : ''}>Laki-laki</option><option value="P" ${s.jk === 'P' ? 'selected' : ''}>Perempuan</option></select></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Kelas / Halaqah</label><select id="fsKelas"><option value="">-- Pilih --</option>${kOpts}</select></div>
+      <div class="field"><label>Program</label><select id="fsProg">${PROGRAMS.map(p => `<option ${s.program === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Nama Wali</label><input id="fsWali" value="${esc(s.nama_wali || '')}"></div>
+      <div class="field"><label>No. WhatsApp Wali</label><input id="fsHp" placeholder="0812..." value="${esc(s.hp_wali || '')}"></div>
+    </div>
+    <div class="field"><label>Nominal Syahriyah / bulan (Rp)</label><input id="fsSpp" type="number" value="${esc(s.nominal_spp || 100000)}"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanSantri('${id || ''}')">Simpan Santri</button>`);
+}
+
+async function simpanSantri(id) {
+  const payload = {
+    id_santri: id,
+    nama: ($('#fsNama').value || '').trim(),
+    nis: ($('#fsNis').value || '').trim(),
+    jk: $('#fsJk').value,
+    id_kelas: $('#fsKelas').value,
+    program: $('#fsProg').value,
+    nama_wali: ($('#fsWali').value || '').trim(),
+    hp_wali: ($('#fsHp').value || '').trim(),
+    nominal_spp: num($('#fsSpp').value)
+  };
+  if (!payload.nama) return toast('Nama santri wajib diisi', 'bad');
+  try {
+    const r = await api('saveSantri', { data: payload });
+    closeModal();
+    await reload(true);
+    toast('Data santri tersimpan', 'good');
+    if (r && r.akun && payload.hp_wali) {
+      confirmBox('Akun wali otomatis dibuat. Kirim username & password via WhatsApp sekarang?', () => {
+        window.open(waLink(payload.hp_wali, pesanAkun(r.akun)), '_blank');
+      }, { title: 'Kirim Akun Wali', yes: 'Buka WhatsApp' });
+    }
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+// ======================================================================
+// 3. KELAS / HALAQAH & USTADZ
+// ======================================================================
+VIEWS.kelas = function () {
+  const cur = S.tab.kelas || 'halaqah';
+  const head = pageHead('Kelas & Asatidz', 'Manajemen halaqah, wali kelas, dan data pengajar') + tabs('kelas', [['halaqah', 'Halaqah / Kelas'], ['ustadz', 'Ustadz / Ustadzah']], 'halaqah');
+  if (cur === 'ustadz') {
+    const list = (S.data.ustadz || []).sort(byName('nama'));
+    return head + table([
+      { l: 'Ustadz/Ustadzah', h: u => personCell(u.nama, u.spesialisasi || 'Pengajar TPQ', u.jk) },
+      { l: 'No. HP / WA', h: u => esc(u.no_hp || '-') },
+      { l: 'Honor / Sesi', cls: 'num', h: u => rp(u.honor_per_sesi || 0) },
+      { l: 'Honor Pokok', cls: 'num', h: u => rp(u.honor_pokok || 0) },
+      { l: 'Aksi', cls: 'act', h: u => u.no_hp ? `<a class="icon-btn" style="display:inline-grid;width:32px;height:32px" target="_blank" rel="noopener" href="${esc(waLink(u.no_hp, 'Assalamu\'alaikum ' + u.nama))}">${icon('wa', 15)}</a>` : '' }
+    ], list, 'Belum ada data ustadz/ustadzah.');
+  }
+  const list = (S.data.kelas || []).sort(byName('nama_kelas'));
+  return head + table([
+    { l: 'Nama Halaqah', h: k => `<b>${esc(k.nama_kelas)}</b><div class="small muted">${esc(k.program || 'TPQ')}</div>` },
+    { l: 'Wali Kelas', h: k => esc(nmUstadz(k.id_ustadz)) },
+    { l: 'Jadwal', h: k => esc([k.hari, k.jam_mulai && k.jam_selesai ? k.jam_mulai + '–' + k.jam_selesai : ''].filter(Boolean).join(' · ') || '-') },
+    { l: 'Santri', cls: 'num', h: k => String((S.data.santri || []).filter(s => s.id_kelas === k.id_kelas).length) }
+  ], list, 'Belum ada kelas/halaqah.');
+};
+
+// ======================================================================
+// 4. ABSENSI & UJIAN
+// ======================================================================
+VIEWS.akademik = function () {
+  const cur = S.tab.akd || 'ujian';
+  const head = pageHead('Absensi & Ujian', 'Pencatatan kehadiran, munaqosyah, dan ujian semester') + tabs('akd', [['ujian', 'Ujian & Sertifikat'], ['mutabaah', "Mutaba'ah Wali"]], 'ujian');
+  if (cur === 'mutabaah') {
+    const list = (S.data.mutabaah || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+    return head + table([
+      { l: 'Tanggal', h: m => esc(fmtDate(m.tanggal, true)) },
+      { l: 'Santri', h: m => `<b>${esc(nmSantri(m.id_santri))}</b>` },
+      { l: 'Murojaah', h: m => badge(m.murojaah || 'Ya', m.murojaah === 'Ya' ? 'good' : 'warn') },
+      { l: 'Sholat', cls: 'num', h: m => (m.sholat || 0) + '/5' }
+    ], list, 'Belum ada catatan mutaba\'ah harian.');
+  }
+  const list = (S.data.ujian || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  return head + table([
+    { l: 'Tanggal', h: u => esc(fmtDate(u.tanggal, true)) },
+    { l: 'Santri', h: u => `<b>${esc(nmSantri(u.id_santri))}</b>` },
+    { l: 'Ujian / Materi', h: u => `<b>${esc(u.materi || '-')}</b><div class="small muted">${esc(u.jenis || '')}</div>` },
+    { l: 'Nilai', cls: 'num', h: u => `<b>${esc(u.nilai_akhir || '-')}</b>` },
+    { l: 'Hasil', h: u => badge(u.hasil || '-', u.hasil === 'Lulus' ? 'good' : 'warn') }
+  ], list, 'Belum ada data ujian.');
+};
+
+// ======================================================================
+// 5. KEUANGAN: SYAHRIYAH (JATUH TEMPO TGL 10) & KAS
+// ======================================================================
+VIEWS.keuangan = function () {
+  const cur = S.tab.keu || 'tagihan';
+  const head = pageHead('Syahriyah & Kas', 'Pengelolaan infaq syahriyah (jatuh tempo tgl 10) dan arus kas') +
+    tabs('keu', [['tagihan', 'Tagihan Syahriyah'], ['kas', 'Buku Kas']], 'tagihan');
+  if (cur === 'kas') {
+    const list = (S.data.kas || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+    return head + table([
+      { l: 'Tanggal', h: k => esc(fmtDate(k.tanggal, true)) },
+      { l: 'Keterangan', h: k => `<b>${esc(k.kategori || '-')}</b><div class="small muted">${esc(k.keterangan || '')}</div>` },
+      { l: 'Tipe', h: k => badge(k.tipe, k.tipe === 'Masuk' ? 'good' : 'warn') },
+      { l: 'Jumlah', cls: 'num', h: k => `<b>${rp(k.jumlah)}</b>` }
+    ], list, 'Belum ada transaksi kas.');
+  }
+  const list = (S.data.tagihan || []).slice().sort((a, b) => String(b.periode).localeCompare(String(a.periode)));
+  return head + table([
+    { l: 'Santri', h: t => `<b>${esc(nmSantri(t.id_santri))}</b><div class="small muted">${esc(t.jenis || 'Syahriyah')} · ${esc(fmtPeriode(t.periode))}</div>` },
+    { l: 'Nominal', cls: 'num', h: t => rp(t.nominal) },
+    { l: 'Terbayar', cls: 'num', h: t => rp(t.terbayar || 0) },
+    { l: 'Status', h: t => badge(t.status || 'Belum Lunas', t.status === 'Lunas' ? 'good' : 'warn') }
+  ], list, 'Belum ada tagihan syahriyah.');
+};
+
+// ======================================================================
+// 6. PENGUMUMAN, PENGATURAN, & PROFIL
+// ======================================================================
+VIEWS.pengumuman = function () {
+  const list = (S.data.pengumuman || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  return pageHead('Pengumuman', 'Informasi resmi TPQ Nurul Hikmah') +
+    (list.length ? list.map(p => `<section class="card list-card"><div class="card-h"><h2>${esc(p.judul || 'Pengumuman')}</h2><span class="badge info">${esc(fmtDate(p.tanggal, true))}</span></div><p class="small" style="line-height:1.6">${esc(p.isi || '').replace(/\n/g, '<br>')}</p></section>`).join('') : '<div class="card empty">Belum ada pengumuman.</div>');
+};
+
+VIEWS.pengaturan = function () {
+  const st = S.data.settings || {};
+  return pageHead('Pengaturan', 'Identitas lembaga dan konfigurasi sistem') +
+    `<section class="card list-card"><div class="card-h"><h2>Profil Lembaga</h2></div>
+      <div class="li"><span class="muted">Nama Aplikasi</span><b>${esc(APP_NAME)}</b></div>
+      <div class="li"><span class="muted">Sub-Judul</span><b>${esc(APP_SUB)}</b></div>
+      <div class="li"><span class="muted">Nama Lembaga</span><b>${esc(st.nama_lembaga || 'TPQ Nurul Hikmah')}</b></div>
+      <div class="li"><span class="muted">Kepala / Ketua Yayasan</span><b>${esc(st.kepala || 'Waznun Nuschi, S.Psi')}</b></div>
+      <div class="li"><span class="muted">Backend Endpoint</span><code>Terhubung ke GAS</code></div>
+    </section>`;
+};
+
+VIEWS.profil = function () {
+  const u = S.user || {};
+  return pageHead('Profil Saya', 'Informasi akun yang sedang aktif') +
+    `<section class="card list-card">
+      <div class="brand-lockup"><div class="av" style="width:52px;height:52px;font-size:18px">${esc(String(u.nama || u.username || 'NH').slice(0, 2).toUpperCase())}</div><div><h2 style="font-size:18px">${esc(u.nama || u.username)}</h2><span class="badge good">${esc(ROLE_LABEL[u.role] || u.role)}</span></div></div>
+      <div class="li"><span class="muted">Username</span><code>${esc(u.username || '-')}</code></div>
+      <div class="chips" style="margin-top:8px"><button class="btn danger sm" onclick="doLogout()">Keluar dari Akun</button></div>
+    </section>`;
+};
+
+// ======================================================================
+// BOOTSTRAP APLIKASI
+// ======================================================================
+window.addEventListener('scroll', () => { const tb = $('#topbar'); if (tb) tb.classList.toggle('scrolled', window.scrollY > 4); }, { passive: true });
+window.addEventListener('online', () => { updateNetBadge(); toast('Kembali online', 'good'); });
+window.addEventListener('offline', () => { updateNetBadge(); toast('Koneksi terputus', 'warn'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDialog(); closeModal(); } });
+
+async function boot() {
+  applyTheme(lsGet('sima_theme', 'auto'));
+  updateNetBadge();
+  const tk = lsGet('sima_token', null);
+  const us = lsGet('sima_user', null);
+  if (tk && us) {
+    S.token = tk;
+    S.user = us;
+    await enterApp();
+    return;
+  }
+  showLogin();
+}
+boot();
+</script>
+</body>
+</html>
