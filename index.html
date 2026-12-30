@@ -853,7 +853,7 @@ async function simpanSantri(id) {
   };
   if (!payload.nama) return toast('Nama santri wajib diisi', 'bad');
   try {
-    const r = await api('saveSantri', { data: payload });
+    const r = await api('save', { table: 'Santri', data: payload })
     closeModal();
     await reload(true);
     toast('Data santri tersimpan', 'good');
