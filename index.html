@@ -829,37 +829,172 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
 </section>
 
       <!-- SANTRI -->
-      <section id="view-santri" class="view">
-        <div class="card admin-only">
-          <div class="card-header"><h2 class="card-title"><i data-lucide="user-plus"></i> Tambah Santri (Auto NIS & Akun Wali)</h2></div>
-          <div class="form-grid">
-            <div class="form-group"><label>Nama Santri</label><input class="form-control" id="sNama" /></div>
-            <div class="form-group"><label>JK</label><select class="form-control" id="sJk"><option>L</option><option>P</option></select></div>
-            <div class="form-group"><label>Halaqoh</label><input class="form-control" id="sHalaqoh" placeholder="Misal: Iqro 1" /></div>
-            <div class="form-group"><label>Nama Wali</label><input class="form-control" id="sWali" /></div>
-            <div class="form-group"><label>No WA Wali</label><input class="form-control" id="sWa" placeholder="08..." /></div>
-          </div>
-          <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitSantri()"><i data-lucide="save"></i> Simpan Santri</button></div>
-        </div>
-        <div class="card admin-only">
-          <div class="card-header">
-            <h2 class="card-title"><i data-lucide="file-spreadsheet"></i> Import Santri Massal (Excel / CSV)</h2>
-            <button class="btn btn-outline btn-sm" onclick="downloadTemplateSantri()"><i data-lucide="download"></i> Template Excel</button>
-          </div>
-          <div class="form-grid" style="align-items:end;">
-            <div class="form-group"><label>Pilih File (.xlsx / .xls / .csv)</label><input type="file" class="form-control" id="importFileSantri" accept=".xlsx,.xls,.csv" /></div>
-            <div><button class="btn btn-primary" onclick="prosesImportSantri()"><i data-lucide="upload"></i> Upload & Import</button></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-header"><h2 class="card-title"><i data-lucide="users"></i> Daftar Santri</h2><button class="btn btn-outline btn-sm" onclick="loadSantriWA()"><i data-lucide="refresh-cw"></i> Muat Data</button></div>
-          <div class="form-grid" style="margin-bottom:12px;">
-            <div class="form-group"><input class="form-control" id="searchSantri" placeholder="Cari nama, NIS, atau wali..." oninput="renderSantriFiltered()" /></div>
-            <div class="form-group"><select class="form-control" id="filterHalaqoh" onchange="renderSantriFiltered()"><option value="">Semua Halaqoh</option></select></div>
-          </div>
-          <div class="table-wrap"><table><thead><tr><th>NIS</th><th>Nama</th><th>Halaqoh</th><th>Wali</th><th>WA</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbSantri"></tbody></table></div>
-        </div>
-      </section>
+      <!-- DATA SANTRI -->
+<section id="view-santri" class="view">
+  <div class="santri-head">
+    <div>
+      <h1 class="santri-title">Data Santri</h1>
+      <div class="santri-sub" id="santriSubCount">0 santri aktif · 0 terdaftar. Menambah santri otomatis membuat akun login wali.</div>
+    </div>
+    <div class="santri-actions">
+      <button class="btn btn-outline btn-sm" onclick="showToast('Siapkan file Excel/CSV lalu import di tab Import Data')"><i data-lucide="file-spreadsheet"></i> Import Excel</button>
+      <button class="btn btn-outline btn-sm" onclick="openQrBulk()"><i data-lucide="qr-code"></i> Kartu QR</button>
+      <button class="btn btn-primary btn-sm" onclick="openFormSantri()"><i data-lucide="plus"></i> Tambah santri</button>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="santri-filter">
+    <div class="santri-search-wrap">
+      <i data-lucide="search"></i>
+      <input type="text" id="santriSearch" placeholder="Cari nama, NIS, atau wali..." oninput="renderTabelSantri()" />
+    </div>
+    <select id="santriFilterKelas" onchange="renderTabelSantri()">
+      <option value="">Semua kelas</option>
+    </select>
+    <select id="santriFilterStatus" onchange="renderTabelSantri()">
+      <option value="Aktif">Aktif</option>
+      <option value="Semua">Semua status</option>
+      <option value="Nonaktif">Nonaktif</option>
+    </select>
+  </div>
+
+  <!-- TABEL SANTRI -->
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="table-wrap">
+      <table class="santri-table">
+        <thead>
+          <tr>
+            <th>SANTRI</th>
+            <th>KELAS</th>
+            <th>WALI</th>
+            <th>SPP</th>
+            <th>STATUS</th>
+            <th>AKSI</th>
+          </tr>
+        </thead>
+        <tbody id="tbodySantri">
+          <tr><td colspan="6" class="dash-empty">Memuat data santri...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL: TAMBAH / UBAH DATA SANTRI -->
+<div class="modal-backdrop" id="modalFormSantri">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-head">
+      <h3 id="fsTitle">Tambah data santri</h3>
+      <button class="btn-icon" onclick="closeModal('modalFormSantri')"><i data-lucide="x"></i></button>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Nama lengkap *</label><input id="sNama" placeholder="Contoh: Ahmad Fauzi" /></div>
+      <div class="form-group"><label>NIS (otomatis jika kosong)</label><input id="sNis" placeholder="Otomatis" /></div>
+      <div class="form-group"><label>Jenis kelamin</label><select id="sJk"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+      <div class="form-group"><label>Tanggal lahir</label><input type="date" id="sTglLahir" /></div>
+      <div class="form-group"><label>Kelas / Halaqoh</label><input id="sHalaqoh" placeholder="Contoh: Bilqolam 1" /></div>
+      <div class="form-group"><label>Program</label><input id="sProgram" placeholder="Contoh: Bilqolam" /></div>
+      <div class="form-group"><label>Nama wali</label><input id="sWali" placeholder="Nama orang tua / wali" /></div>
+      <div class="form-group"><label>No. HP/WA wali (dipakai login)</label><input id="sWa" placeholder="0812xxxxxxxx" /></div>
+      <div class="form-group"><label>Tanggal masuk</label><input type="date" id="sTglMasuk" /></div>
+      <div class="form-group"><label>SPP per bulan (Rp)</label><input type="number" id="sSpp" value="50000" /></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalFormSantri')">Batal</button>
+      <button class="btn btn-primary" id="btnSimpanSantri" onclick="submitSantri()"><i data-lucide="save"></i> Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: DETAIL SANTRI -->
+<div class="modal-backdrop" id="modalDetailSantri">
+  <div class="modal-box" style="max-width:640px;">
+    <div class="modal-head">
+      <h3>Detail santri</h3>
+      <button class="btn-icon" onclick="closeModal('modalDetailSantri')"><i data-lucide="x"></i></button>
+    </div>
+    <div id="dsHeader" class="ds-profile-head"></div>
+    <div class="ds-kpi-4">
+      <div class="ds-kpi"><span>Kehadiran 30 hari</span><strong id="dsHadir">-</strong></div>
+      <div class="ds-kpi"><span>Terakhir setor</span><strong id="dsLastSetor">Belum ada</strong></div>
+      <div class="ds-kpi"><span>Rata-rata nilai</span><strong id="dsAvgNilai">-</strong></div>
+      <div class="ds-kpi"><span>Tagihan</span><strong id="dsTagihan">-</strong></div>
+    </div>
+    <div id="dsBio" class="ds-bio-grid"></div>
+    <div class="ds-section-title">SETORAN TERAKHIR</div>
+    <div id="dsSetoranTerakhir" class="ds-empty-box">Belum ada setoran.</div>
+    <div class="ds-section-title">MUTABA'AH DI RUMAH · 7 HARI</div>
+    <div id="dsMutabaah" class="ds-days-7"></div>
+    <div class="ds-actions-bar">
+      <a class="btn btn-outline btn-sm" id="dsBtnWa" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> WA wali</a>
+      <button class="btn btn-outline btn-sm" onclick="openRaportSantri(false)"><i data-lucide="file-text"></i> Raport</button>
+      <button class="btn btn-outline btn-sm" onclick="openRaportSantri(true)"><i data-lucide="award"></i> Raport semester</button>
+      <button class="btn btn-outline btn-sm" onclick="openQrSantri()"><i data-lucide="qr-code"></i> Kartu QR</button>
+      <button class="btn btn-outline btn-sm" onclick="openSetoranSantri()"><i data-lucide="book-open"></i> Input setoran</button>
+      <button class="btn btn-primary btn-sm" onclick="openUbahSantri()"><i data-lucide="pencil"></i> Ubah</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KARTU QR SANTRI -->
+<div class="modal-backdrop" id="modalQrSantri">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-head">
+      <h3>Kartu santri</h3>
+      <button class="btn-icon" onclick="closeModal('modalQrSantri')"><i data-lucide="x"></i></button>
+    </div>
+    <div id="qrCardArea" class="qr-id-card"></div>
+    <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;margin-top:10px;">
+      Ukuran 85,6 × 54 mm (seukuran KTP). Cetak di kertas tebal lalu gunting, atau laminating.
+    </p>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalQrSantri')">Tutup</button>
+      <button class="btn btn-primary" onclick="printSection('qrCardArea')"><i data-lucide="printer"></i> Cetak / Simpan PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RAPORT SANTRI -->
+<div class="modal-backdrop" id="modalRaportSantri">
+  <div class="modal-box" style="max-width:680px;">
+    <div class="modal-head">
+      <h3 id="raportModalTitle">Raport santri</h3>
+      <button class="btn-icon" onclick="closeModal('modalRaportSantri')"><i data-lucide="x"></i></button>
+    </div>
+    <div id="raportPrintArea" class="raport-paper"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalRaportSantri')">Tutup</button>
+      <button class="btn btn-primary" onclick="printSection('raportPrintArea')"><i data-lucide="printer"></i> Cetak / Simpan PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: INPUT SETORAN HAFALAN -->
+<div class="modal-backdrop" id="modalSetoranSantri">
+  <div class="modal-box" style="max-width:540px;">
+    <div class="modal-head">
+      <h3>Input setoran hafalan</h3>
+      <button class="btn-icon" onclick="closeModal('modalSetoranSantri')"><i data-lucide="x"></i></button>
+    </div>
+    <div class="form-group"><label>Santri</label><input id="stModalNama" readonly /></div>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Tanggal</label><input type="date" id="stModalTgl" /></div>
+      <div class="form-group"><label>Jenis setoran</label><select id="stModalJenis"><option>Ziyadah (hafalan baru)</option><option>Murojaah</option></select></div>
+      <div class="form-group"><label>Surat / Jilid</label><input id="stModalMateri" placeholder="Contoh: 114. An-Nas" /></div>
+      <div class="form-group"><label>Juz</label><input id="stModalJuz" value="30" /></div>
+      <div class="form-group"><label>Dari ayat / hal</label><input type="number" id="stModalDari" value="1" /></div>
+      <div class="form-group"><label>Sampai ayat / hal</label><input type="number" id="stModalSampai" value="6" /></div>
+      <div class="form-group"><label>Nilai kelancaran (0-100)</label><input type="number" id="stModalLancar" value="80" /></div>
+      <div class="form-group"><label>Nilai tajwid (0-100)</label><input type="number" id="stModalTajwid" value="80" /></div>
+    </div>
+    <div class="form-group"><label>Nilai makhraj (0-100)</label><input type="number" id="stModalMakhraj" value="80" /></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modalSetoranSantri')">Batal</button>
+      <button class="btn btn-primary" onclick="submitSetoranDariModal()">Simpan setoran</button>
+    </div>
+  </div>
+</div>
 
       <!-- ASATIDZ -->
       <section id="view-asatidz" class="view">
