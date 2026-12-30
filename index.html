@@ -1911,27 +1911,173 @@ function hapusPengumuman(id) {
   }, { danger: true, yes: 'Hapus' });
 }
 
+// ======================================================================
+// 7. PENGATURAN LEMBAGA, MANAJEMEN AKUN & PROFIL (NO. 5)
+// ======================================================================
 VIEWS.pengaturan = function () {
+  const cur = S.tab.set || 'lembaga';
+  const head = pageHead('Pengaturan & Akun', 'Identitas lembaga, konfigurasi syahriyah/honor, dan manajemen pengguna') +
+    tabs('set', [
+      ['lembaga', 'Profil Lembaga'],
+      ['users', 'Manajemen Akun']
+    ], 'lembaga');
+  return cur === 'users' ? head + tabManajemenAkun() : head + tabPengaturanLembaga();
+};
+
+// ---------- 5A. EDIT PENGATURAN LEMBAGA ----------
+function tabPengaturanLembaga() {
   const st = S.data.settings || {};
-  return pageHead('Pengaturan', 'Identitas lembaga dan konfigurasi sistem') +
-    `<section class="card list-card"><div class="card-h"><h2>Profil Lembaga</h2></div>
-      <div class="li"><span class="muted">Nama Aplikasi</span><b>${esc(APP_NAME)}</b></div>
-      <div class="li"><span class="muted">Sub-Judul</span><b>${esc(APP_SUB)}</b></div>
-      <div class="li"><span class="muted">Nama Lembaga</span><b>${esc(st.nama_lembaga || 'TPQ Nurul Hikmah')}</b></div>
-      <div class="li"><span class="muted">Kepala / Ketua Yayasan</span><b>${esc(st.kepala || 'Waznun Nuschi, S.Psi')}</b></div>
-      <div class="li"><span class="muted">Backend Endpoint</span><code>Terhubung ke GAS</code></div>
+  return `<section class="card list-card">
+    <div class="form-grid two">
+      <div class="field"><label>Nama Lembaga</label><input id="stNama" value="${esc(st.nama_lembaga || 'TPQ Nurul Hikmah')}"></div>
+      <div class="field"><label>Nama Kepala / Ketua Yayasan</label><input id="stKepala" value="${esc(st.kepala || 'Waznun Nuschi, S.Psi')}"></div>
+      <div class="field"><label>Nama Bendahara</label><input id="stBend" value="${esc(st.bendahara || '')}"></div>
+      <div class="field"><label>Kota (untuk TTD PDF)</label><input id="stKota" value="${esc(st.kota || 'Malang')}"></div>
+      <div class="field"><label>No. Telepon / WA Lembaga</label><input id="stTelp" value="${esc(st.telepon || '')}"></div>
+      <div class="field"><label>Tahun Ajaran</label><input id="stTA" value="${esc(st.tahun_ajaran || '2026/2027')}"></div>
+      <div class="field"><label>Nominal Syahriyah Default (Rp)</label><input id="stSpp" type="number" value="${esc(st.nominal_spp_default || 50000)}"></div>
+      <div class="field"><label>Tgl Jatuh Tempo Syahriyah</label><input id="stJT" type="number" min="1" max="28" value="${esc(st.jatuh_tempo_hari || 10)}"></div>
+      <div class="field"><label>Honor / Sesi Default (Rp)</label><input id="stHonor" type="number" value="${esc(st.honor_per_sesi_default || 5000)}"></div>
+      <div class="field"><label>Password Default Akun Baru</label><input id="stPwDef" value="${esc(st.password_default || 'nurulhikmah')}"></div>
+    </div>
+    <div class="field"><label>Alamat Lembaga</label><input id="stAlamat" value="${esc(st.alamat || '')}"></div>
+    <div class="form-grid two">
+      <div class="field"><label>Info Rekening Bank</label><input id="stRek" value="${esc(st.rekening || '')}" placeholder="Contoh: BSI 7123456789 a.n. TPQ Nurul Hikmah"></div>
+      <div class="field"><label>Info / Catatan QRIS</label><input id="stQris" value="${esc(st.info_qris || '')}" placeholder="Link gambar QRIS atau keterangan"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn primary" onclick="simpanPengaturanLembaga()">${icon('tick', 16)} Simpan Pengaturan</button>
+    </div>
+  </section>`;
+}
+
+async function simpanPengaturanLembaga() {
+  const settings = {
+    nama_lembaga: ($('#stNama').value || '').trim(),
+    kepala: ($('#stKepala').value || '').trim(),
+    bendahara: ($('#stBend').value || '').trim(),
+    kota: ($('#stKota').value || 'Malang').trim(),
+    telepon: ($('#stTelp').value || '').trim(),
+    tahun_ajaran: ($('#stTA').value || '').trim(),
+    nominal_spp_default: String(num($('#stSpp').value)),
+    jatuh_tempo_hari: String(num($('#stJT').value) || 10),
+    honor_per_sesi_default: String(num($('#stHonor').value)),
+    password_default: ($('#stPwDef').value || 'nurulhikmah').trim(),
+    alamat: ($('#stAlamat').value || '').trim(),
+    rekening: ($('#stRek').value || '').trim(),
+    info_qris: ($('#stQris').value || '').trim()
+  };
+  try {
+    await api('saveSettings', { settings });
+    await reload(true);
+    toast('Pengaturan lembaga tersimpan', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+// ---------- 5B. MANAJEMEN AKUN (TAMBAH ADMIN, RESET PW, STATUS) ----------
+function tabManajemenAkun() {
+  const list = (S.data.users || []).slice().sort(byName('nama'));
+  return `<div class="chips"><button class="btn primary sm" onclick="formTambahAdmin()">${icon('plus', 16)} Tambah Admin Baru</button></div>` +
+    table([
+      { l: 'Pengguna', h: u => `<b>${esc(u.nama)}</b><div class="small muted"><code>${esc(u.username)}</code> ${u.no_hp ? '· ' + esc(u.no_hp) : ''}</div>` },
+      { l: 'Role', h: u => badge(ROLE_LABEL[u.role] || u.role, u.role === 'admin' ? 'info' : '') },
+      { l: 'Status', h: u => badge(u.status || 'Aktif', u.status === 'Aktif' ? 'good' : 'warn') },
+      { l: 'Aksi', cls: 'act', h: u => {
+        let b = `<button class="btn ghost sm" onclick="prosesResetPassword('${u.user_id}','${esc(u.nama)}','${esc(u.no_hp || '')}')">Reset PW</button> `;
+        if (u.user_id !== S.user.user_id) {
+          const next = u.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
+          b += `<button class="btn ${u.status === 'Aktif' ? 'danger' : 'soft'} sm" onclick="ubahStatusAkun('${u.user_id}','${next}')">${u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}</button>`;
+        }
+        return b;
+      }}
+    ], list, 'Belum ada data pengguna.');
+}
+
+function formTambahAdmin() {
+  openModal('Tambah Admin Baru', `
+    <div class="field"><label>Nama Lengkap *</label><input id="taNama" placeholder="Contoh: Bendahara TPQ"></div>
+    <div class="form-grid two">
+      <div class="field"><label>Username *</label><input id="taUser" placeholder="Tanpa spasi"></div>
+      <div class="field"><label>No. WhatsApp (opsional)</label><input id="taHp" placeholder="0812..."></div>
+    </div>
+    <p class="small muted">Password awal mengikuti pengaturan default lembaga.</p>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanTambahAdmin()">Buat Akun Admin</button>`);
+}
+
+async function simpanTambahAdmin() {
+  const payload = {
+    nama: ($('#taNama').value || '').trim(),
+    username: ($('#taUser').value || '').trim().toLowerCase(),
+    no_hp: ($('#taHp').value || '').trim()
+  };
+  if (!payload.nama || !payload.username) return toast('Nama dan username wajib diisi', 'bad');
+  try {
+    const r = await api('tambahAdmin', payload);
+    closeModal(); await reload(true);
+    toast('Admin baru berhasil dibuat', 'good');
+    if (r && r.akun && payload.no_hp) {
+      confirmBox('Kirim username & password admin baru via WhatsApp sekarang?', () => {
+        window.open(waLink(payload.no_hp, pesanAkun(r.akun)), '_blank');
+      }, { title: 'Kirim Akun Admin', yes: 'Buka WhatsApp' });
+    }
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function prosesResetPassword(userId, nama, hp) {
+  confirmBox(`Reset password akun <b>${esc(nama)}</b> ke password default lembaga?`, async () => {
+    const r = await api('resetPassword', { user_id: userId });
+    await reload(true);
+    toast(`Password direset ke: ${r.password}`, 'good');
+    if (hp) {
+      confirmBox('Kirim password baru ke WhatsApp pengguna?', () => {
+        window.open(waLink(hp, pesanAkun(r)), '_blank');
+      }, { title: 'Kirim WA', yes: 'Buka WhatsApp' });
+    }
+  }, { title: 'Reset Password', yes: 'Reset Sekarang' });
+}
+
+async function ubahStatusAkun(userId, status) {
+  try {
+    await api('setUserStatus', { user_id: userId, status });
+    await reload(true);
+    toast('Status akun diubah menjadi ' + status, 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+// ---------- 5C. PROFIL & GANTI PASSWORD MANDIRI ----------
+VIEWS.profil = function () {
+  const u = S.user || {};
+  return pageHead('Profil Saya', 'Informasi akun yang sedang aktif & ganti password') +
+    `<section class="card list-card">
+      <div class="brand-lockup">
+        <div class="av" style="width:52px;height:52px;font-size:18px">${esc(String(u.nama || u.username || 'NH').slice(0, 2).toUpperCase())}</div>
+        <div><h2 style="font-size:18px">${esc(u.nama || u.username)}</h2><span class="badge good">${esc(ROLE_LABEL[u.role] || u.role)}</span></div>
+      </div>
+      <div class="li"><span class="muted">Username</span><code>${esc(u.username || '-')}</code></div>
+    </section>
+    <section class="card list-card">
+      <div class="card-h"><h2>Ganti Password</h2></div>
+      <div class="form-grid two">
+        <div class="field"><label>Password Lama</label><input id="pwLama" type="password" placeholder="Masukkan password lama"></div>
+        <div class="field"><label>Password Baru (min. 6 karakter)</label><input id="pwBaru" type="password" placeholder="Masukkan password baru"></div>
+      </div>
+      <div class="chips">
+        <button class="btn primary sm" onclick="simpanGantiPassword()">Simpan Password Baru</button>
+        <button class="btn danger sm" onclick="doLogout()">Keluar dari Akun</button>
+      </div>
     </section>`;
 };
 
-VIEWS.profil = function () {
-  const u = S.user || {};
-  return pageHead('Profil Saya', 'Informasi akun yang sedang aktif') +
-    `<section class="card list-card">
-      <div class="brand-lockup"><div class="av" style="width:52px;height:52px;font-size:18px">${esc(String(u.nama || u.username || 'NH').slice(0, 2).toUpperCase())}</div><div><h2 style="font-size:18px">${esc(u.nama || u.username)}</h2><span class="badge good">${esc(ROLE_LABEL[u.role] || u.role)}</span></div></div>
-      <div class="li"><span class="muted">Username</span><code>${esc(u.username || '-')}</code></div>
-      <div class="chips" style="margin-top:8px"><button class="btn danger sm" onclick="doLogout()">Keluar dari Akun</button></div>
-    </section>`;
-};
+async function simpanGantiPassword() {
+  const lama = $('#pwLama').value || '';
+  const baru = $('#pwBaru').value || '';
+  if (!lama || baru.length < 6) return toast('Isi password lama dan password baru (min. 6 karakter)', 'bad');
+  try {
+    await api('changePassword', { lama, baru });
+    $('#pwLama').value = ''; $('#pwBaru').value = '';
+    toast('Password berhasil diperbarui!', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
 
 // ======================================================================
 // BOOTSTRAP APLIKASI
