@@ -1183,6 +1183,193 @@ async function simpanMutabaah() {
     toast("Mutaba'ah harian tersimpan", 'good');
   } catch (e) { toast(e.message, 'bad'); }
 }
+// ======================================================================
+// NO. 2: MODUL EVALUASI, UJIAN, RAPORT PDF & SERTIFIKAT PDF
+// ======================================================================
+const JENIS_UJIAN_BQ = [
+  'Kenaikan Jilid BilQolam',
+  'Khatam BilQolam',
+  'Munaqosyah Juz Amma',
+  "Munaqosyah Al-Qur'an",
+  "Tasmi' Surat",
+  'Ujian Semester'
+];
+
+function printPreviewHtml(title, bodyHtml) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Pop-up diblokir browser. Izinkan pop-up untuk mencetak PDF.', 'warn');
+  w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${esc(title)}</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;color:#111;margin:0;padding:18px;font-size:13px;line-height:1.45}
+    .kop{text-align:center;border-bottom:2px solid #0F766E;padding-bottom:10px;margin-bottom:14px}
+    .kop h2{margin:0;color:#0F766E;font-size:19px}
+    .kop p{margin:2px 0;font-size:11.5px;color:#444}
+    table{width:100%;border-collapse:collapse;margin:8px 0 14px}
+    th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}
+    th{background:#f2f7f6;font-size:12px}
+    .r{text-align:right}
+    .ttd{display:flex;justify-content:space-around;margin-top:30px;text-align:center}
+    .ttd div{min-width:160px}
+    .ttd .sp{height:52px}
+    .sert{border:8px double #0F766E;padding:34px 28px;text-align:center;min-height:165mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
+    .sert h1{font-size:34px;letter-spacing:4px;color:#0F766E;margin:8px 0 4px}
+    .sert h2{font-size:26px;margin:10px 0 4px;border-bottom:1px solid #aaa;display:inline-block;padding:0 24px 4px}
+    .pb{page-break-after:always}
+    @media print{.no-p{display:none!important}body{padding:0}}
+  </style></head><body>
+  <div class="no-p" style="margin-bottom:14px;display:flex;gap:8px">
+    <button onclick="window.print()" style="padding:8px 16px;background:#0F766E;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer">Cetak / Simpan PDF</button>
+    <button onclick="window.close()" style="padding:8px 14px;background:#eee;border:0;border-radius:8px;cursor:pointer">Tutup</button>
+  </div>${bodyHtml}</body></html>`);
+  w.document.close();
+}
+
+// ---------- 2A. UJIAN & SERTIFIKAT ----------
+function tabUjianSertifikat() {
+  const list = (S.data.ujian || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+  const lulus = list.filter(u => u.hasil === 'Lulus').length;
+  return `<div class="stats">
+    ${stat('Total Ujian', list.length, 'tercatat di sistem', 'star')}
+    ${stat('Lulus', lulus, list.length ? Math.round(lulus / list.length * 100) + '% kelulusan' : '-', 'tick', 'good')}
+    ${stat('Sertifikat Terbit', list.filter(u => u.no_sertifikat).length, 'siap cetak PDF', 'print')}
+  </div>
+  <div class="chips"><button class="btn primary sm" onclick="formUjianBaru()">${icon('plus', 16)} Catat Ujian</button></div>` +
+  table([
+    { l: 'Santri', h: u => `<b>${esc(nmSantri(u.id_santri))}</b><div class="small muted">${esc(fmtDate(u.tanggal, true))}</div>` },
+    { l: 'Ujian & Materi', h: u => `<b>${esc(u.materi || '-')}</b><div class="small muted">${esc(u.jenis || '')} · Penguji: ${esc(u.penguji || '-')}</div>` },
+    { l: 'Nilai', cls: 'num', h: u => `<b>${esc(u.nilai_akhir || '-')}</b>` },
+    { l: 'Hasil', h: u => badge(u.hasil || '-', u.hasil === 'Lulus' ? 'good' : 'warn') + (u.no_sertifikat ? `<div class="small muted">${esc(u.no_sertifikat)}</div>` : '') },
+    { l: 'Aksi', cls: 'act', h: u => (u.no_sertifikat ? `<button class="btn soft sm" onclick="cetakSertifikatPdf('${u.id}')">${icon('print', 14)} Sertifikat</button> ` : '') + iconBtn('trash', 'Hapus', `hapusUjian('${u.id}')`, 'danger') }
+  ], list, 'Belum ada data ujian tercatat.');
+}
+
+function formUjianBaru() {
+  const sOpts = (S.data.santri || []).filter(s => s.status !== 'Nonaktif').sort(byName('nama')).map(s => `<option value="${esc(s.id_santri)}">${esc(s.nama)}</option>`).join('');
+  openModal('Catat Ujian / Munaqosyah', `
+    <div class="field"><label>Santri</label><select id="ujSantri">${sOpts}</select></div>
+    <div class="form-grid two">
+      <div class="field"><label>Tanggal</label><input id="ujTgl" type="date" value="${today()}"></div>
+      <div class="field"><label>Jenis Ujian</label><select id="ujJenis">${JENIS_UJIAN_BQ.map(j => `<option>${esc(j)}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Materi *</label><input id="ujMat" placeholder="Contoh: BilQolam Jilid 4 / Juz 30"></div>
+      <div class="field"><label>Penguji</label><input id="ujPenguji" value="${esc((S.user && S.user.nama) || '')}"></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Kelancaran</label><input id="ujK" type="number" min="0" max="100" value="85"></div>
+      <div class="field"><label>Tajwid</label><input id="ujT" type="number" min="0" max="100" value="85"></div>
+    </div>
+    <div class="form-grid two">
+      <div class="field"><label>Makhraj</label><input id="ujM" type="number" min="0" max="100" value="85"></div>
+      <div class="field"><label>Hasil</label><select id="ujHasil"><option value="">Otomatis (Lulus ≥ 70)</option><option value="Lulus">Lulus</option><option value="Mengulang">Mengulang</option></select></div>
+    </div>
+    <div class="field"><label>Catatan Penguji</label><input id="ujCat" placeholder="Opsional"></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanUjian()">Simpan Ujian</button>`);
+}
+
+async function simpanUjian() {
+  const data = {
+    id_santri: $('#ujSantri').value,
+    tanggal: $('#ujTgl').value || today(),
+    jenis: $('#ujJenis').value,
+    materi: ($('#ujMat').value || '').trim(),
+    penguji: ($('#ujPenguji').value || '').trim(),
+    n_kelancaran: $('#ujK').value,
+    n_tajwid: $('#ujT').value,
+    n_makhraj: $('#ujM').value,
+    hasil: $('#ujHasil').value,
+    catatan: ($('#ujCat').value || '').trim()
+  };
+  if (!data.materi) return toast('Materi ujian wajib diisi', 'bad');
+  try {
+    const row = await api('saveUjian', { data });
+    closeModal(); await reload(true);
+    toast('Ujian tersimpan · ' + (row.hasil || ''), 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function hapusUjian(id) {
+  confirmBox('Hapus data ujian ini?', async () => {
+    await api('removeUjian', { id });
+    await reload(true); toast('Data ujian dihapus', 'good');
+  }, { danger: true, yes: 'Hapus' });
+}
+
+function cetakSertifikatPdf(id) {
+  const u = (S.data.ujian || []).find(x => x.id === id);
+  if (!u) return;
+  const st = S.data.settings || {};
+  const s = S.ix.santri[u.id_santri] || {};
+  const html = `<style>@page{size:A4 landscape;margin:10mm}</style>
+  <div class="sert">
+    <p style="font-weight:700;color:#0F766E;margin:0">${esc(st.nama_lembaga || 'TPQ Nurul Hikmah')}</p>
+    <h1>SERTIFIKAT</h1>
+    <p style="margin:0;color:#555">Nomor: ${esc(u.no_sertifikat)}</p>
+    <p style="margin-top:20px">Diberikan kepada:</p>
+    <h2>${esc(s.nama || nmSantri(u.id_santri))}</h2>
+    <p class="small" style="color:#555;margin:4px 0 18px">NIS: ${esc(s.nis || '-')} · ${esc(nmKelas(s.id_kelas) || '-')}</p>
+    <p style="font-size:15px">telah dinyatakan <b>LULUS</b> ${esc(u.jenis)} <b>${esc(u.materi)}</b><br>pada ${esc(fmtDate(u.tanggal))} dengan nilai akhir <b>${esc(u.nilai_akhir)}</b></p>
+    <div class="ttd">
+      <div><p>Penguji</p><div class="sp"></div><b>${esc(u.penguji || '-')}</b></div>
+      <div><p>${esc(st.kota || 'Malang')}, ${esc(fmtDate(u.tanggal))}<br>Kepala Lembaga</p><div class="sp"></div><b>${esc(st.kepala || 'Waznun Nuschi, S.Psi')}</b></div>
+    </div>
+  </div>`;
+  printPreviewHtml('Sertifikat ' + nmSantri(u.id_santri), html);
+}
+
+// ---------- 2B. RAPORT SEMESTER (CETAK PDF) ----------
+function tabRaportSemester() {
+  const sem = S.f.rapSem || semesterOf_(today());
+  S.f.rapSem = sem;
+  const santriList = (S.data.santri || []).filter(s => s.status !== 'Nonaktif').sort(byName('nama'));
+  return `<section class="card list-card">
+    <div class="filters">
+      <div class="field"><label>Semester</label><input value="${esc(sem)}" placeholder="Contoh: 2026/2027-1" onchange="S.f.rapSem=this.value;renderPage()"></div>
+      <div class="field"><button class="btn primary sm" onclick="muatRekapRaport()">${icon('chart', 15)} Muat Rekap & Raport</button></div>
+    </div>
+    <p class="small muted">Klik tombol <b>Cetak PDF</b> di samping nama santri untuk mencetak raport semester berkop lembaga.</p>
+    ${table([
+      { l: 'Santri', h: s => personCell(s.nama, 'NIS: ' + (s.nis || '-') + ' · ' + nmKelas(s.id_kelas), s.jk) },
+      { l: 'Aksi', cls: 'act', h: s => `<button class="btn soft sm" onclick="cetakRaportPdf('${s.id_santri}','${esc(sem)}')">${icon('print', 14)} Cetak Raport PDF</button>` }
+    ], santriList, 'Belum ada santri aktif.')}
+  </section>`;
+}
+
+async function muatRekapRaport() {
+  toast('Memuat rekap semester ' + (S.f.rapSem || '') + '…');
+  try {
+    S._rekap = await api('rekapSemester', { semester: S.f.rapSem || semesterOf_(today()) });
+    toast('Rekap siap dicetak (' + (S._rekap.santri || []).length + ' santri)', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+async function cetakRaportPdf(idSantri, sem) {
+  try {
+    toast('Menyiapkan raport…');
+    const rk = await api('rekapSemester', { semester: sem, id_santri: idSantri });
+    const x = (rk.santri || [])[0];
+    if (!x) return toast('Data raport tidak ditemukan', 'bad');
+    const st = S.data.settings || {};
+    const html = `<div class="kop"><h2>${esc(st.nama_lembaga || 'TPQ Nurul Hikmah')}</h2><p>LAPORAN HASIL BELAJAR SANTRI · SEMESTER ${esc(sem)}</p></div>
+    <table><tbody>
+      <tr><th style="width:28%">Nama Santri</th><td><b>${esc(x.nama)}</b></td><th style="width:22%">NIS</th><td>${esc(x.nis || '-')}</td></tr>
+      <tr><th>Kelas / Halaqah</th><td>${esc(nmKelas(x.id_kelas) || '-')}</td><th>Program</th><td>${esc(x.program || 'BilQolam')}</td></tr>
+    </tbody></table>
+    <p><b>A. Kehadiran</b></p>
+    <table><thead><tr><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Total Pertemuan</th></tr></thead>
+    <tbody><tr><td>${x.hadir.H}</td><td>${x.hadir.I}</td><td>${x.hadir.S}</td><td>${x.hadir.A}</td><td>${x.hadir.total}</td></tr></tbody></table>
+    <p><b>B. Capaian Setoran & Nilai</b></p>
+    <table><thead><tr><th>Total Setoran</th><th>Halaman BilQolam</th><th>Ayat Ziyadah</th><th>Rata-rata Nilai</th></tr></thead>
+    <tbody><tr><td>${x.setoran}</td><td>${x.halaman}</td><td>${x.ayat}</td><td><b>${x.nilai.rata || '-'}</b></td></tr></tbody></table>
+    <p><b>C. Ujian Semester / Munaqosyah</b></p>
+    ${x.ujian.length ? `<table><thead><tr><th>Tanggal</th><th>Ujian</th><th>Nilai</th><th>Hasil</th></tr></thead><tbody>${x.ujian.map(u => `<tr><td>${esc(fmtDate(u.tanggal, true))}</td><td>${esc(u.jenis + ' · ' + u.materi)}</td><td>${esc(u.nilai_akhir)}</td><td>${esc(u.hasil)}</td></tr>`).join('')}</tbody></table>` : '<p class="small muted">Belum ada ujian di semester ini.</p>'}
+    <div class="ttd">
+      <div><p>Wali Santri</p><div class="sp"></div><b>( ........................ )</b></div>
+      <div><p>${esc(st.kota || 'Malang')}, ${esc(fmtDate(today()))}<br>Kepala Lembaga</p><div class="sp"></div><b>${esc(st.kepala || 'Waznun Nuschi, S.Psi')}</b></div>
+    </div>`;
+    printPreviewHtml('Raport ' + x.nama, html);
+  } catch (e) { toast(e.message, 'bad'); }
+}
 
 // ======================================================================
 // 5. KEUANGAN: SYAHRIYAH (JATUH TEMPO TGL 10) & KAS
