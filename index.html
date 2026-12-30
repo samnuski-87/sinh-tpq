@@ -2468,6 +2468,19 @@ switchView = function(name) {
     pullDist = 0;
   }, { passive: true });
 })();
+    function switchSubtab(group, tab, btn) {
+  btn.parentElement.querySelectorAll(".subtab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll(`[id^="${group}-"]`).forEach(p => p.classList.remove("active"));
+  const target = $(`${group}-${tab}`);
+  if (target) target.classList.add("active");
+}
+
+// Pastikan pilihan Iqro diganti Bilqolam pada dropdown jenis setoran:
+// <option>Ziyadah (hafalan baru)</option>
+// <option>Murojaah (mengulang)</option>
+// <option>Tilawah / Tahsin</option>
+// <option>Bilqolam</option>
  </script>
 </body>
 </html>
