@@ -922,9 +922,10 @@ VIEWS.akademik = function () {
   if (cur === 'absUstadz') return head + tabAbsensiUstadz();
   if (cur === 'hafalan') return head + tabSetoranBilQolam();
   if (cur === 'target') return head + tabTargetSemester();
-  if (cur === 'ujian') return head + tabUjianSertifikat();
-if (cur === 'raport') return head + tabRaportSemester();
-return head + tabMutabaahWali();
+    if (cur === 'ujian') return head + tabUjianSertifikat();
+  if (cur === 'raport') return head + tabRaportSemester();
+  return head + tabMutabaahWali();
+};
 
 // ---------- 1A. ABSENSI SANTRI ----------
 function tabAbsensiSantri() {
