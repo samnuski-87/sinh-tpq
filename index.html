@@ -868,7 +868,7 @@
               <span style="font-weight:700;font-size:0.9rem;">Daftar Akun Sistem</span>
               <div style="display:flex;gap:6px;">
                 <button class="btn btn-primary btn-sm" onclick="openModal('addAdminModal')">+ Tambah admin</button>
-                <button class="btn btn-outline btn-sm" onclick="loadSheet('Users','tbUsers',['username','nama','role','wa','status'])">Muat Akun</button>
+                <button class="btn btn-outline btn-sm" onclick="loadSheet('Users','tbUsers',['username','nama','role','no_hp','status'])">Muat Akun</button>
               </div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>WA</th><th>Status</th></tr></thead><tbody id="tbUsers"></tbody></table></div>
@@ -1041,6 +1041,7 @@
       wali:       ["dashboard", "absensi", "setoran", "keuangan", "ujian", "info", "profil"],
       ustadz:     ["dashboard", "santri", "halaqoh", "absensi", "setoran", "ujian", "laporan", "info", "profil"],
       pengurus:   ["dashboard", "santri", "halaqoh", "absensi", "setoran", "ujian", "laporan", "info", "profil"],
+      admin:      ["dashboard", "santri", "asatidz", "halaqoh", "absensi", "setoran", "keuangan", "gaji", "ujian", "laporan", "info", "arsip", "pengaturan", "profil"],
       superadmin: ["dashboard", "santri", "asatidz", "halaqoh", "absensi", "setoran", "keuangan", "gaji", "ujian", "laporan", "info", "arsip", "pengaturan", "profil"]
     };
 
@@ -1063,9 +1064,10 @@
     function waLink(nomor, pesan = "") { let c = String(nomor || "").replace(/\D/g, ""); if (!c) return ""; if (c.startsWith("0")) c = "62" + c.slice(1); return "https://wa.me/" + c + (pesan ? "?text=" + encodeURIComponent(pesan) : ""); }
 
     async function apiCall(action, payload = {}) {
+      const token = localStorage.getItem("SINH_TOKEN") || "";
       const res = await fetch(CONFIG.GAS_EXEC_URL, {
         method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, ...payload })
+        body: JSON.stringify({ token, action, payload, ...payload })
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
       return await res.json();
@@ -1104,7 +1106,8 @@
       const role = String(user.role || "wali").toLowerCase();
       const allowed = ROLE_TABS[role] || ROLE_TABS.guest;
       document.querySelectorAll("[data-view]").forEach(btn => btn.classList.toggle("role-hidden", !allowed.includes(btn.dataset.view)));
-      const isAdmin = role === "superadmin", isStaff = ["superadmin", "ustadz", "pengurus"].includes(role);
+      const isAdmin = ["admin", "superadmin"].includes(role);
+      const isStaff = ["admin", "superadmin", "ustadz", "pengurus"].includes(role);
       document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("role-hidden", !isAdmin));
       document.querySelectorAll(".staff-only").forEach(el => el.classList.toggle("role-hidden", !isStaff));
       $("userBadge").textContent = user.nama + " (" + role + ")"; $("userBadge").style.display = "inline-flex";
@@ -1228,8 +1231,8 @@
       if (!nama) return showToast("Nama santri wajib diisi");
       try {
         const r = await apiCall("tambahSantri", { nama, jk: $("sJk").value, halaqoh: $("sHalaqoh").value, wali, wa });
-        showToast(r.message + (r.nis ? " (" + r.nis + ")" : ""));
-        if (r.status === "ok") {
+        showToast((r.message || r.error || "Selesai") + (r.nis ? " (" + r.nis + ")" : ""));
+        if (r.ok || r.status === "ok") {
           closeModal("modalFormSantri"); loadSantriWA();
           if (wa) openAkunCreatedModal({ title: "Akun wali dibuat", desc: `Akun wali untuk ${nama} siap dipakai.`, username: wa, password: r.defaultPw || getDefPw(), wa, roleLabel: `Wali santri ${nama}` });
         }
@@ -1247,7 +1250,7 @@
           const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
           if (!rows.length) return showToast("File kosong");
-          const r = await apiCall("importSantri", { rows }); showToast(r.message); fi.value = ""; loadSantriWA();
+          const r = await apiCall("importSantri", { rows }); showToast(r.message || r.error || "Selesai"); fi.value = ""; loadSantriWA();
         } catch (err) { showToast("Gagal baca file: " + err.message); }
       };
       reader.readAsArrayBuffer(fi.files[0]);
@@ -1291,7 +1294,7 @@
     async function absenViaNis(nis) {
       const kode = String(nis || "").trim(); if (!kode) return;
       const r = await apiCall("simpanAbsensi", { tipe: "Santri", kode, nama: "", status: "Hadir", pengganti: "" });
-      showToast(r.message || "Absensi Hadir tersimpan"); $("qrManualNis").value = "";
+      showToast(r.message || r.error || "Absensi Hadir tersimpan"); $("qrManualNis").value = "";
     }
     function startQRScanner() {
       if (typeof Html5Qrcode === "undefined") return showToast("Library QR belum termuat");
@@ -1304,14 +1307,14 @@
     function stopQRScanner() { if (html5Qr && html5Qr.isScanning) html5Qr.stop().catch(() => {}); }
     async function simpanAbsUstadz() {
       const r = await apiCall("simpanAbsensi", { tipe: "Ustadz", kode: $("auKode").value, nama: $("auNama").value, status: $("auStatus").value, pengganti: $("auBadal").value });
-      showToast(r.message || "Kehadiran ustadz tersimpan");
+      showToast(r.message || r.error || "Kehadiran ustadz tersimpan");
     }
 
     // === ASATIDZ, HALAQOH, KEUANGAN, GAJI, UJIAN, LAPORAN ===
     async function loadUstadz() { await loadSheet("Ustadz", "tbUstadz", ["nama", "username", "wa", "halaqoh", "gaji_pokok", "tarif_hadir"]); }
     async function submitUstadz() {
       const r = await apiCall("tambahUstadz", { nama: $("uNama").value, username: $("uUser").value, wa: $("uWa").value, halaqoh: $("uHalaqoh").value, gaji_pokok: $("uPokok").value, tarif_hadir: $("uHadir").value, tarif_badal: $("uBadal").value });
-      showToast(r.message); closeModal("modalFormUstadz"); loadUstadz();
+      showToast(r.message || r.error || "Selesai"); closeModal("modalFormUstadz"); loadUstadz();
     }
     async function loadHalaqohWA() {
       const tb = $("tbHalaqoh"); tb.innerHTML = '<tr><td colspan="6" style="text-align:center;">Memuat...</td></tr>';
@@ -1323,10 +1326,10 @@
         }).join("") : '<tr><td colspan="6" style="text-align:center;">Belum ada halaqoh</td></tr>';
       } catch (e) { tb.innerHTML = `<tr><td colspan="6" style="color:#ef4444;">Error: ${e.message}</td></tr>`; }
     }
-    async function submitHalaqoh() { const r = await apiCall("tambahHalaqoh", { nama: $("hNama").value, ustadz: $("hUstadz").value, wa_ustadz: $("hWa").value, tingkat: $("hTingkat").value }); showToast(r.message); $("hNama").value = ""; loadHalaqohWA(); }
-    async function submitSetoran() { const r = await apiCall("simpanSetoran", { nis: $("stNis").value, nama: $("stNama").value, jenis: $("stJenis").value, materi: $("stMateri").value, nilai: $("stNilai").value }); showToast(r.message); $("stMateri").value = ""; }
-    async function submitMutabaah() { const r = await apiCall("simpanMutabaah", { nis: $("mNis").value, sholat_5waktu: $("mSholat").value, murojaah: $("mMurojaah").value, tilawah: $("mTilawah").value }); showToast(r.message); }
-    async function submitKeuangan() { const r = await apiCall("simpanKeuangan", { jenis: $("kJenis").value, kategori: $("kKat").value, nama: $("kNama").value, nominal: $("kNom").value, metode: $("kMetode").value }); showToast(r.message); $("kNom").value = ""; loadKeuanganKuitansi(); }
+    async function submitHalaqoh() { const r = await apiCall("tambahHalaqoh", { nama: $("hNama").value, ustadz: $("hUstadz").value, wa_ustadz: $("hWa").value, tingkat: $("hTingkat").value }); showToast(r.message || r.error || "Selesai"); $("hNama").value = ""; loadHalaqohWA(); }
+    async function submitSetoran() { const r = await apiCall("simpanSetoran", { nis: $("stNis").value, nama: $("stNama").value, jenis: $("stJenis").value, materi: $("stMateri").value, nilai: $("stNilai").value }); showToast(r.message || r.error || "Selesai"); $("stMateri").value = ""; }
+    async function submitMutabaah() { const r = await apiCall("simpanMutabaah", { nis: $("mNis").value, sholat_5waktu: $("mSholat").value, murojaah: $("mMurojaah").value, tilawah: $("mTilawah").value }); showToast(r.message || r.error || "Selesai"); }
+    async function submitKeuangan() { const r = await apiCall("simpanKeuangan", { jenis: $("kJenis").value, kategori: $("kKat").value, nama: $("kNama").value, nominal: $("kNom").value, metode: $("kMetode").value }); showToast(r.message || r.error || "Selesai"); $("kNom").value = ""; loadKeuanganKuitansi(); }
     async function loadKeuanganKuitansi() {
       const tb = $("tbKeu"); tb.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat...</td></tr>';
       try {
@@ -1338,7 +1341,7 @@
         }).join("") : '<tr><td colspan="8" style="text-align:center;">Belum ada transaksi</td></tr>';
       } catch (e) { tb.innerHTML = `<tr><td colspan="8" style="color:#ef4444;">Error: ${e.message}</td></tr>`; }
     }
-    async function hitungGaji() { const r = await apiCall("hitungGaji", { bulan: $("gBulan").value }); showToast(r.message); loadGajiSlip(); }
+    async function hitungGaji() { const r = await apiCall("hitungGaji", { bulan: $("gBulan").value }); showToast(r.message || r.error || "Selesai"); loadGajiSlip(); }
     async function loadGajiSlip() {
       const tb = $("tbGaji"); tb.innerHTML = '<tr><td colspan="8" style="text-align:center;">Memuat...</td></tr>';
       try {
@@ -1349,7 +1352,7 @@
         }).join("") : '<tr><td colspan="8" style="text-align:center;">Belum ada rekap honor</td></tr>';
       } catch (e) { tb.innerHTML = `<tr><td colspan="8" style="color:#ef4444;">Error: ${e.message}</td></tr>`; }
     }
-    async function submitUjian() { const r = await apiCall("simpanUjian", { periode: $("ujPeriode").value, nis: $("ujNis").value, nama: $("ujNama").value, jenis: $("ujJenis").value, tahsin: $("ujTahsin").value, tahfidz: $("ujTahfidz").value, fiqih: $("ujFiqih").value, adab: $("ujAdab").value }); showToast(r.message); loadUjianCetak(); }
+    async function submitUjian() { const r = await apiCall("simpanUjian", { periode: $("ujPeriode").value, nis: $("ujNis").value, nama: $("ujNama").value, jenis: $("ujJenis").value, tahsin: $("ujTahsin").value, tahfidz: $("ujTahfidz").value, fiqih: $("ujFiqih").value, adab: $("ujAdab").value }); showToast(r.message || r.error || "Selesai"); loadUjianCetak(); }
     async function loadUjianCetak() {
       const tb = $("tbUjian"); tb.innerHTML = '<tr><td colspan="7" style="text-align:center;">Memuat...</td></tr>';
       try {
@@ -1409,8 +1412,8 @@
         tb.innerHTML = rows.length ? rows.map(r => `<tr>${cols.map(c => `<td>${c === 'nominal' || c === 'gaji_pokok' || c === 'tarif_hadir' ? rp(r[c]) : (r[c] ?? '-')}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${cols.length}" style="text-align:center;">Belum ada data</td></tr>`;
       } catch (e) { tb.innerHTML = `<tr><td colspan="${cols.length}" style="color:#ef4444;">Error: ${e.message}</td></tr>`; }
     }
-    async function submitPengumuman() { const r = await apiCall("simpanPengumuman", { judul: $("pJudul").value, kategori: $("pKat").value, isi: $("pIsi").value }); showToast(r.message); $("pJudul").value = ""; $("pIsi").value = ""; }
-    async function submitArsip() { const r = await apiCall("simpanArsip", { kategori: $("arKat").value, nama_dokumen: $("arNama").value, nomor: $("arNo").value, link_drive: $("arLink").value }); showToast(r.message); $("arNama").value = ""; }
+    async function submitPengumuman() { const r = await apiCall("simpanPengumuman", { judul: $("pJudul").value, kategori: $("pKat").value, isi: $("pIsi").value }); showToast(r.message || r.error || "Selesai"); $("pJudul").value = ""; $("pIsi").value = ""; }
+    async function submitArsip() { const r = await apiCall("simpanArsip", { kategori: $("arKat").value, nama_dokumen: $("arNama").value, nomor: $("arNo").value, link_drive: $("arLink").value }); showToast(r.message || r.error || "Selesai"); $("arNama").value = ""; }
 
     function openAkunCreatedModal({ title, desc, username, password, wa, roleLabel }) {
       const teks = `*${getLembaga().appName} — ${getLembaga().nama}*\nAkun untuk ${roleLabel}:\nUsername: ${username}\nPassword: ${password}\nLink: ${window.location.origin}`;
@@ -1422,8 +1425,8 @@
       const nama = $("admNama").value.trim(), username = $("admUser").value.trim().toLowerCase().replace(/\s+/g, ""), wa = $("admWa").value.trim(), email = $("admEmail").value.trim();
       if (!nama || !username) return showToast("Nama & username wajib diisi");
       const r = await apiCall("tambahAdmin", { nama, username, wa, email });
-      if (r.status === "ok") { closeModal("addAdminModal"); openAkunCreatedModal({ title: "Akun admin dibuat", desc: `Akun ${nama} siap dipakai.`, username, password: r.user?.password || getDefPw(), wa, roleLabel: `Admin ${nama}` }); }
-      else showToast(r.message);
+      if (r.ok || r.status === "ok") { closeModal("addAdminModal"); openAkunCreatedModal({ title: "Akun admin dibuat", desc: `Akun ${nama} siap dipakai.`, username, password: r.user?.password || getDefPw(), wa, roleLabel: `Admin ${nama}` }); }
+      else showToast(r.error || r.message || "Gagal");
     }
 
     function getList(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return Array.isArray(v) && v.length ? v : fallback; } catch { return fallback; } }
@@ -1457,11 +1460,24 @@
     function setTheme(mode) { localStorage.setItem("SIMANH_THEME", mode); document.body.classList.toggle("dark-mode", mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches)); }
 
     async function doLoginStandalone() {
-      const u = $("lsUser").value.trim(), p = $("lsPass").value.trim(); if (!u || !p) return showToast("Isi username dan password");
+      const u = $("lsUser").value.trim(), p = $("lsPass").value.trim();
+      if (!u || !p) return showToast("Isi username dan password");
       try {
         const r = await apiCall("login", { username: u, password: p });
-        if (r.status === "ok") { localStorage.setItem("SINH_USER", JSON.stringify(r.user)); applyRBAC(); loadDashboard(); showToast("Selamat datang, " + r.user.nama); if (r.user.must_change_pw) openModal("pwModal"); }
-        else showToast(r.message || "Login gagal");
+        if (r.ok && r.data && r.data.user) {
+          localStorage.setItem("SINH_TOKEN", r.data.token || "");
+          localStorage.setItem("SINH_USER", JSON.stringify(r.data.user));
+          applyRBAC(); loadDashboard();
+          showToast("Selamat datang, " + r.data.user.nama);
+          if (r.data.user.wajib_ganti_pw === "Ya") openModal("pwModal");
+        } else if (r.status === "ok" && r.user) {
+          localStorage.setItem("SINH_USER", JSON.stringify(r.user));
+          applyRBAC(); loadDashboard();
+          showToast("Selamat datang, " + r.user.nama);
+          if (r.user.must_change_pw) openModal("pwModal");
+        } else {
+          showToast(r.error || r.message || "Login gagal");
+        }
       } catch (e) { showToast("Gagal koneksi: " + e.message); }
     }
     async function submitChangePassword() {
@@ -1469,11 +1485,11 @@
       if (p1.length < 6) return showToast("Minimal 6 karakter"); if (p1 !== p2) return showToast("Password tidak sama");
       const user = getUser(); if (!user) return;
       const r = await apiCall("changePassword", { username: user.username, newPassword: p1 });
-      if (r.status === "ok") { user.must_change_pw = false; localStorage.setItem("SINH_USER", JSON.stringify(user)); closeModal("pwModal"); showToast("Password diperbarui!"); }
-      else showToast(r.message);
+      if (r.ok || r.status === "ok") { user.must_change_pw = false; user.wajib_ganti_pw = "Tidak"; localStorage.setItem("SINH_USER", JSON.stringify(user)); closeModal("pwModal"); showToast("Password diperbarui!"); }
+      else showToast(r.error || r.message || "Gagal");
     }
-    async function doResetPassword() { const u = $("rstUser").value.trim(); if (!u) return; const r = await apiCall("resetPassword", { username: u }); showToast(r.message); $("rstUser").value = ""; }
-    function doLogout() { localStorage.removeItem("SINH_USER"); $("lsPass").value = ""; applyRBAC(); showToast("Anda telah keluar"); }
+    async function doResetPassword() { const u = $("rstUser").value.trim(); if (!u) return; const r = await apiCall("resetPassword", { username: u }); showToast(r.message || r.error || "Selesai"); $("rstUser").value = ""; }
+    function doLogout() { localStorage.removeItem("SINH_TOKEN"); localStorage.removeItem("SINH_USER"); $("lsPass").value = ""; applyRBAC(); showToast("Anda telah keluar"); }
     function saveConfig() { localStorage.setItem("SINH_GAS_URL", $("gasUrlInput").value.trim()); showToast("URL disimpan"); testConnection(); }
 
     document.addEventListener("keydown", e => {
