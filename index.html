@@ -1857,13 +1857,59 @@ function cetakLaporanDonatur(pr, tM, tK, saldo, sAktif, uAktif) {
 }
 
 // ======================================================================
-// 6. PENGUMUMAN, PENGATURAN, & PROFIL
+// 6. PENGUMUMAN (CRUD), PENGATURAN, & PROFIL
 // ======================================================================
 VIEWS.pengumuman = function () {
   const list = (S.data.pengumuman || []).slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
-  return pageHead('Pengumuman', 'Informasi resmi TPQ Nurul Hikmah') +
-    (list.length ? list.map(p => `<section class="card list-card"><div class="card-h"><h2>${esc(p.judul || 'Pengumuman')}</h2><span class="badge info">${esc(fmtDate(p.tanggal, true))}</span></div><p class="small" style="line-height:1.6">${esc(p.isi || '').replace(/\n/g, '<br>')}</p></section>`).join('') : '<div class="card empty">Belum ada pengumuman.</div>');
+  return pageHead('Pengumuman', 'Informasi resmi TPQ Nurul Hikmah',
+    isAdminRole(S.user.role) ? `<button class="btn primary sm" onclick="formPengumuman()">${icon('plus', 16)} Buat Pengumuman</button>` : '') +
+    (list.length ? list.map(p => `<section class="card list-card">
+      <div class="card-h">
+        <h2>${esc(p.judul || 'Pengumuman')}</h2>
+        <div class="chips">
+          <span class="badge info">${esc(p.target || 'Semua')}</span>
+          <span class="badge">${esc(fmtDate(p.tanggal, true))}</span>
+          ${isAdminRole(S.user.role) ? iconBtn('edit', 'Edit', `formPengumuman('${p.id}')`) + ' ' + iconBtn('trash', 'Hapus', `hapusPengumuman('${p.id}')`, 'danger') : ''}
+        </div>
+      </div>
+      <p class="small" style="line-height:1.6">${esc(p.isi || '').replace(/\n/g, '<br>')}</p>
+    </section>`).join('') : '<div class="card empty">Belum ada pengumuman.</div>');
 };
+
+function formPengumuman(id) {
+  const p = id ? (S.data.pengumuman || []).find(x => x.id === id) || {} : { target: 'Semua', aktif: 'Ya' };
+  openModal(id ? 'Edit Pengumuman' : 'Buat Pengumuman Baru', `
+    <div class="field"><label>Judul *</label><input id="fpJudul" value="${esc(p.judul || '')}"></div>
+    <div class="form-grid two">
+      <div class="field"><label>Target Penerima</label><select id="fpTarget"><option ${p.target === 'Semua' ? 'selected' : ''}>Semua</option><option ${p.target === 'Ustadz' ? 'selected' : ''}>Ustadz</option><option ${p.target === 'Wali' ? 'selected' : ''}>Wali</option></select></div>
+      <div class="field"><label>Status</label><select id="fpAktif"><option value="Ya" ${p.aktif !== 'Tidak' ? 'selected' : ''}>Aktif</option><option value="Tidak" ${p.aktif === 'Tidak' ? 'selected' : ''}>Disembunyikan</option></select></div>
+    </div>
+    <div class="field"><label>Isi Pengumuman *</label><textarea id="fpIsi" rows="4">${esc(p.isi || '')}</textarea></div>
+  `, `<button class="btn ghost sm" onclick="closeModal()">Batal</button><button class="btn primary sm" onclick="simpanPengumuman('${id || ''}')">Simpan</button>`);
+}
+
+async function simpanPengumuman(id) {
+  const data = {
+    id,
+    judul: ($('#fpJudul').value || '').trim(),
+    target: $('#fpTarget').value,
+    aktif: $('#fpAktif').value,
+    isi: ($('#fpIsi').value || '').trim()
+  };
+  if (!data.judul || !data.isi) return toast('Judul dan isi pengumuman wajib diisi', 'bad');
+  try {
+    await api('save', { table: 'Pengumuman', data });
+    closeModal(); await reload(true);
+    toast('Pengumuman tersimpan', 'good');
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+function hapusPengumuman(id) {
+  confirmBox('Hapus pengumuman ini?', async () => {
+    await api('remove', { table: 'Pengumuman', id });
+    await reload(true); toast('Pengumuman dihapus', 'good');
+  }, { danger: true, yes: 'Hapus' });
+}
 
 VIEWS.pengaturan = function () {
   const st = S.data.settings || {};
