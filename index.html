@@ -2293,6 +2293,51 @@ async function ubahStatusAkun(userId, status) {
     toast('Status akun diubah menjadi ' + status, 'good');
   } catch (e) { toast(e.message, 'bad'); }
 }
+    
+// ---------- 5D. ARSIP DATA LAMA (> 6 BULAN) ----------
+function tabArsipData() {
+  const st = S.data.settings || {};
+  const arsip = S.data.arsip || {};
+  const d = new Date();
+  d.setDate(d.getDate() - 185);
+  const defBatas = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+
+  return `<section class="card list-card">
+    <div class="card-h"><h2>Arsip Data Lama</h2></div>
+    <div class="note-box">
+      Gunakan fitur ini untuk memindahkan data lama (<b>Absensi Santri, Absensi Ustadz, Hafalan, Mutaba'ah, & Log</b>) agar ukuran Google Sheets tetap ringan dan aplikasi cepat dibuka.<br>
+      <span class="small muted">Syarat: Hanya data yang lebih lama dari <b>6 bulan</b> yang dapat diarsipkan.</span>
+    </div>
+    <div class="li"><span class="muted">Status Arsip Terakhir</span><b>${arsip.sampai || st.arsip_sampai ? 'S.d. ' + esc(fmtDate(arsip.sampai || st.arsip_sampai)) : 'Belum pernah diarsipkan'}</b></div>
+    <div class="filters">
+      <div class="field"><label>Arsipkan data sebelum tanggal</label><input id="arsTgl" type="date" value="${esc(defBatas)}" max="${esc(defBatas)}"></div>
+    </div>
+    <div class="chips">
+      <button class="btn primary sm" id="btnArsip" onclick="prosesArsipData()">${icon('layers', 15)} Arsipkan Sekarang</button>
+    </div>
+  </section>`;
+}
+
+function prosesArsipData() {
+  const sebelum = $('#arsTgl').value;
+  if (!sebelum) return toast('Pilih tanggal batas arsip', 'bad');
+  confirmBox(`Arsipkan seluruh data absensi, hafalan, mutaba'ah, dan log sebelum <b>${esc(fmtDate(sebelum))}</b>?`, async () => {
+    const btn = $('#btnArsip');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Mengarsipkan…'; }
+    try {
+      const r = await api('arsipkan', { sebelum });
+      await reload(true);
+      const h = r.hasil || {};
+      const total = Object.keys(h).reduce((a, k) => a + num(h[k]), 0);
+      toast(`Arsip selesai (${total} baris diproses)`, 'good');
+    } catch (e) {
+      toast(e.message, 'bad');
+    } finally {
+      const b = $('#btnArsip');
+      if (b) { b.disabled = false; b.textContent = 'Arsipkan Sekarang'; }
+    }
+  }, { title: 'Konfirmasi Arsip Data', yes: 'Ya, Arsipkan' });
+}
 
 // ---------- 5C. PROFIL & GANTI PASSWORD MANDIRI ----------
 VIEWS.profil = function () {
