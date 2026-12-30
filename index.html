@@ -1057,25 +1057,147 @@ body.dark-mode #ptrIndicator { color: #6ee7b7; }
 </div>
 
       <!-- ASATIDZ -->
-      <section id="view-asatidz" class="view">
-        <div class="card">
-          <div class="card-header"><h2 class="card-title"><i data-lucide="user-plus"></i> Tambah Asatidz</h2></div>
-          <div class="form-grid">
-            <div class="form-group"><label>Nama Ustadz/ah</label><input class="form-control" id="uNama" /></div>
-            <div class="form-group"><label>Username</label><input class="form-control" id="uUser" /></div>
-            <div class="form-group"><label>No WA</label><input class="form-control" id="uWa" /></div>
-            <div class="form-group"><label>Halaqoh</label><input class="form-control" id="uHalaqoh" /></div>
-            <div class="form-group"><label>Gaji Pokok</label><input type="number" class="form-control" id="uPokok" value="50000" /></div>
-            <div class="form-group"><label>Tarif Hadir</label><input type="number" class="form-control" id="uHadir" value="5000" /></div>
-            <div class="form-group"><label>Tarif Badal</label><input type="number" class="form-control" id="uBadal" value="5000" /></div>
-          </div>
-          <div style="margin-top:12px;"><button class="btn btn-primary" onclick="submitUstadz()"><i data-lucide="save"></i> Simpan Asatidz</button></div>
+      <!-- DATA USTADZ -->
+<section id="view-asatidz" class="view">
+  <div class="santri-head">
+    <div>
+      <h1 class="santri-title">Data Ustadz</h1>
+      <div class="santri-sub" id="ustSubCount">1 pengajar aktif. Menambah ustadz otomatis membuat akun login dengan No. HP / Username.</div>
+    </div>
+    <div class="santri-actions">
+      <button class="btn btn-outline btn-sm" onclick="showToast('Siapkan Excel/CSV di tab Import Data')"><i data-lucide="file-spreadsheet"></i> Import Excel</button>
+      <button class="btn btn-primary btn-sm" onclick="openFormUstadz()"><i data-lucide="plus"></i> Tambah ustadz</button>
+    </div>
+  </div>
+  <div class="santri-filter">
+    <div class="santri-search-wrap"><i data-lucide="search"></i><input id="ustSearch" placeholder="Cari nama, No. HP, atau keahlian..." oninput="renderUstadzCards()" /></div>
+  </div>
+  <div id="ustCardList"></div>
+</section>
+
+<!-- GAJI PENGAJAR -->
+<section id="view-gaji" class="view">
+  <div class="santri-head">
+    <div>
+      <h1 class="santri-title">Gaji Pengajar</h1>
+      <div class="santri-sub">Rumus: (sesi hadir × honor per sesi) + honor pokok + tunjangan + bonus − potongan.</div>
+    </div>
+    <button class="btn btn-primary btn-sm" id="btnHitungGaji" onclick="hitungGajiBulanIni()"><i data-lucide="calculator"></i> Hitung gaji</button>
+  </div>
+  <div class="santri-filter">
+    <input type="month" id="gajiBulanFilter" onchange="renderTabelGaji()" />
+  </div>
+  <div class="ds-kpi-4" style="grid-template-columns:repeat(3,1fr);">
+    <div class="ds-kpi"><span>Total gaji</span><strong id="gjTotal">Rp 0</strong></div>
+    <div class="ds-kpi"><span>Sudah dibayar</span><strong id="gjSudah">Rp 0</strong></div>
+    <div class="ds-kpi"><span>Belum dibayar</span><strong id="gjBelum">Rp 0</strong></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="table-wrap">
+      <table class="santri-table">
+        <thead><tr><th>PENGAJAR</th><th>SESI</th><th>POKOK + TUNJANGAN</th><th>BONUS / POTONGAN</th><th>TOTAL</th><th>STATUS</th><th>AKSI</th></tr></thead>
+        <tbody id="tbodyGaji"><tr><td colspan="7" class="dash-empty">Belum ada data gaji. Tekan "Hitung gaji".</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- LAPORAN (4 Sub-Tab) -->
+<section id="view-laporan" class="view">
+  <div class="santri-head">
+    <div>
+      <h1 class="santri-title">Laporan</h1>
+      <div class="santri-sub">Rekap bulanan siap cetak, salin, atau unduh CSV untuk Excel/Google Sheets.</div>
+    </div>
+  </div>
+  <div class="subtab-bar">
+    <button class="subtab-btn active" onclick="switchSubtab('lap', 'absensi', this)">Absensi</button>
+    <button class="subtab-btn" onclick="switchSubtab('lap', 'keuangan', this)">Keuangan</button>
+    <button class="subtab-btn" onclick="switchSubtab('lap', 'hafalan', this)">Hafalan</button>
+    <button class="subtab-btn" onclick="switchSubtab('lap', 'donatur', this)">Donatur</button>
+  </div>
+
+  <!-- Sub-tab: Absensi -->
+  <div id="lap-absensi" class="subtab-pane active">
+    <div class="santri-filter">
+      <input type="month" id="lapAbsBulan" />
+      <select id="lapAbsKelas"><option value="">Semua kelas</option></select>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" style="font-size:0.95rem;">Rekap absensi santri</h3>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="copyLaporan('lapAbsTable')">Salin</button>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV('lapAbsTable','rekap-absensi.csv')">CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="openPreviewLaporan('Laporan Absensi Santri','lapAbsTable')">Cetak</button>
         </div>
-        <div class="card">
-          <div class="card-header"><h2 class="card-title"><i data-lucide="user-check"></i> Data Asatidz</h2><button class="btn btn-outline btn-sm" onclick="loadSheet('Ustadz','tbUstadz',['id','username','nama','wa','halaqoh','gaji_pokok'])">Muat Data</button></div>
-          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Username</th><th>Nama</th><th>WA</th><th>Halaqoh</th><th>Pokok</th></tr></thead><tbody id="tbUstadz"></tbody></table></div>
+      </div>
+      <div class="table-wrap" id="lapAbsTable"><table><thead><tr><th>NAMA</th><th>KELAS</th><th>HADIR</th><th>IZIN</th><th>SAKIT</th><th>ALPA</th><th>% HADIR</th></tr></thead><tbody id="tbodyLapAbs"><tr><td colspan="7" class="dash-empty">Memuat data...</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- Sub-tab: Keuangan -->
+  <div id="lap-keuangan" class="subtab-pane">
+    <div class="santri-filter"><input type="month" id="lapKeuBulan" /></div>
+    <div class="ds-kpi-4" style="grid-template-columns:repeat(3,1fr);">
+      <div class="ds-kpi"><span>Saldo awal</span><strong id="lapSaldoAwal">Rp 0</strong></div>
+      <div class="ds-kpi"><span>Masuk − keluar</span><strong id="lapNet">Rp 0</strong></div>
+      <div class="ds-kpi"><span>Saldo akhir</span><strong id="lapSaldoAkhir">Rp 0</strong></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" style="font-size:0.95rem;">Laporan arus kas</h3>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="copyLaporan('lapKeuTable')">Salin</button>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV('lapKeuTable','arus-kas.csv')">CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="openPreviewLaporan('Laporan Arus Kas','lapKeuTable')">Cetak</button>
         </div>
-      </section>
+      </div>
+      <div class="table-wrap" id="lapKeuTable"><table><thead><tr><th>JENIS</th><th>KATEGORI</th><th>JUMLAH</th></tr></thead><tbody id="tbodyLapKeu"><tr><td colspan="3" class="dash-empty">Tidak ada data untuk filter ini.</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- Sub-tab: Hafalan -->
+  <div id="lap-hafalan" class="subtab-pane">
+    <div class="santri-filter">
+      <input type="month" id="lapHafBulan" />
+      <select id="lapHafKelas"><option value="">Semua kelas</option></select>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title" style="font-size:0.95rem;">Rekap capaian hafalan & BilQolam</h3>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="copyLaporan('lapHafTable')">Salin</button>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV('lapHafTable','rekap-hafalan.csv')">CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="openPreviewLaporan('Rekap Capaian Hafalan & BilQolam','lapHafTable')">Cetak</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="lapHafTable"><table><thead><tr><th>NAMA</th><th>KELAS</th><th>SETORAN</th><th>AYAT ZIYADAH</th><th>RATA-RATA</th><th>POSISI AKHIR</th></tr></thead><tbody id="tbodyLapHaf"><tr><td colspan="6" class="dash-empty">Memuat data...</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- Sub-tab: Donatur -->
+  <div id="lap-donatur" class="subtab-pane">
+    <div class="santri-filter"><input type="month" id="lapDonBulan" /></div>
+    <div class="ds-kpi-4" style="grid-template-columns:repeat(3,1fr);">
+      <div class="ds-kpi"><span>Kehadiran</span><strong id="donHadir">0%</strong></div>
+      <div class="ds-kpi"><span>Hafalan baru</span><strong id="donHafal">0 ayat</strong></div>
+      <div class="ds-kpi"><span>Saldo kas</span><strong id="donSaldo">Rp 0</strong></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title" style="font-size:0.95rem;margin-bottom:4px;">Laporan untuk donatur & yayasan</h3>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">Satu halaman berisi ringkasan kegiatan, prestasi santri, arus kas, dan grafik 6 bulan.</p>
+      <div class="form-group">
+        <label>Pesan pengelola (opsional)</label>
+        <textarea id="donPesan" rows="2" placeholder="Contoh: Alhamdulillah bulan ini 3 santri khatam juz 30..."></textarea>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn btn-primary btn-sm" onclick="openPreviewLaporan('Laporan Donatur & Yayasan','lapKeuTable')"><i data-lucide="printer"></i> Lihat & cetak PDF</button>
+        <button class="btn btn-outline btn-sm" onclick="salinRingkasanDonaturWA()"><i data-lucide="copy"></i> Salin ringkasan untuk WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</section>
 
       <!-- HALAQOH -->
       <section id="view-halaqoh" class="view">
