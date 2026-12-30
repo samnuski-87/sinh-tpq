@@ -913,8 +913,10 @@ VIEWS.akademik = function () {
       ['absUstadz', 'Absensi Ustadz & Badal'],
       ['hafalan', 'Setoran BilQolam'],
       ['target', 'Target Semester'],
-      ['mutabaah', "Mutaba'ah Wali"]
-    ], 'absSantri');
+         ['mutabaah', "Mutaba'ah Wali"],
+   ['ujian', 'Ujian & Sertifikat'],
+   ['raport', 'Raport Semester']
+ ], 'absSantri');
 
   if (cur === 'absSantri') return head + tabAbsensiSantri();
   if (cur === 'absUstadz') return head + tabAbsensiUstadz();
