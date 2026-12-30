@@ -783,6 +783,7 @@ function miniBarChart(labels, inVals, outVals) {
 // 1. DASHBOARD / BERANDA
 // ======================================================================
 VIEWS.dashboard = function () {
+  if (S.user && S.user.role === 'wali') return viewDashboardWali();
   const d = S.data;
   const santriAktif = (d.santri || []).filter(s => s.status !== 'Nonaktif');
   const ustadzAktif = (d.ustadz || []).filter(u => u.status !== 'Nonaktif');
