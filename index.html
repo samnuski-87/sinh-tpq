@@ -3071,16 +3071,16 @@ function targetTab(rk) {
   const r = semesterRange_(rk.semester), total = daysBetween(r.dari, r.sampai) + 1, lewat = Math.max(0, Math.min(total, daysBetween(r.dari, today()) + 1)), harap = Math.round(lewat / total * 100);
   const ada = rk.santri.filter(x => x.target), rata = ada.length ? Math.round(ada.reduce((a, x) => a + Math.min(150, targetPct(x)), 0) / ada.length) : 0;
   return '<div class="stats">' + stat('Punya target', ada.length + '/' + rk.santri.length, 'santri di kelas ini', 'star') + stat('Rata-rata tercapai', ada.length ? rata + '%' : '–', 'Semester sudah berjalan ' + harap + '%', 'chart', rata >= harap ? 'good' : 'warn') + stat('Tertinggal', ada.filter(x => targetPct(x) < harap * 0.8).length, 'di bawah 80% dari jadwal', 'alert', '') + '</div>' +
-    '<div class="chips"><button class="btn primary" onclick="formTarget(S._rk.santri.map(x=>x.id_santri),true)"' + (rk.santri.length ? '' : ' disabled') + '>' + icon('star', 18) + ' Atur target sekelas</button></div>' +
+    '<div class="chips"><button class="btn primary" onclick="openTargetEditor(S._rk.santri.map(x=>x.id_santri),true)"' + (rk.santri.length ? '' : ' disabled') + '>' + icon('star', 18) + ' Atur target sekelas</button></div>' +
     table([
       { l: 'Santri', cls: 'main', h: x => personCell(x.nama, x.program + ' · ' + posisiText(x.posisiAkhir), '', x.jk) },
       { l: 'Target', h: x => x.target ? '<b>' + esc(x.target.jumlah + ' ' + (x.target.satuan === 'halaman' ? 'halaman BilQolam' : 'ayat')) + '</b>' + (x.target.catatan ? '<div class="small muted">' + esc(x.target.catatan) + '</div>' : '') : badge('Belum ada', '') },
       { l: 'Capaian', h: x => { const p = targetPct(x); return '<b>' + esc(capaianTeks(x)) + '</b>' + (p != null ? '<div class="bar-track" style="margin-top:6px;min-width:120px"><div class="bar-fill' + (p >= 100 ? '' : p < harap * 0.8 ? ' gold' : '') + '" style="width:' + Math.min(100, p) + '%"></div></div>' : ''); } },
       { l: 'Status', h: x => { const p = targetPct(x); return p == null ? '–' : p >= 100 ? badge('Tercapai ' + p + '%', 'good') : p >= harap * 0.8 ? badge(p + '% · sesuai jadwal', 'info') : badge(p + '% · tertinggal', 'warn'); } },
-      { l: 'Aksi', cls: 'act', h: x => '<button class="btn ghost sm" onclick="formTarget([\'' + x.id_santri + '\'])">' + icon('edit', 16) + ' Target</button>' }
+      { l: 'Aksi', cls: 'act', h: x => '<button class="btn ghost sm" onclick="openTargetEditor([\'' + x.id_santri + '\'])">' + icon('edit', 16) + ' Target</button>' }
     ], rk.santri, 'Belum ada santri aktif di kelas ini.');
 }
-function formTarget(ids, sekelas) {
+function openTargetEditor(ids, sekelas) {
   if (!ids.length) return;
   const first = (S._rk.santri || []).filter(x => x.id_santri === ids[0])[0] || {}, t = first.target || {};
   const iq = isPrimer((first.program || ''));
