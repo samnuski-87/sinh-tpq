@@ -109,3 +109,97 @@ html.lenis, html.lenis body { height: auto; }
   .sima-word-heading .sima-word { transform: none !important; opacity: 1 !important; }
   #app .content .card, #app .content .stat, #app .content .ocard { box-shadow: none !important; }
 }
+
+
+/* ========================================================================
+   SIMA NH Loading Experience — replaces the legacy stretched login grid.
+   Local CSS only: splash and connection errors work even when animation CDNs
+   are blocked. The indeterminate bar is deliberately NOT a fake percentage.
+   ======================================================================== */
+.nh-loader-screen {
+  position: fixed; inset: 0; z-index: 105;
+  display: grid; place-items: center; box-sizing: border-box;
+  min-height: 100vh; min-height: 100dvh;
+  padding: 30px 20px max(30px, env(safe-area-inset-bottom, 0px));
+  background:
+    radial-gradient(ellipse 65% 53% at 50% 41%, rgba(15,118,110,.105), transparent 82%),
+    radial-gradient(ellipse 30% 34% at 90% 14%, rgba(168,122,6,.07), transparent 90%),
+    var(--bg);
+  overflow-y: auto;
+  isolation: isolate;
+  text-align: center;
+}
+.nh-loader-screen::before {
+  content: ''; position: fixed; pointer-events: none;
+  width: min(90vw, 610px); aspect-ratio: 1; border: 1px solid var(--line);
+  border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  opacity: .30; z-index: -1;
+}
+.nh-loader-screen[hidden] { display: none !important; }
+.nh-loader-wrap { width: min(100%, 440px); margin: auto; display: grid; justify-items: center; gap: 13px; }
+.nh-loader-orbit { width: 136px; height: 136px; position: relative; display: grid; place-items: center; margin-bottom: 2px; }
+.nh-loader-emblem {
+  display: grid; place-items: center; width: 88px; height: 88px;
+  border-radius: 28px; background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 18px 40px rgba(12, 83, 73,.13), 0 5px 14px rgba(12, 83, 73,.04);
+  z-index: 1; transform: rotate(-3deg);
+}
+.nh-loader-emblem .logo-mark, #splashLogo {
+  width: 62px; height: 62px; border-radius: 19px; margin: 0;
+  transform: rotate(3deg);
+}
+.nh-loader-emblem .logo-mark svg, #splashLogo svg { width: 60%; height: 60%; }
+.nh-orbit { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+.nh-orbit-outer { border: 1px dashed rgba(15,118,110,.27); animation: nh-orbit-turn 18s linear infinite; }
+.nh-orbit-inner { inset: 12px; border: 1px solid rgba(15,118,110,.15); }
+.nh-loader-spark { position: absolute; width: 9px; height: 9px; border-radius: 50%; z-index: 2; box-shadow: 0 0 0 5px var(--bg); }
+.nh-spark-a { top: 15px; right: 19px; background: var(--gold-bright); animation: nh-spark 2.2s ease-in-out infinite; }
+.nh-spark-b { bottom: 23px; left: 11px; width: 7px; height: 7px; background: var(--primary); animation: nh-spark 2.2s ease-in-out .8s infinite; }
+.nh-loader-panel {
+  width: 100%; max-width: 410px; padding: 25px 26px 24px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 23px; box-shadow: 0 14px 48px rgba(15,78,66,.055);
+}
+.nh-loader-eyebrow { display: block; color: var(--gold); font-size: 10px; font-weight: 800; letter-spacing: .20em; margin-bottom: 8px; }
+.nh-loader-title { font-size: clamp(23px, 5vw, 28px); font-weight: 800; line-height: 1.28; letter-spacing: -.035em; color: var(--fg); margin: 0; text-wrap: balance; }
+.nh-loader-title span { color: var(--primary); }
+.nh-loader-subtitle { color: var(--fg-2); font-size: 13px; line-height: 1.6; margin: 9px auto 0; max-width: 31ch; }
+.nh-loader-progress {
+  width: min(100%, 270px); height: 5px; background: var(--surface-2);
+  border-radius: 999px; overflow: hidden; margin: 24px auto 16px;
+}
+.nh-loader-progress-bar {
+  display: block; width: 40%; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--gold-bright));
+  animation: nh-progress 1.65s cubic-bezier(.54, 0, .27, 1) infinite alternate;
+}
+.nh-loader-copy { margin: 2px auto 0; font-size: 12px; color: var(--muted); max-width: 38ch; overflow-wrap: anywhere; line-height: 1.55; }
+.nh-loader-footnote { margin: 7px 0 0; color: var(--primary); font-family: var(--arab); font-size: 25px; line-height: 1.7; opacity: .73; }
+.nh-loader-slow { margin-top: 15px; padding: 12px 11px 0; border-top: 1px solid var(--line); }
+.nh-loader-slow p { color: var(--fg-2); font-size: 11px; line-height: 1.6; }
+.nh-loader-slow button {
+  margin-top: 7px; padding: 7px 12px; color: var(--primary); font-size: 12px;
+  background: transparent; border: 0; border-radius: 8px; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer;
+}
+.nh-loader-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 22px auto 16px; }
+.nh-loader-actions .btn { min-width: 116px; }
+.nh-loader-error .nh-orbit-outer, .nh-loader-error .nh-loader-spark { animation: none; }
+.nh-loader-error .nh-loader-copy { color: var(--bad); }
+@keyframes nh-progress { 0% {transform: translateX(-110%);} 100% {transform: translateX(265%);} }
+@keyframes nh-orbit-turn { to {transform: rotate(360deg);} }
+@keyframes nh-spark { 0%,100% {transform: scale(.8);opacity: .66;} 50% {transform: scale(1.17);opacity: 1;} }
+@media (max-width: 480px) {
+  .nh-loader-screen { padding: 22px 18px max(22px, env(safe-area-inset-bottom, 0px)); }
+  .nh-loader-wrap { gap: 8px; }
+  .nh-loader-orbit { width: 116px; height: 116px; }
+  .nh-loader-emblem { width: 77px; height: 77px; border-radius: 23px; }
+  .nh-loader-emblem .logo-mark, #splashLogo { width: 55px; height: 55px; border-radius: 16px; }
+  .nh-loader-panel { padding: 24px 20px; border-radius: 20px; }
+  .nh-loader-footnote { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nh-loader-orbit *, .nh-loader-progress-bar { animation: none !important; }
+  .nh-loader-progress-bar { width: 100%; transform: none !important; opacity: .75; }
+}
+@media print { .nh-loader-screen { display: none !important; } }
