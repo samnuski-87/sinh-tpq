@@ -1,16 +1,16 @@
-/* Cache only the public application shell; API responses stay out of this cache. */
+/* Cache only the public application shell; never cache private API responses. */
 const CACHE_PREFIX = 'sima-nh-shell-';
-const CACHE_NAME = CACHE_PREFIX + '4.0.0-motion-1.0.0';
+const CACHE_NAME = CACHE_PREFIX + 'clock-watermark-fix-2027-01-01-v2';
 const ROOT = new URL('./', self.location.href);
 const ASSETS = [
   './', './index.html', './config.js', './manifest.webmanifest',
   './js/animations.js', './css/animations.css',
+  './css/edu-ui.css', './css/login.css', './js/edu-ui.js',
   './css/clock-watermark.css', './js/clock-watermark.js',
-  './js/animations.js', './css/animations.css', './css/edu-ui.css', './css/login.css', './js/edu-ui.js',
+  './icons/logo%20yayasan.png',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ].map(path => new URL(path, ROOT).href);
 const PATHS = new Set(ASSETS.map(url => new URL(url).pathname));
-
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
@@ -28,7 +28,7 @@ self.addEventListener('fetch', event => {
     try {
       const response = await fetch(request);
       if (response.ok && (response.type === 'basic' || response.type === 'default')) {
-        try { await cache.put(request, response.clone()); } catch { /* storage quota must not hide a live response */ }
+        try { await cache.put(request, response.clone()); } catch {}
       }
       return response;
     } catch {
@@ -38,7 +38,7 @@ self.addEventListener('fetch', event => {
         const shell = await cache.match(new URL('./index.html', ROOT).href);
         if (shell) return shell;
       }
-      return new Response('Aplikasi belum tersimpan di perangkat. Hubungkan internet lalu buka kembali SIMA NH.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return new Response('Aplikasi belum tersimpan di perangkat. Sambungkan internet dan buka SIMA NH kembali.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
   })());
 });
