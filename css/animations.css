@@ -1,0 +1,111 @@
+/* SIMA NH Motion Layer v1.0 — safe, theme-aware enhancement for SIMA NH 4 */
+:root {
+  --nh-motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --nh-motion-shadow: 0 10px 34px rgba(13, 85, 73, .08), 0 2px 8px rgba(7, 45, 39, .045);
+}
+
+/* Lenis local integration rules; avoid another CSS CDN request when offline. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* Keep original application layout, content, and colors intact. */
+#app .main { position: relative; isolation: isolate; }
+#app .main::before {
+  content: ""; position: absolute; pointer-events: none; z-index: -1;
+  top: 0; right: 0; width: min(65%, 700px); height: 430px;
+  background: radial-gradient(ellipse at top right, rgba(15,118,110,.085), transparent 72%);
+}
+#app .topbar {
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+#app .topbar.scrolled { box-shadow: 0 5px 16px rgba(12,67,57,.045); }
+#app .page-head h1, #app .hello h1 {
+  letter-spacing: -.03em; line-height: 1.2;
+}
+#app .content .card, #app .content .stat, #app .content .ocard,
+#app .content .list-card, #loginView .login-card, #setupView .login-card {
+  border-color: var(--line);
+  box-shadow: 0 2px 9px rgba(18, 70, 58, .035);
+  transition: box-shadow .23s ease, border-color .23s ease;
+}
+#app .content .card, #app .content .stat, #app .content .ocard {
+  border-radius: max(var(--r), 15px);
+}
+#app .stat { position: relative; }
+#app .stat::after {
+  content: ""; pointer-events: none; position: absolute; inset: 0 0 auto;
+  height: 2px; background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: .22;
+}
+#app .nav-item, #app .bn, #app .chip, #app .tabs button {
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+#app .nav-item.on { box-shadow: inset 3px 0 var(--primary); }
+#app .btn.primary, #loginView .btn.primary, #setupView .btn.primary {
+  box-shadow: 0 3px 11px rgba(15,118,110,.13);
+}
+#app .btn, #loginView .btn, #setupView .btn {
+  transition: background-color .17s ease, border-color .17s ease, box-shadow .17s ease, scale .15s ease;
+}
+#loginView .login-hero, #setupView .login-hero { position: relative; isolation: isolate; overflow: hidden; }
+#loginView .login-hero::before, #setupView .login-hero::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  width: 560px; height: 560px; right: -250px; top: -200px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.17);
+  box-shadow: 0 0 0 55px rgba(255,255,255,.025), 0 0 0 110px rgba(255,255,255,.018);
+}
+#loginView .login-card, #setupView .login-card {
+  box-shadow: 0 16px 48px rgba(14,60,50,.10), 0 3px 12px rgba(14,60,50,.05);
+}
+/* The legacy modal slide animation is disabled only if Motion actually loaded. */
+.sima-motion-ready #modal .m-card, .sima-motion-ready #dialog .m-card {
+  animation: none;
+}
+#sessionView .card {
+  border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 14px 40px rgba(12,65,55,.08);
+}
+/* ScrollTrigger word splitting preserves original accessible text in aria-label. */
+.sima-word-heading .sima-word-mask {
+  display: inline-block; overflow: hidden; vertical-align: baseline; padding-bottom: .11em; margin-bottom: -.11em;
+}
+.sima-word-heading .sima-word { display: inline-block; will-change: transform, opacity; }
+
+@media (hover: hover) and (pointer: fine) {
+  #app .content .card:hover, #app .content .stat:hover, #app .content .ocard:hover {
+    border-color: color-mix(in srgb, var(--primary) 29%, var(--line));
+    box-shadow: var(--nh-motion-shadow);
+  }
+  #app .btn:active, #loginView .btn:active, #setupView .btn:active { scale: .97; }
+  #app .nav-item:hover { color: var(--primary); }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --nh-motion-shadow: 0 12px 34px rgba(0,0,0,.22); }
+}
+:root[data-theme="dark"] { --nh-motion-shadow: 0 12px 34px rgba(0,0,0,.22); }
+@media (max-width: 700px) {
+  #app .main::before { width: 95%; height: 260px; opacity: .6; }
+  #app .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  #app .content .card, #app .content .stat, #app .content .ocard { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+  #app .content .card, #app .content .stat, #app .content .ocard,
+  #app .btn, #loginView .btn, #setupView .btn,
+  #app .nav-item, #app .bn, #app .chip, #app .tabs button {
+    transition-duration: 0ms !important; animation-duration: .01ms !important;
+  }
+  .sima-word-heading .sima-word { transform: none !important; opacity: 1 !important; }
+}
+@media print {
+  #app .main::before, #loginView .login-hero::before { display: none !important; }
+  .sima-word-heading .sima-word { transform: none !important; opacity: 1 !important; }
+  #app .content .card, #app .content .stat, #app .content .ocard { box-shadow: none !important; }
+}
