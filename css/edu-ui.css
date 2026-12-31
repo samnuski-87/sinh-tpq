@@ -261,3 +261,73 @@ body.sima-sheet-open { overflow: hidden; }
   #app .bnav, #sheet { display: none !important; }
   #app .main, #app .content, #app .content .card { background: transparent !important; box-shadow: none !important; }
 }
+
+
+/* === Edu UI v1.1: independent floating-action button for Lainnya ===
+   Four role-aware primary destinations remain in the floating pill.
+   The fifth action is a separate, raised circular FAB, not a tab.
+   Accent colors deliberately inherit brand variables from Pengaturan. */
+#app .edu-more-fab { display: none; }
+@media (max-width: 1023.98px) {
+  #app .bnav {
+    left: auto;
+    right: max(94px, calc((100vw - 530px) / 2 + 92px));
+    transform: none;
+    width: min(calc(100vw - 108px), var(--edu-nav-fit, 436px));
+    grid-template-columns: repeat(var(--edu-nav-count, 4), minmax(0, 1fr));
+  }
+  #app .bnav::before { width: calc((100% - 14px) * var(--edu-nav-ratio, .25)); }
+  .sima-edu-ready #app .bnav:not(.edu-has-active)::before { opacity: 0; }
+  #app .edu-more-fab {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    z-index: 45;
+    width: 67px;
+    height: 67px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    right: max(12px, calc((100vw - 530px) / 2));
+    padding: 6px;
+    border: 1px solid color-mix(in srgb, var(--primary) 80%, var(--on-primary) 20%);
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+    cursor: pointer;
+    box-shadow: 0 12px 27px color-mix(in srgb, var(--primary) 27%, transparent),
+                0 4px 9px rgba(8, 35, 29, .13);
+    transition: transform .22s var(--edu-spring), box-shadow .22s ease,
+                background-color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app .edu-more-fab.is-current { box-shadow: 0 0 0 3px var(--primary-soft),
+     0 12px 27px color-mix(in srgb, var(--primary) 28%, transparent); }
+  #app .edu-more-fab:active { transform: scale(.94); }
+  #app .edu-more-fab:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
+  #app .edu-more-fab-symbol { position: relative; width: 24px; height: 24px; display: block; }
+  #app .edu-more-fab-symbol svg {
+    position: absolute; inset: 0; width: 24px; height: 24px;
+    transition: transform .28s var(--edu-spring), opacity .2s ease;
+  }
+  #app .edu-more-fab-grid { opacity: 1; transform: rotate(0deg) scale(1); }
+  #app .edu-more-fab-close { opacity: 0; transform: rotate(-35deg) scale(.55); }
+  #app .edu-more-fab.is-open .edu-more-fab-grid { opacity: 0; transform: rotate(35deg) scale(.55); }
+  #app .edu-more-fab.is-open .edu-more-fab-close { opacity: 1; transform: rotate(0deg) scale(1); }
+  #app .edu-more-fab-label { font-size: 10px; line-height: 1.1; font-weight: 800; letter-spacing: .01em; }
+  /* Keep the page-specific Add button separate and higher than this FAB. */
+  #app .fab { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 350px) {
+  #app .bnav { left: auto; right: 94px; width: min(calc(100vw - 101px), var(--edu-nav-fit, 436px)); }
+  #app .bnav::before { width: calc((100% - 10px) * var(--edu-nav-ratio, .25)); }
+  #app .edu-more-fab { right: 7px; width: 60px; height: 60px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  #app .edu-more-fab-label { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app .edu-more-fab, #app .edu-more-fab-symbol svg { transition-duration: 0ms !important; }
+}
+@media print {
+  #app .edu-more-fab { display: none !important; }
+}
