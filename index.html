@@ -519,7 +519,24 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 
 </head>
 <body>
-<div id="splash" class="splash"><div class="splash-in"><div class="logo-mark" id="splashLogo"></div><p>Memuat <span class="app-name">SIMA NH</span>…</p></div></div>
+<!-- Intro singkat; setelah inisialisasi tampil layar status sesi dengan desain serupa. -->
+<div id="splash" class="nh-loader-screen" role="status" aria-live="polite">
+  <div class="nh-loader-wrap">
+    <div class="nh-loader-orbit" aria-hidden="true">
+      <span class="nh-orbit nh-orbit-outer"></span><span class="nh-orbit nh-orbit-inner"></span>
+      <span class="nh-loader-emblem"><span class="logo-mark" id="splashLogo"></span></span>
+      <span class="nh-loader-spark nh-spark-a"></span><span class="nh-loader-spark nh-spark-b"></span>
+    </div>
+    <div class="nh-loader-panel">
+      <span class="nh-loader-eyebrow">TPQ NURUL HIKMAH</span>
+      <h1 class="nh-loader-title">SIMA <span>NH</span></h1>
+      <p class="nh-loader-subtitle">Menyiapkan ruang belajar dan administrasi Anda</p>
+      <div class="nh-loader-progress" aria-label="Sedang memuat"><span class="nh-loader-progress-bar"></span></div>
+      <p class="nh-loader-copy">Membuka aplikasi…</p>
+    </div>
+    <p class="nh-loader-footnote" lang="ar" dir="rtl">رَبِّ زِدْنِي عِلْمًا</p>
+  </div>
+</div>
 
 <section id="loginView" class="login" hidden>
   <div class="login-hero">
@@ -1434,6 +1451,7 @@ function updateNetBadge() {
 // Login, sesi, ganti password
 // ---------------------------------------------------------------------
 function showLogin(message) {
+  if (sessionLoadingNoticeTimer) { clearTimeout(sessionLoadingNoticeTimer); sessionLoadingNoticeTimer = null; }
   S.loadState = 'login';
   $('#splash').hidden = true; $('#app').hidden = true; $('#loginView').hidden = false;
   const panel = $('#sessionView'); if (panel) panel.hidden = true;
@@ -1442,12 +1460,47 @@ function showLogin(message) {
   window.dispatchEvent(new Event('sima:login-view'));
 }
 function togglePw(id) { const el = document.getElementById(id); el.type = el.type === 'password' ? 'text' : 'password'; }
+let sessionLoadingNoticeTimer = null;
 function showSessionState(state, message) {
-  S.loadState = state; $('#app').hidden = true; $('#loginView').hidden = true; $('#splash').hidden = true;
+  S.loadState = state;
+  $('#app').hidden = true; $('#loginView').hidden = true; $('#splash').hidden = true;
+  if (sessionLoadingNoticeTimer) { clearTimeout(sessionLoadingNoticeTimer); sessionLoadingNoticeTimer = null; }
   let panel = $('#sessionView');
-  if (!panel) { panel = document.createElement('section'); panel.id = 'sessionView'; panel.className = 'login'; document.body.appendChild(panel); }
+  if (!panel) { panel = document.createElement('section'); panel.id = 'sessionView'; document.body.appendChild(panel); }
+  // Jangan pakai class .login: grid login lama membuat card loading tinggi sampai bawah layar.
+  panel.className = 'nh-loader-screen' + (state === 'error' ? ' nh-loader-error' : '');
+  panel.setAttribute('aria-live', state === 'error' ? 'assertive' : 'polite');
+  panel.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
   panel.hidden = false;
-  panel.innerHTML = '<div class="card" style="max-width:560px;margin:8vh auto;padding:28px"><h2>' + (state === 'loading' ? 'Memuat SIMA NH' : 'Data belum dapat dibuka') + '</h2><p>' + esc(message || '') + '</p>' + (state === 'loading' ? '<span class="spin"></span>' : '<button class="btn primary" onclick="retryBootstrap()">Coba lagi</button> ') + '<button class="btn ghost" onclick="askLogout()">Keluar</button></div>';
+  const loading = state === 'loading';
+  const title = loading ? 'Menyiapkan ' + esc(APP_NAME) : 'Belum dapat terhubung';
+  const action = loading
+    ? '<div class="nh-loader-progress" aria-label="Sedang memuat"><span class="nh-loader-progress-bar"></span></div>'
+    : '<div class="nh-loader-actions"><button class="btn primary" onclick="retryBootstrap()">Coba lagi</button><button class="btn ghost" onclick="askLogout()">Keluar</button></div>';
+  panel.innerHTML = `<div class="nh-loader-wrap">
+    <div class="nh-loader-orbit" aria-hidden="true">
+      <span class="nh-orbit nh-orbit-outer"></span><span class="nh-orbit nh-orbit-inner"></span>
+      <span class="nh-loader-emblem"><span class="logo-mark lm">${logoInner()}</span></span>
+      <span class="nh-loader-spark nh-spark-a"></span><span class="nh-loader-spark nh-spark-b"></span>
+    </div>
+    <div class="nh-loader-panel">
+      <span class="nh-loader-eyebrow">TPQ NURUL HIKMAH</span>
+      <h1 class="nh-loader-title">${title}</h1>
+      <p class="nh-loader-subtitle">${loading ? 'Menyiapkan ruang belajar dan administrasi Anda' : 'Jangan khawatir, Anda dapat mencoba kembali.'}</p>
+      ${action}
+      <p id="nhLoaderMessage" class="nh-loader-copy">${esc(message || '')}</p>
+      ${loading ? '<div id="nhLoadSlow" class="nh-loader-slow" hidden><p>Koneksi lebih lama dari biasanya. Periksa internet atau status backend.</p><button type="button" onclick="askLogout()">Batalkan dan keluar</button></div>' : ''}
+    </div>
+    <p class="nh-loader-footnote" lang="ar" dir="rtl">رَبِّ زِدْنِي عِلْمًا</p>
+  </div>`;
+  if (loading) sessionLoadingNoticeTimer = setTimeout(() => {
+    const slow = document.getElementById('nhLoadSlow');
+    if (slow && S.loadState === 'loading' && !panel.hidden) slow.hidden = false;
+  }, 12000);
+}
+function setSessionLoadingMessage(message) {
+  const node = document.getElementById('nhLoaderMessage');
+  if (S.loadState === 'loading' && node) node.textContent = message;
 }
 async function retryBootstrap() { if (S.token && S.user) return enterApp(false); return boot(); }
 async function doLogin(ev) {
@@ -1469,6 +1522,7 @@ async function doLogin(ev) {
   } finally { if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'Masuk'; } }
 }
 function displayApp(fresh) {
+  if (sessionLoadingNoticeTimer) { clearTimeout(sessionLoadingNoticeTimer); sessionLoadingNoticeTimer = null; }
   $('#splash').hidden = true; $('#loginView').hidden = true; $('#app').hidden = false;
   const panel = $('#sessionView'); if (panel) panel.hidden = true;
   S.page = (() => { try { return sessionStorage.getItem(pageKey()); } catch (e) { return null; } })() || defaultPage();
@@ -1492,6 +1546,7 @@ async function enterApp(fresh) {
     }
     const user = normalizeUser(await callServer('me', {})); current();
     if (user.user_id !== S.user.user_id || user.role !== S.user.role) { clearSession(); showLogin('Hak akses akun berubah. Masuk kembali untuk melanjutkan.'); return; }
+    setSessionLoadingMessage('Menyiapkan dashboard dan data akun Anda…');
     const data = await callServer('getData', {}); current();
     acceptBundle(data, user); lsSet('sima_user', S.user); displayApp(fresh);
     if (queueGet().length && S.user.wajib_ganti_pw !== 'Ya') await flushQueue();

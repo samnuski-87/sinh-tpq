@@ -1,6 +1,6 @@
 /* Cache only the public application shell; API responses stay out of this cache. */
 const CACHE_PREFIX = 'sima-nh-shell-';
-const CACHE_NAME = CACHE_PREFIX + '4.1.0-motion-1.0.0-spp-c';
+const CACHE_NAME = CACHE_PREFIX + '4.1.0-motion-1.0.0-spp-c-loader2';
 const ROOT = new URL('./', self.location.href);
 const ASSETS = [
   './', './index.html', './config.js', './manifest.webmanifest',
