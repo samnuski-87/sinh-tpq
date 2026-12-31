@@ -530,6 +530,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 </style>
 <!-- SIMA NH Motion Layer: local CSS, stable CDN versions, optional progressive enhancement. -->
 <link rel="stylesheet" href="./css/animations.css">
+<link rel="stylesheet" href="./css/edu-ui.css">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js"></script>
@@ -619,7 +620,20 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
   <nav id="bottomNav" class="bnav" aria-label="Navigasi bawah"></nav>
 </div>
 
-<div id="sheet" class="sheet" hidden><div class="m-back" onclick="closeSheet()"></div><div class="sheet-card"><div class="grab"></div><nav id="sheetNav" class="sheet-nav"></nav></div></div>
+<div id="sheet" class="sheet" hidden>
+  <div class="m-back" onclick="closeSheet()" aria-hidden="true"></div>
+  <section class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <button type="button" class="sheet-grab-hit" aria-label="Perluas atau perkecil menu lainnya"><span class="grab"></span></button>
+    <div class="sheet-head">
+      <div><h2 id="sheetTitle">Menu lainnya</h2><p>Pilih fitur yang ingin Anda gunakan</p></div>
+      <button class="sheet-close" type="button" onclick="closeSheet()" aria-label="Tutup menu lainnya">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <nav id="sheetNav" class="sheet-nav" aria-label="Menu lainnya"></nav>
+    <div class="sheet-foot">SIMA NH &middot; TPQ Nurul Hikmah</div>
+  </section>
+</div>
 <div id="modal" class="modal" hidden></div>
 <div id="dialog" class="modal dialog" hidden></div>
 <div id="installBar" class="install" hidden></div>
@@ -1421,20 +1435,21 @@ function renderNav() {
   const items = MENU[S.user.role], bottom = items.filter(i => i.bottom), rest = items.filter(i => !i.bottom);
   $('#sideNav').innerHTML = items.map(i => '<button class="nav-item ' + (S.page === i.id ? 'on' : '') + '" onclick="go(\'' + i.id + '\')">' + icon(i.icon) + '<span>' + esc(i.label) + '</span>' + navCount(i.id) + '</button>').join('');
   $('#bottomNav').innerHTML = bottom.map(i => '<button class="bn ' + (S.page === i.id ? 'on' : '') + '" onclick="go(\'' + i.id + '\')">' + icon(i.icon, 22) + '<span>' + esc(i.short || i.label) + '</span>' + navCount(i.id) + '</button>').join('') +
-    '<button class="bn ' + (bottom.some(i => i.id === S.page) ? '' : 'on') + '" onclick="openSheet()">' + icon('more', 22) + '<span>Lainnya</span></button>';
+    '<button id="moreNavBtn" type="button" aria-controls="sheet" aria-expanded="false" class="bn ' + (bottom.some(i => i.id === S.page) ? '' : 'on') + '" onclick="openSheet()">' + icon('more', 22) + '<span>Lainnya</span></button>';
   $('#sheetNav').innerHTML = rest.map(i => '<button class="' + (S.page === i.id ? 'on' : '') + '" onclick="go(\'' + i.id + '\')">' + icon(i.icon, 22) + '<span>' + esc(i.short || i.label) + '</span>' + navCount(i.id) + '</button>').join('') +
     '<button onclick="closeSheet();askLogout()">' + icon('logout', 22) + '<span>Keluar</span></button>';
+  window.SimaEduUI?.syncNav();
   const u = S.user;
   $('#avatarBtn').innerHTML = avatar(u.nama, 'sm');
   $('#sbUser').innerHTML = avatar(u.nama, 'sm') + '<div><b>' + esc(u.nama) + '</b><span class="badge ' + TONE[u.role] + '">' + esc(roleLabel(u.role)) + '</span></div>' + iconBtn('logout', 'Keluar', 'askLogout()');
 }
 function roleLabel(r) { return { super_admin: 'Super Admin', admin: 'Admin', operator: 'Operator Akademik', bendahara: 'Bendahara', ustadz: 'Ustadz/Ustadzah', wali_santri: 'Wali Santri' }[r] || 'Peran tidak dikenal'; }
-function openSheet() { $('#sheet').hidden = false; window.dispatchEvent(new Event('sima:overlay-change')); }
-function closeSheet() { $('#sheet').hidden = true; window.dispatchEvent(new Event('sima:overlay-change')); }
+function openSheet() { if (window.SimaEduUI) window.SimaEduUI.open(); else { $('#sheet').hidden = false; window.dispatchEvent(new Event('sima:overlay-change')); } }
+function closeSheet(restoreFocus = true) { if (window.SimaEduUI) window.SimaEduUI.close(restoreFocus); else { $('#sheet').hidden = true; window.dispatchEvent(new Event('sima:overlay-change')); } }
 function defaultPage() { return canManageMaster() || canManageFinance() ? 'dashboard' : 'beranda'; }
 function go(page) {
   if (!S.user || !S.data || !['ready', 'offline'].includes(S.loadState)) return;
-  closeSheet();
+  closeSheet(false);
   if (!MENU[S.user.role].some(i => i.id === page)) page = defaultPage();
   stopScan();
   if (S.bd && page !== 'pengaturan') { S.bd = null; S.bd0 = null; applyBrand(brandFromSettings(S.data.settings), false); }
@@ -3781,6 +3796,7 @@ boot();
 </script>
 <!-- Animation controller is independent from API, forms, and business rules. -->
 <script type="module" src="./js/animations.js"></script>
+<script defer src="./js/edu-ui.js"></script>
 
 </body>
 </html>

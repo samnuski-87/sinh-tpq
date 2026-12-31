@@ -1,10 +1,11 @@
 /* Cache only the public application shell; API responses stay out of this cache. */
 const CACHE_PREFIX = 'sima-nh-shell-';
-const CACHE_NAME = CACHE_PREFIX + '4.1.0-motion-1.0.0-spp-c-loader2-qris1-wa08fix1';
+const CACHE_NAME = CACHE_PREFIX + '4.1.0-edu-ui-1.0.0-wa08-qris';
 const ROOT = new URL('./', self.location.href);
 const ASSETS = [
   './', './index.html', './config.js', './manifest.webmanifest',
   './js/animations.js', './css/animations.css',
+  './js/edu-ui.js', './css/edu-ui.css',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ].map(path => new URL(path, ROOT).href);
 const PATHS = new Set(ASSETS.map(url => new URL(url).pathname));
