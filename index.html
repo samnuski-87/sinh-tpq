@@ -997,7 +997,14 @@ function sisa(t) { return Math.max(0, num(t.nominal) - num(t.diskon) - num(t.ter
 function byName(f) { return (a, b) => String(a[f] || '').localeCompare(String(b[f] || ''), 'id'); }
 function byTimeDesc(a, b) { return (String(b.tanggal) + String(b.timestamp)).localeCompare(String(a.tanggal) + String(a.timestamp)); }
 function initials(n) { const w = String(n || '?').replace(/[^A-Za-z ]/g, ' ').split(' ').filter(x => x && !/^(Ust|Ustadzah|Bapak|Ibu|H|Hj|S|Pd|Lc)$/i.test(x)); return (w.slice(0, 2).map(x => x[0]).join('') || '?').toUpperCase(); }
-function waNum(hp) { let s = String(hp || '').replace(/\D/g, ''); if (s[0] === '0') s = '62' + s.slice(1); return s; }
+// Terima 08..., 8... (0 hilang di Sheets), atau +628...; wa.me selalu perlu kode negara 62.
+function waNum(hp) {
+  const digits = String(hp == null ? '' : hp).replace(/\D/g, '');
+  if (digits.startsWith('62')) return digits;
+  if (digits.startsWith('0')) return '62' + digits.slice(1);
+  if (digits.startsWith('8')) return '62' + digits;
+  return digits;
+}
 function waLink(hp, text) { return 'https://wa.me/' + waNum(hp) + '?text=' + encodeURIComponent(text); }
 function nmSantri(id) { return (S.ix.santri[id] || {}).nama || '-'; }
 function nmKelas(id) { return (S.ix.kelas[id] || {}).nama_kelas || '-'; }
