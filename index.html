@@ -620,7 +620,16 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
     </header>
     <main id="content" class="content"></main>
   </div>
-  <nav id="bottomNav" class="bnav" aria-label="Navigasi bawah"></nav>
+  <nav id="bottomNav" class="bnav" aria-label="Navigasi utama"></nav>
+  <!-- FAB Lainnya terpisah dari empat menu utama; menampilkan bottom sheet yang sudah ada. -->
+  <button id="moreFab" class="edu-more-fab" type="button" onclick="openSheet()"
+    aria-controls="sheet" aria-expanded="false" aria-label="Buka menu lainnya">
+    <span class="edu-more-fab-symbol" aria-hidden="true">
+      <svg class="edu-more-fab-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <svg class="edu-more-fab-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5 19 19M19 5 5 19"/></svg>
+    </span>
+    <span class="edu-more-fab-label">Lainnya</span>
+  </button>
 </div>
 
 <div id="sheet" class="sheet" hidden>
@@ -1437,8 +1446,11 @@ function renderNav() {
   if (!S.user) return;
   const items = MENU[S.user.role], bottom = items.filter(i => i.bottom), rest = items.filter(i => !i.bottom);
   $('#sideNav').innerHTML = items.map(i => '<button class="nav-item ' + (S.page === i.id ? 'on' : '') + '" onclick="go(\'' + i.id + '\')">' + icon(i.icon) + '<span>' + esc(i.label) + '</span>' + navCount(i.id) + '</button>').join('');
-  $('#bottomNav').innerHTML = bottom.map(i => '<button class="bn ' + (S.page === i.id ? 'on' : '') + '" onclick="go(\'' + i.id + '\')">' + icon(i.icon, 22) + '<span>' + esc(i.short || i.label) + '</span>' + navCount(i.id) + '</button>').join('') +
-    '<button id="moreNavBtn" type="button" aria-controls="sheet" aria-expanded="false" class="bn ' + (bottom.some(i => i.id === S.page) ? '' : 'on') + '" onclick="openSheet()">' + icon('more', 22) + '<span>Lainnya</span></button>';
+  $('#bottomNav').innerHTML = bottom.map(i => '<button class="bn ' + (S.page === i.id ? 'on' : '') + '" onclick="go(\'' + i.id + '\')">' + icon(i.icon, 22) + '<span>' + esc(i.short || i.label) + '</span>' + navCount(i.id) + '</button>').join('');
+  $('#bottomNav').style.setProperty('--edu-nav-count', String(bottom.length));
+  $('#bottomNav').style.setProperty('--edu-nav-fit', Math.min(436, bottom.length * 96 + 36) + 'px');
+  const moreFab = $('#moreFab');
+  if (moreFab) moreFab.classList.toggle('is-current', !bottom.some(i => i.id === S.page));
   $('#sheetNav').innerHTML = rest.map(i => '<button class="' + (S.page === i.id ? 'on' : '') + '" onclick="go(\'' + i.id + '\')">' + icon(i.icon, 22) + '<span>' + esc(i.short || i.label) + '</span>' + navCount(i.id) + '</button>').join('') +
     '<button onclick="closeSheet();askLogout()">' + icon('logout', 22) + '<span>Keluar</span></button>';
   window.SimaEduUI?.syncNav();
