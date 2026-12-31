@@ -510,6 +510,23 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 .spp-choice .chips{gap:9px}
 @media(max-width:440px){.spp-current{grid-template-columns:1fr}.spp-choice .chips button{width:100%}}
 @media(prefers-reduced-motion:reduce){.spp-choice *{animation:none!important}}
+
+/* QRIS sukarela: kartu pembayaran wali; gambar dipakai langsung dari /icons/qris.png. */
+.nh-qris-card{overflow:hidden}
+.nh-qris-grid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);align-items:center;gap:18px;margin-top:12px}
+.nh-qris-image{margin:0;display:grid;justify-items:center;align-content:start;gap:8px;max-width:320px}
+.nh-qris-image img{display:block;box-sizing:border-box;width:100%;max-width:280px;height:auto;object-fit:contain;background:#fff;padding:12px;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 14px rgba(16,60,52,.07)}
+.nh-qris-image figcaption{font-size:12px;color:var(--muted);text-align:center}
+.nh-qris-steps{display:grid;gap:10px;align-content:center}
+.nh-qris-steps p{margin:0}
+.nh-qris-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.nh-qris-actions a{white-space:normal;text-align:center}
+.nh-qris-modal{margin:12px 0 4px;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.nh-qris-modal summary{cursor:pointer;font-weight:700;color:var(--primary);list-style-position:inside}
+.nh-qris-modal .nh-qris-image{margin:12px auto 0}
+.nh-qris-modal .nh-qris-image img{max-width:240px}
+@media(max-width:620px){.nh-qris-grid{grid-template-columns:minmax(0,1fr);gap:14px}.nh-qris-image{width:100%;margin:auto}.nh-qris-steps{text-align:center;justify-items:center}}
+@media(prefers-reduced-motion:reduce){.nh-qris-card,.nh-qris-card *{animation:none!important;transition:none!important}}
 </style>
 <!-- SIMA NH Motion Layer: local CSS, stable CDN versions, optional progressive enhancement. -->
 <link rel="stylesheet" href="./css/animations.css">
@@ -2602,31 +2619,56 @@ function berandaWali() {
     '<section class="card"><div class="card-h"><h2>Pengumuman</h2></div>' + (d.pengumuman.length ? d.pengumuman.slice().sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal))).slice(0, 3).map(p => '<div class="li"><div><b>' + esc(p.judul) + '</b><div class="small muted">' + esc(fmtDate(p.tanggal)) + '</div><p class="small" style="white-space:pre-line">' + esc(p.isi) + '</p></div></div>').join('') : emptyBox('Belum ada pengumuman.', 'bell')) + '</section></div>';
 }
 VIEWS.beranda = function () { return S.user.role === 'ustadz' ? berandaUstadz() : berandaWali(); };
+
+// QRIS statis milik lembaga. Biarkan gambar diambil langsung dari repo,
+// bukan dari cache offline, agar pergantian QRIS segera terlihat setelah deploy.
+function gambarQrisHtml() {
+  return '<figure class="nh-qris-image">' +
+    '<img src="./icons/qris.png" alt="Kode QRIS untuk pembayaran TPQ Nurul Hikmah" width="280" loading="lazy" decoding="async">' +
+    '<figcaption>QRIS lembaga · Periksa nama penerima saat membayar.</figcaption>' +
+    '</figure>';
+}
+function panelQrisWali() {
+  return '<section class="card nh-qris-card" aria-label="Pembayaran menggunakan QRIS">' +
+    '<div class="card-h"><h2>Bayar melalui QRIS</h2>' + badge('Opsional', 'good') + '</div>' +
+    '<p class="small muted">Kontribusi pendidikan bersifat sukarela. Jika memilih membayar melalui QRIS, gunakan gambar berikut.</p>' +
+    '<div class="nh-qris-grid">' + gambarQrisHtml() +
+    '<div class="nh-qris-steps"><p><b>1.</b> Pindai menggunakan aplikasi pembayaran, atau simpan gambar QRIS bila Anda memakai HP yang sama.</p>' +
+    '<p><b>2.</b> Masukkan nominal yang ingin dibayarkan dan pastikan nama penerima benar sebelum menyelesaikan transaksi.</p>' +
+    '<p><b>3.</b> Setelah berhasil, pilih <b>Konfirmasi pembayaran</b> pada tagihan terkait, pilih metode <b>QRIS</b>, lalu kirim bukti transaksi untuk verifikasi.</p>' +
+    '<div class="nh-qris-actions"><a class="btn ghost sm" href="./icons/qris.png" download="QRIS-TPQ-Nurul-Hikmah.png" target="_blank" rel="noopener">' + icon('download', 16) + ' Simpan gambar QRIS</a></div>' +
+    '<p class="small muted">Menampilkan QRIS tidak otomatis mencatat pembayaran. Simpan bukti pembayaran Anda.</p></div></div></section>';
+}
+function qrisDiKonfirmasiHtml() {
+  return '<details class="nh-qris-modal"><summary>Lihat gambar QRIS sebelum membayar</summary>' +
+    gambarQrisHtml() + '<p class="small muted center">Setelah transaksi, unggah bukti dan pilih metode QRIS di bawah.</p></details>';
+}
 VIEWS.tagihan = function () {
   const s = curKid(); if (!s) return pageHead('Tagihan & SPP') + noKid();
   const d = S.data, st = d.settings || {};
   const tg = d.tagihan.filter(t => t.id_santri === s.id_santri).sort((a, b) => String(b.periode).localeCompare(String(a.periode)));
   const unpaid = tg.filter(t => t.status !== 'Lunas'), riwayat = d.pembayaran.filter(b => b.id_santri === s.id_santri).sort(byTimeDesc);
   return pageHead('Kontribusi & pembayaran', 'Pilih kontribusi sukarela untuk ' + esc(s.nama) + '. Transaksi yang sudah tercatat tetap seperti semula.') + kidPicker() + sppPanel(s, false) +
+    panelQrisWali() +
     (st.rekening || st.info_qris ? '<section class="card"><div class="card-h"><h2>Cara pembayaran</h2></div>' + (st.rekening ? '<div class="copy-row"><span class="muted small">Rekening</span><code>' + esc(st.rekening) + '</code><button class="icon-btn" aria-label="Salin rekening" onclick="copyText(S.data.settings.rekening)">' + icon('copy', 18) + '</button></div>' : '') + (st.info_qris ? '<p class="small muted" style="margin-top:8px">' + esc(st.info_qris) + '</p>' : '') + '</section>' : '') +
     '<div class="stats">' + stat('Belum diselesaikan', rp(sum(unpaid, sisa)), unpaid.length + ' tagihan', 'receipt', unpaid.length ? 'warn' : 'good') + stat('Dibayar 12 bulan', rp(sum(riwayat.filter(b => b.status_verifikasi === 'Diterima' && b.tanggal >= addDaysStr(today(), -365)), 'jumlah')), riwayat.filter(b => b.status_verifikasi === 'Diterima').length + ' pembayaran', 'check') + '</div>' +
     '<h4 class="sec">Daftar tagihan / rencana kontribusi</h4>' +
-    (tg.length ? '<div class="list-card">' + tg.map(t => { const wait = riwayat.filter(b => b.id_tagihan === t.id_tagihan && b.status_verifikasi === 'Menunggu')[0]; return '<article class="ocard"><div class="ocard-h"><div><h3>' + esc(t.jenis + ' ' + fmtPeriode(t.periode)) + '</h3><p class="small muted">Jatuh tempo ' + esc(fmtDate(t.jatuh_tempo)) + (num(t.diskon) ? ' · diskon ' + rp(t.diskon) : '') + '</p></div>' + badge(t.status) + '</div><div class="tl-top" style="justify-content:space-between"><div><span class="small muted">' + (t.status === 'Lunas' ? 'Total dibayar' : 'Sisa tagihan') + '</span><br><b style="font-size:19px" class="num">' + rp(t.status === 'Lunas' ? t.terbayar : sisa(t)) + '</b></div>' + (t.status !== 'Lunas' ? (wait ? badge('Menunggu verifikasi', 'warn') : '<button class="btn primary" onclick="formKonfirmasi(\'' + t.id_tagihan + '\')">' + icon('upload', 18) + ' Konfirmasi transfer</button>') : '') + '</div></article>'; }).join('') + '</div>' : emptyBox('Belum ada tagihan.', 'receipt')) +
+    (tg.length ? '<div class="list-card">' + tg.map(t => { const wait = riwayat.filter(b => b.id_tagihan === t.id_tagihan && b.status_verifikasi === 'Menunggu')[0]; return '<article class="ocard"><div class="ocard-h"><div><h3>' + esc(t.jenis + ' ' + fmtPeriode(t.periode)) + '</h3><p class="small muted">Jatuh tempo ' + esc(fmtDate(t.jatuh_tempo)) + (num(t.diskon) ? ' · diskon ' + rp(t.diskon) : '') + '</p></div>' + badge(t.status) + '</div><div class="tl-top" style="justify-content:space-between"><div><span class="small muted">' + (t.status === 'Lunas' ? 'Total dibayar' : 'Sisa tagihan') + '</span><br><b style="font-size:19px" class="num">' + rp(t.status === 'Lunas' ? t.terbayar : sisa(t)) + '</b></div>' + (t.status !== 'Lunas' ? (wait ? badge('Menunggu verifikasi', 'warn') : '<button class="btn primary" onclick="formKonfirmasi(\'' + t.id_tagihan + '\')">' + icon('upload', 18) + ' Konfirmasi pembayaran</button>') : '') + '</div></article>'; }).join('') + '</div>' : emptyBox('Belum ada tagihan.', 'receipt')) +
     '<h4 class="sec">Riwayat pembayaran</h4>' +
     (riwayat.length ? '<section class="card">' + riwayat.map(b => { const t = S.ix.tagihan[b.id_tagihan] || {}; return '<div class="li"><div><b>' + rp(b.jumlah) + '</b> · ' + esc((t.jenis || '') + ' ' + fmtPeriode(t.periode)) + '<div class="small muted">' + esc(fmtDate(b.tanggal) + ' · ' + b.metode) + '</div>' + (b.status_verifikasi === 'Ditolak' ? '<div class="small" style="color:var(--bad)">Alasan: ' + esc(b.catatan) + '</div>' : '') + '</div>' + badge(b.status_verifikasi) + (b.status_verifikasi === 'Diterima' ? iconBtn('print', 'Kuitansi', "printKuitansi('" + b.id_bayar + "')") : '') + '</div>'; }).join('') + '</section>' : emptyBox('Belum ada pembayaran.', 'wallet'));
 };
 function formKonfirmasi(id) {
   const t = S.ix.tagihan[id]; if (!t) return;
-  formModal({ title: 'Konfirmasi transfer', intro: '<div class="note-box"><b>' + esc(t.jenis + ' ' + fmtPeriode(t.periode)) + '</b> · ' + esc(nmSantri(t.id_santri)) + '<br>Sisa tagihan <b>' + rp(sisa(t)) + '</b>' + ((S.data.settings || {}).rekening ? '<br>Transfer ke: ' + esc(S.data.settings.rekening) : '') + '</div>', data: { id_tagihan: id, jumlah: sisa(t), metode: 'Transfer', tanggal: today() }, fields: [
+  formModal({ title: 'Konfirmasi pembayaran', intro: '<div class="note-box"><b>' + esc(t.jenis + ' ' + fmtPeriode(t.periode)) + '</b> · ' + esc(nmSantri(t.id_santri)) + '<br>Sisa tagihan <b>' + rp(sisa(t)) + '</b>' + ((S.data.settings || {}).rekening ? '<br>Transfer ke: ' + esc(S.data.settings.rekening) : '') + '</div>' + qrisDiKonfirmasiHtml(), data: { id_tagihan: id, jumlah: sisa(t), metode: 'Transfer', tanggal: today() }, fields: [
     { name: 'id_tagihan', type: 'hidden' },
-    { name: 'jumlah', label: 'Jumlah yang ditransfer (Rp)', type: 'number', required: true, min: 1, step: 1000 },
+    { name: 'jumlah', label: 'Nominal pembayaran (Rp)', type: 'number', required: true, min: 1, step: 1000 },
     { name: 'metode', label: 'Metode', type: 'select', noEmpty: true, options: ['Transfer', 'QRIS'] },
-    { name: 'tanggal', label: 'Tanggal transfer', type: 'date', required: true, max: today() },
-    { name: 'file', label: 'Foto bukti transfer', type: 'file', accept: 'image/*,application/pdf', hint: 'Foto/screenshot struk. Gambar otomatis diperkecil sebelum dikirim.' },
+    { name: 'tanggal', label: 'Tanggal pembayaran', type: 'date', required: true, max: today() },
+    { name: 'file', label: 'Foto bukti pembayaran', type: 'file', accept: 'image/*,application/pdf', hint: 'Foto/screenshot struk. Gambar otomatis diperkecil sebelum dikirim.' },
     { name: 'catatan', label: 'Catatan', type: 'textarea', rows: 2, placeholder: 'Contoh: transfer dari rekening BRI a.n. ...' }
   ], submitLabel: 'Kirim konfirmasi', onSubmit: async v => {
     const file = await readImage(v.file);
-    if (!file) throw new Error('Lampirkan foto bukti transfer agar admin bisa memverifikasi');
+    if (!file) throw new Error('Lampirkan foto bukti pembayaran agar admin bisa memverifikasi');
     await act('konfirmasiTransfer', { id_tagihan: v.id_tagihan, jumlah: v.jumlah, metode: v.metode, tanggal: v.tanggal, catatan: v.catatan, file: file }, 'Konfirmasi terkirim. Admin akan memverifikasi.');
   } });
 }
