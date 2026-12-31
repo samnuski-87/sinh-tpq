@@ -22,8 +22,15 @@
     const items = Array.from(nav.querySelectorAll('.bn'));
     const selected = items.findIndex(el => el.classList.contains('on'));
     nav.style.setProperty('--edu-nav-index', Math.max(0, selected));
-    const more = document.getElementById('moreNavBtn');
-    if (more) more.setAttribute('aria-expanded', String(Boolean(sheet && !sheet.hidden && sheet.classList.contains('is-open'))));
+    nav.style.setProperty('--edu-nav-ratio', String(1 / Math.max(1, items.length)));
+    nav.classList.toggle('edu-has-active', selected >= 0);
+    const more = document.getElementById('moreFab');
+    if (more) {
+      const expanded = Boolean(sheet && !sheet.hidden && sheet.classList.contains('is-open'));
+      more.setAttribute('aria-expanded', String(expanded));
+      more.setAttribute('aria-label', expanded ? 'Tutup menu lainnya' : 'Buka menu lainnya');
+      more.classList.toggle('is-open', expanded);
+    }
   }
   function focusableItems() {
     return Array.from(card?.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])') || [])
