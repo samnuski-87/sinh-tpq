@@ -531,6 +531,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 <!-- SIMA NH Motion Layer: local CSS, stable CDN versions, optional progressive enhancement. -->
 <link rel="stylesheet" href="./css/animations.css">
 <link rel="stylesheet" href="./css/edu-ui.css">
+<link rel="stylesheet" href="./css/login.css">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js"></script>
@@ -559,6 +560,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 <section id="loginView" class="login" hidden>
   <div class="login-hero">
     <div class="brand-row"><span class="logo-mark sm lm"></span><span class="app-name">SIMA NH</span></div>
+    <span class="login-hero-kicker">Portal pendidikan terpadu</span>
     <p class="ayat" lang="ar" dir="rtl">رَبِّ زِدْنِي عِلْمًا</p>
     <p class="ayat-tr">“Ya Tuhanku, tambahkanlah ilmu kepadaku.” (QS. Ṭāhā: 114)</p>
     <h1 id="loginLembaga">Administrasi TPQ, Rumah Tahfidz &amp; Bimbel</h1>
@@ -571,12 +573,13 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
   </div>
   <div class="login-box">
     <form id="loginForm" class="login-card" onsubmit="doLogin(event)" autocomplete="on">
-      <div><h2>Masuk</h2><p class="muted">Gunakan akun yang diberikan pengelola lembaga.</p></div>
+      <div class="login-card-head"><span class="login-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg></span><div><h2>Masuk ke SIMA NH</h2><p class="muted">Selamat datang, silakan masuk ke akun Anda.</p></div></div>
       <div class="field"><label for="lg_user">Username / No. HP</label><input id="lg_user" name="username" autocomplete="username" placeholder="contoh: 081234567890" required></div>
       <div class="field"><label for="lg_pass">Password</label><div class="pw"><input id="lg_pass" name="password" type="password" autocomplete="current-password" placeholder="Password" required><button type="button" class="icon-btn" onclick="togglePw('lg_pass')" aria-label="Tampilkan password" id="lg_eye"></button></div></div>
       <p id="loginErr" class="form-err" hidden></p>
       <button class="btn primary block lg" id="loginBtn" type="submit">Masuk</button>
-      <p class="muted small center">Lupa password? Hubungi admin lembaga untuk reset.</p>
+      <p class="muted small center login-help">Lupa password? Hubungi admin lembaga untuk mendapatkan bantuan.</p>
+      <div class="login-footer" aria-hidden="true"><span>Santri</span><span class="login-footer-dot"></span><span>Asatidz</span><span class="login-footer-dot"></span><span>Wali</span></div>
       
     </form>
   </div>
