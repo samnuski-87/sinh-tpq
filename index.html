@@ -532,6 +532,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 <link rel="stylesheet" href="./css/animations.css">
 <link rel="stylesheet" href="./css/edu-ui.css">
 <link rel="stylesheet" href="./css/login.css">
+<link rel="stylesheet" href="./css/clock-watermark.css">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js"></script>
@@ -560,6 +561,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 <section id="loginView" class="login" hidden>
   <div class="login-hero">
     <div class="brand-row"><span class="logo-mark sm lm"></span><span class="app-name">SIMA NH</span></div>
+    <div class="nh-login-clock" aria-label="Waktu Indonesia Barat"><span class="nh-clock-date"></span><time class="nh-clock-time">--:--:--</time><span class="nh-clock-zone">WIB</span></div>
     <span class="login-hero-kicker">Portal pendidikan terpadu</span>
     <p class="ayat" lang="ar" dir="rtl">رَبِّ زِدْنِي عِلْمًا</p>
     <p class="ayat-tr">“Ya Tuhanku, tambahkanlah ilmu kepadaku.” (QS. Ṭāhā: 114)</p>
@@ -612,6 +614,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
       <span class="logo-mark xs tb-logo lm"></span>
       <h1 id="pageTitle" class="tb-title">SIMA NH</h1>
       <div class="tb-right">
+        <div id="nhLiveClock" class="nh-live-clock" aria-label="Waktu Indonesia Barat" title="Jam WIB secara langsung"><time class="nh-clock-time">--:--:--</time><span class="nh-clock-zone">WIB</span><span class="nh-clock-date"></span></div>
         
         <button id="netPill" class="pill bad" hidden onclick="toast('Anda sedang offline. Data terakhir ditampilkan dari perangkat.','warn')"></button>
         <button id="queuePill" class="pill warn" hidden onclick="openQueue()"></button>
@@ -3812,6 +3815,7 @@ boot();
 <!-- Animation controller is independent from API, forms, and business rules. -->
 <script type="module" src="./js/animations.js"></script>
 <script defer src="./js/edu-ui.js"></script>
+<script defer src="./js/clock-watermark.js"></script>
 
 </body>
 </html>
