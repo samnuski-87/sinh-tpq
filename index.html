@@ -533,6 +533,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 <link rel="stylesheet" href="./css/edu-ui.css">
 <link rel="stylesheet" href="./css/login.css">
 <link rel="stylesheet" href="./css/clock-watermark.css">
+<link rel="stylesheet" href="./css/v42-academic-profile.css">
 <!-- Yayasan watermark viewport v3: tablet/desktop only; preserves phone, settings and printing. -->
 <style id="nh-yayasan-watermark-fullscreen-v3">
 @media screen and (min-width: 768px) {
@@ -834,7 +835,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 <script>
 // ======================================================================
 // KONFIGURASI APLIKASI — backend SIMA NH 4
-const CONFIG = Object.freeze(Object.assign({ apiUrl: '/api/backend', requestTimeoutMs: 65000, version: '4.1.0' }, window.SIMA_CONFIG || {}));
+const CONFIG = Object.freeze(Object.assign({ apiUrl: '/api/backend', requestTimeoutMs: 65000, version: '4.2.0' }, window.SIMA_CONFIG || {}));
 const CANONICAL_ROLES = ['super_admin', 'admin', 'operator', 'bendahara', 'ustadz', 'wali_santri'];
 function normalizeRole(value) { const r = String(value || '').trim().toLowerCase(); return ({ superadmin: 'super_admin', wali: 'wali_santri' })[r] || (CANONICAL_ROLES.includes(r) ? r : null); }
 function isAdminRole() { return !!S.user && ['super_admin', 'admin'].includes(S.user.role); }
@@ -856,6 +857,7 @@ function normalizeBundle(value, user) {
   const u = normalizeUser(value.user);
   if (u.user_id !== user.user_id || u.role !== user.role || normalizeRole(value.role) !== user.role) { const e = new Error('Identitas atau hak akses berubah. Masuk kembali.'); e.code = 'SESSION_EXPIRED'; throw e; }
   if (!value.settings || typeof value.settings !== 'object' || Array.isArray(value.settings)) throw new Error('Pengaturan pada paket data tidak valid.');
+  if (!Array.isArray(value.programs) || !Array.isArray(value.jenisSetoran) || !Array.isArray(value.kompetensiBilqolam)) throw new Error('Backend V4.2 belum aktif atau migrasi belum dijalankan. Terapkan Kode.gs V4.2 dan jalankan siapkanV42 terlebih dahulu.');
   if (['super_admin', 'admin', 'bendahara', 'wali_santri'].includes(u.role) && !Array.isArray(value.pilihanSpp)) throw new Error('Backend SIMA NH 4.1 untuk SPP sukarela belum aktif. Terapkan Code.gs terbaru sebelum memakai frontend ini.');
   const d = Object.assign({}, value, { user: u, role: u.role, settings: Object.assign({}, value.settings) });
   const keys = { pilihanSpp: 'id', santri: 'id_santri', ustadz: 'id_ustadz', kelas: 'id_kelas', absensiSantri: 'id', absensiUstadz: 'id', hafalan: 'id', tagihan: 'id_tagihan', pembayaran: 'id_bayar', kas: 'id', gaji: 'id_gaji', pengumuman: 'id', users: 'user_id', ujian: 'id', raport: 'id', target: 'id', mutabaah: 'id' };
@@ -876,7 +878,7 @@ const BG_COLOR = '#F2F7F5';
 const QUEUEABLE = ['saveAbsensiSantri', 'saveAbsensiUstadz', 'saveHafalan', 'saveMutabaah'];
 
 // Referensi akademik dan format data yang dipakai antarmuka.
-const JENIS_UJIAN = ['Kenaikan Jilid BilQolam', 'Khatam BilQolam', 'Munaqosyah Juz', 'Munaqosyah Juz Amma', "Munaqosyah Al-Qur'an", 'Tasmi\' Surat', 'Ujian Semester', 'Kenaikan Jilid Iqro', 'Khatam Iqro'];
+const JENIS_UJIAN = ['Kenaikan Jilid BilQolam', 'Khatam BilQolam', 'Munaqosyah Juz', 'Munaqosyah Juz Amma', "Munaqosyah Al-Qur'an", 'Tasmi\' Surat', 'Ujian Semester'];
 const UJIAN_SERTIFIKAT = JENIS_UJIAN.filter(x => x !== 'Ujian Semester');
 // Semester: "2026/2027-1" = Juli–Desember 2026, "2026/2027-2" = Januari–Juni 2027
 function semesterRange_(sem) {
@@ -920,12 +922,17 @@ const SURAH_JUZ = [1,1,3,4,6,7,8,9,10,11,11,12,13,13,14,14,15,15,16,16,17,17,18,
 const TOTAL_AYAT = 6236;
 const DAYS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const PROGRAMS = ['BilQolam', 'Juz Amma', "Al-Qur'an", 'Tahfidz', 'Tahsin', 'Bimbel', 'Iqro'];
+const PROGRAMS = ['BilQolam', 'Juz Amma', "Al-Qur'an", 'Tahfidz', 'Tahsin', 'Bimbel'];
+function programOptions(current) { return (S.data && S.data.programs || PROGRAMS.map((nama,i)=>({nama:nama,status:'Aktif',urutan:i+1}))).filter(x=>x.status==='Aktif'&&x.nama!=='Iqro').sort((a,b)=>num(a.urutan)-num(b.urutan)).map(x=>x.nama).concat(current && current!=='Iqro' && !(S.data&&S.data.programs||[]).some(x=>x.nama===current) ? [current] : current==='Iqro'?['Iqro']:[]); }
+function jenisSetoranOptions(current) { const items=(S.data && S.data.jenisSetoran || []).filter(x=>x.status==='Aktif'&&x.nama!=='Iqro').sort((a,b)=>num(a.urutan)-num(b.urutan)).map(x=>({v:x.nama,l:x.nama})); if(current&&!items.some(x=>x.v===current))items.push({v:current,l:current+' (riwayat)'}); return items; }
+function modelSetoran(v) { return ((S.data && S.data.jenisSetoran || []).filter(x=>x.nama===v)[0]||{}).model || (v==='BilQolam'||v==='Iqro'?'jilid_halaman':'surat_ayat'); }
+function listKompetensiBQ() { return (S.data && S.data.kompetensiBilqolam || []).filter(x=>x.status==='Aktif'); }
 function isPrimer(v) { return /^(bilqolam|iqro)$/i.test(String(v || '')); }
 function primerName(v) { return /^iqro$/i.test(String(v || '')) ? 'Iqro' : 'BilQolam'; }
 function primerVolumes(v) { return primerName(v) === 'Iqro' ? 6 : 4; }
-function primerPages(v) { return primerName(v) === 'Iqro' ? 32 : 40; }
-function examName(v) { return String(v || '').replace(/Iqro|Bilqolam/gi, 'BilQolam'); }
+function primerPages(v,jilid) { return primerName(v) === 'Iqro' ? 32 : (Number(jilid)===1 ? 42 : 40); }
+function bqPagesUntil(j) { let n=0;for(let x=1;x<=j;x++)n+=primerPages('BilQolam',x);return n; }
+function examName(v) { return String(v || '').replace(/Bilqolam/gi, 'BilQolam'); }
 const ABS = { H: { l: 'Hadir', t: 'good' }, I: { l: 'Izin', t: 'info' }, S: { l: 'Sakit', t: 'warn' }, A: { l: 'Alpa', t: 'bad' } };
 const TONE = { Aktif:'good', Cuti:'warn', Lulus:'info', Keluar:'', Nonaktif:'', Lunas:'good', Sebagian:'warn', Belum:'bad', Menunggu:'warn', Diterima:'good', Ditolak:'bad', Dibatalkan:'', Draft:'warn', Dibayar:'good', Hadir:'good', Izin:'info', Sakit:'warn', Alpa:'bad', Ya:'good', Tidak:'', Masuk:'good', Keluar_kas:'bad', Mumtaz:'good', 'Jayyid Jiddan':'good', Jayyid:'info', Maqbul:'warn', Ulang:'bad', super_admin:'pri', admin:'pri', operator:'info', bendahara:'gold', ustadz:'gold', wali_santri:'info' };
 const KAS_MASUK = ['Infaq', 'Donasi', 'Wakaf', 'Pendaftaran', 'Lainnya'];
@@ -970,7 +977,7 @@ async function callServer(action, payload, options) {
   const c = sessionStamp(), token = Object.prototype.hasOwnProperty.call(options, 'token') ? options.token : S.token;
   const controller = new AbortController(); activeRequests.add(controller);
   const timer = setTimeout(() => controller.abort(), Number(CONFIG.requestTimeoutMs) || 65000);
-  const write = !['appInfo', 'me', 'getData', 'getRange', 'getBukti', 'rekapSemester', 'cekKodeSetup', 'login', 'logout'].includes(action);
+  const write = !['appInfo', 'me', 'getData', 'getRange', 'getBukti', 'getFotoProfil', 'rekapSemester', 'cekKodeSetup', 'login', 'logout'].includes(action);
   try {
     const endpoint = new URL(CONFIG.apiUrl, location.href);
     if (!['https:', 'http:'].includes(endpoint.protocol) || endpoint.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(endpoint.hostname)) throw new Error('URL backend harus menggunakan HTTPS.');
@@ -1152,6 +1159,8 @@ function acceptBundle(d, user, verifiedAt) {
   S.lembaga = S.data.settings.nama_lembaga || S.lembaga; setLembagaText(); applyBrand(brandFromSettings(S.data.settings));
   S.loadState = navigator.onLine ? 'ready' : 'offline';
   queueGet().filter(r => r.status !== 'failed').forEach(r => applyLocal(r.action, r.payload, true)); saveCache();
+  if (!S.user.foto_profil_id) {S._fotoData='';S._fotoId='';}
+  else if (S._fotoId!==S.user.foto_profil_id) {S._fotoData='';setTimeout(()=>{if(S.user)loadFotoProfilV42();},200);}
 }
 async function reload(silent) {
   if (!S.user || !S.token) return false;
@@ -1276,6 +1285,7 @@ const LOGO_SVG = '<svg viewBox="0 0 512 512" aria-hidden="true"><path class="dom
 
 function badge(t, tone) { if (t == null || t === '') return ''; return '<span class="badge ' + (tone != null ? tone : (TONE[t] || '')) + '">' + esc(t) + '</span>'; }
 function avatar(nama, size, jk) { return '<span class="avatar ' + (size || '') + (jk === 'P' ? ' p' : '') + '">' + esc(initials(nama)) + '</span>'; }
+function avatarSelf(size){return S._fotoData?'<span class="avatar '+(size||'')+' nh-user-photo"><img src="'+esc(S._fotoData)+'" alt="Foto profil pribadi"></span>':avatar(S.user.nama,size);}
 function personCell(nama, sub, onclick, jk) { return '<button class="person" type="button"' + (onclick ? ' onclick="' + onclick + '"' : '') + '>' + avatar(nama, '', jk) + '<div><b>' + esc(nama) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></button>'; }
 function iconBtn(ic, label, onclick, cls) { const deletion = String(onclick).match(/askDelete\('([^']+)'/); if (deletion && !canDeleteTable(deletion[1])) return ''; return '<button class="icon-btn ' + (cls || '') + '" type="button" title="' + esc(label) + '" aria-label="' + esc(label) + '" onclick="' + onclick + '">' + icon(ic, 18) + '</button>'; }
 function emptyBox(msg, ic) { return '<div class="empty">' + icon(ic || 'book', 30) + '<p>' + esc(msg) + '</p></div>'; }
@@ -1545,13 +1555,13 @@ function ayatZiyadah(id) {
   return sum(hafalanOf(id).filter(h => h.jenis === 'Ziyadah' && h.tanggal >= sejak), h => Math.max(0, num(h.ayat_akhir) - num(h.ayat_awal) + 1));
 }
 function avgNilai(list) { const v = []; list.forEach(h => [h.n_kelancaran, h.n_tajwid, h.n_makhraj].forEach(x => { if (num(x) > 0) v.push(num(x)); })); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0; }
-function iqroPct(h) { if (!h || !isPrimer(h.jenis)) return 0; const pages = primerPages(h.jenis); return Math.min(100, Math.round(((num(h.jilid) - 1) + Math.min(num(h.halaman), pages) / pages) / primerVolumes(h.jenis) * 100)); }
+function iqroPct(h) { if (!h || !isPrimer(h.jenis)) return 0; const jilid=Math.max(1,Math.min(primerVolumes(h.jenis),num(h.jilid)||1));const page=Math.min(primerPages(h.jenis,jilid),Math.max(0,num(h.halaman))); if(h.jenis==='Iqro')return Math.min(100,Math.round(((jilid-1)*32+page)/(6*32)*100)); return Math.min(100,Math.round(((jilid>1?bqPagesUntil(jilid-1):0)+page)/162*100)); }
 function hadirPct(rows) { return rows.length ? Math.round(rows.filter(r => r.status === 'H').length / rows.length * 100) : null; }
 function progressBlock(s) {
   const last = lastPosisi(s.id_santri);
   if (isPrimer(s.program) || (last && isPrimer(last.jenis))) {
     const p = iqroPct(last);
-    return '<div><div class="tl-top"><b>Progres bacaan berjilid</b><span class="muted small">' + esc(posisiText(last)) + '</span></div><div class="bar-track" style="margin-top:6px"><div class="bar-fill gold" style="width:' + p + '%"></div></div><small class="muted">' + p + '% menuju khatam ' + primerName(last ? last.jenis : s.program) + ' ' + primerVolumes(last ? last.jenis : s.program) + '</small></div>';
+    return '<div><div class="tl-top"><b>Posisi bacaan berjilid</b><span class="muted small">' + esc(posisiText(last)) + '</span></div><div class="bar-track" style="margin-top:6px"><div class="bar-fill gold" style="width:' + p + '%"></div></div><small class="muted">' + p + '% posisi halaman menuju akhir ' + primerName(last ? last.jenis : s.program) + ' ' + primerVolumes(last ? last.jenis : s.program) + '</small></div>';
   }
   const ay = ayatZiyadah(s.id_santri), pct = Math.min(100, ay / TOTAL_AYAT * 100);
   return '<div><div class="tl-top"><b>Hafalan baru (ziyadah)</b><span class="muted small">' + ay + ' ayat sejak ' + esc(fmtDate(S.data.ziyadahSejak || addDaysStr(today(), -365))) + '</span></div><div class="bar-track" style="margin-top:6px"><div class="bar-fill" style="width:' + Math.max(pct, ay ? 1.5 : 0).toFixed(1) + '%"></div></div><small class="muted">' + pct.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '% dari 6.236 ayat Al-Qur\'an</small></div>';
@@ -1560,7 +1570,7 @@ function timeline(list, canEdit, showName) {
   if (!list.length) return emptyBox('Belum ada setoran.', 'book');
   return '<div class="tl">' + list.map(h => {
     const tmp = String(h.id).indexOf('TMP') === 0;
-    return '<div class="tl-item"><span class="tl-dot"></span><div class="tl-body"><div class="tl-top"><b>' + (showName ? esc(nmSantri(h.id_santri)) + ' · ' : '') + esc(posisiText(h)) + '</b>' + badge(h.jenis, 'pri') + badge(h.predikat) + (tmp ? badge('Menunggu sinkron', 'warn') : '') + '</div>' +
+    return '<div class="tl-item"><span class="tl-dot"></span><div class="tl-body"><div class="tl-top"><b>' + (showName ? esc(nmSantri(h.id_santri)) + ' · ' : '') + esc(posisiText(h)) + '</b>' + badge(h.jenis, 'pri') + badge(h.predikat) + (h.status_kompetensi ? badge(h.status_kompetensi,h.status_kompetensi==='Tercapai'?'good':'warn') : '') + (tmp ? badge('Menunggu sinkron', 'warn') : '') + '</div>' +
       '<div class="scores"><span>' + esc(fmtDate(h.tanggal, true)) + '</span><span>Kelancaran <b>' + (h.n_kelancaran || '-') + '</b></span><span>Tajwid <b>' + (h.n_tajwid || '-') + '</b></span><span>Makhraj <b>' + (h.n_makhraj || '-') + '</b></span></div>' +
       (h.catatan ? '<p class="tl-q">' + esc(h.catatan) + '</p>' : '') +
       (canEdit && canEdit(h) && !tmp ? '<div>' + iconBtn('edit', 'Ubah setoran', "formSetoran('','" + h.id + "')") + iconBtn('trash', 'Hapus setoran', "hapusSetoran('" + h.id + "')", 'danger') + '</div>' : '') +
@@ -1632,8 +1642,8 @@ function renderNav() {
     '<button onclick="closeSheet();askLogout()">' + icon('logout', 22) + '<span>Keluar</span></button>';
   window.SimaEduUI?.syncNav();
   const u = S.user;
-  $('#avatarBtn').innerHTML = avatar(u.nama, 'sm');
-  $('#sbUser').innerHTML = avatar(u.nama, 'sm') + '<div><b>' + esc(u.nama) + '</b><span class="badge ' + TONE[u.role] + '">' + esc(roleLabel(u.role)) + '</span></div>' + iconBtn('logout', 'Keluar', 'askLogout()');
+  $('#avatarBtn').innerHTML = avatarSelf('sm');
+  $('#sbUser').innerHTML = avatarSelf('sm') + '<div><b>' + esc(u.nama) + '</b><span class="badge ' + TONE[u.role] + '">' + esc(roleLabel(u.role)) + '</span></div>' + iconBtn('logout', 'Keluar', 'askLogout()');
 }
 function roleLabel(r) { return { super_admin: 'Super Admin', admin: 'Admin', operator: 'Operator Akademik', bendahara: 'Bendahara', ustadz: 'Ustadz/Ustadzah', wali_santri: 'Wali Santri' }[r] || 'Peran tidak dikenal'; }
 function openSheet() { if (window.SimaEduUI) window.SimaEduUI.open(); else { $('#sheet').hidden = false; window.dispatchEvent(new Event('sima:overlay-change')); } }
@@ -1783,7 +1793,7 @@ async function enterApp(fresh) {
     if (queueGet().length && S.user.wajib_ganti_pw !== 'Ya') await flushQueue();
   } catch (e) { if (sessionFailure(e) && isCurrentSession(c)) forceLogout(e.message); else if (!e.stale && isCurrentSession(c) && seq === S.bootstrapSeq) showSessionState('error', e.message); }
 }
-function clearSession(options) {
+function clearSession(options) { S._fotoData='';S._fotoId='';S._fotoLoading='';
   options = options || {};
   const qk = queueKey(), ck = cacheKey(), pk = pageKey();
   const keep = { epoch: S.epoch + 1, brand: S.brand, lembaga: S.lembaga, appUrl: S.appUrl, deferredPrompt: S.deferredPrompt, _icons: S._icons, _manifestUrl: S._manifestUrl, pwaReady: S.pwaReady };
@@ -1998,7 +2008,7 @@ VIEWS.santri = function () {
       { l: 'Aksi', cls: 'act', h: s => iconBtn('eye', 'Detail', "detailSantri('" + s.id_santri + "')") + iconBtn('edit', 'Ubah', "formSantri('" + s.id_santri + "')") + iconBtn('trash', 'Hapus', "askDelete('Santri','" + s.id_santri + "')", 'danger') }
     ], paged(list, 'santri').rows, 'Tidak ada santri yang cocok dengan filter.') + paged(list, 'santri').more + fab('formSantri()', 'Tambah santri');
 };
-function santriFields() {
+function santriFields(current) {
   return [
     { name: 'id_santri', type: 'hidden' },
     { name: 'nama', label: 'Nama lengkap', required: true },
@@ -2006,7 +2016,7 @@ function santriFields() {
     { name: 'jk', label: 'Jenis kelamin', type: 'select', noEmpty: true, options: [{ v: 'L', l: 'Laki-laki' }, { v: 'P', l: 'Perempuan' }] },
     { name: 'tgl_lahir', label: 'Tanggal lahir', type: 'date' },
     { name: 'id_kelas', label: 'Kelas / halaqah', type: 'select', required: true, options: kelasOpts(), onchange: (v, set) => { const k = S.ix.kelas[v.id_kelas]; if (k) set('program', k.program); } },
-    { name: 'program', label: 'Program', type: 'select', options: PROGRAMS },
+    { name: 'program', label: 'Program', type: 'select', options: programOptions(current) },
     { name: 'nama_wali', label: 'Nama wali' },
     { name: 'hp_wali', label: 'No. HP/WA wali', type: 'tel', placeholder: '08xxxxxxxxxx', hint: 'Dipakai sebagai username login wali' },
     { name: 'tgl_masuk', label: 'Tanggal masuk', type: 'date' },
@@ -2020,7 +2030,7 @@ function formSantri(id) {
   if (!canManageMaster()) return;
   if (!S.data.kelas.length) { toast('Buat kelas terlebih dahulu di menu Kelas / Halaqah', 'warn'); return go('kelas'); }
   const s = id ? S.ix.santri[id] : { jk: 'L', status: 'Aktif', tgl_masuk: today(), nominal_spp: 0 };
-  formModal({ title: id ? 'Ubah data santri' : 'Tambah santri', wide: true, two: true, fields: santriFields(), data: s, onSubmit: async v => {
+  formModal({ title: id ? 'Ubah data santri' : 'Tambah santri', wide: true, two: true, fields: santriFields(s.program), data: s, onSubmit: async v => {
     const r = await api('save', { table: 'Santri', data: v });
     await refreshAfterWrite();
     if (r.akun) { showAkun(r.akun, v.hp_wali, 'Akun wali dibuat'); return true; }
@@ -2120,7 +2130,7 @@ function formKelas(id) {
   formModal({ title: id ? 'Ubah kelas' : 'Tambah kelas', two: true, wide: true, data: k, fields: [
     { name: 'id_kelas', type: 'hidden' },
     { name: 'nama_kelas', label: 'Nama kelas', required: true, placeholder: 'Contoh: Tahfidz Juz 30' },
-    { name: 'program', label: 'Program', type: 'select', noEmpty: true, options: PROGRAMS },
+    { name: 'program', label: 'Program', type: 'select', noEmpty: true, options: programOptions(k.program) },
     { name: 'id_ustadz', label: 'Ustadz pengampu', type: 'select', options: ustadzOpts() },
     { name: 'kapasitas', label: 'Kapasitas santri', type: 'number', min: 0 },
     { name: 'jam_mulai', label: 'Jam mulai', type: 'time' },
@@ -2289,7 +2299,7 @@ VIEWS.hafalan = function () {
 function suggestSetoran(idSantri) {
   const s = S.ix.santri[idSantri]; if (!s) return {};
   const last = lastPosisi(idSantri);
-  if (isPrimer(s.program) || (last && isPrimer(last.jenis))) return { jenis: last && isPrimer(last.jenis) ? primerName(last.jenis) : primerName(s.program), jilid: last && num(last.halaman) < primerPages(last.jenis) ? last.jilid : last ? Math.min(primerVolumes(last.jenis), num(last.jilid) + 1) : 1, halaman: last && num(last.halaman) < primerPages(last.jenis) ? num(last.halaman) + 1 : 1 };
+  if (s.program==='BilQolam' || (last && last.jenis==='BilQolam')) { const bq = last && last.jenis==='BilQolam' ? last : null; return {jenis:'BilQolam',jilid:bq && num(bq.halaman)<primerPages(bq.jenis,bq.jilid)?bq.jilid:bq?Math.min(4,num(bq.jilid)+1):1,halaman:bq && num(bq.halaman)<primerPages(bq.jenis,bq.jilid)?num(bq.halaman)+1:1}; }
   if (s.program === 'Tahsin') return { jenis: 'Tilawah', surat: last ? last.surat : 'Al-Fatihah', juz: last ? last.juz : 1, ayat_awal: last ? num(last.ayat_akhir) + 1 : 1 };
   if (last && last.surat) {
     const idx = SURAH.indexOf(last.surat), tot = AYAT[idx] || 0;
@@ -2301,31 +2311,43 @@ function suggestSetoran(idSantri) {
 function formSetoran(idSantri, idHafalan) {
   if (!canTeach()) return;
   const role = S.user.role;
+  if(idHafalan && (S.data.hafalan.find(h=>h.id===idHafalan)||{}).jenis==='Iqro')return toast('Riwayat Iqro tetap dapat dibaca, tetapi tidak dapat diedit. Simpan setoran baru dengan BilQolam.','warn');
   const santriList = S.data.santri.filter(s => s.status === 'Aktif' && s.program !== 'Bimbel');
   if (!santriList.length) return toast(role === 'ustadz' ? 'Belum ada santri di halaqah Anda' : 'Belum ada santri aktif', 'warn');
   let data;
   if (idHafalan) data = Object.assign({}, S.data.hafalan.filter(h => h.id === idHafalan)[0] || {});
   else { data = Object.assign({ id_santri: idSantri || '', tanggal: today(), n_kelancaran: 80, n_tajwid: 80, n_makhraj: 80 }, idSantri ? suggestSetoran(idSantri) : { jenis: 'Ziyadah' }); }
-  const isBilQolam = v => isPrimer(v.jenis);
+  const isBilQolam = v => v.jenis==='BilQolam' || (idHafalan && v.jenis==='Iqro');
+  const isMateriBebas = v => modelSetoran(v.jenis)==='materi_bebas';
+  const isAyat = v => !isBilQolam(v)&&!isMateriBebas(v);
+  const updateKompetensi = (v,set) => {
+    const el=document.getElementById('f_kompetensi_id');if(!el)return;
+    const blocks=listKompetensiBQ().filter(k=>num(k.jilid)===num(v.jilid)&&num(v.halaman)>=num(k.halaman_awal)&&num(v.halaman)<=num(k.halaman_akhir));
+    const old=el.value;el.innerHTML='<option value="">— Pilih kompetensi —</option>'+opts(blocks.map(b=>({v:b.id,l:b.materi+' ('+b.id+')'})),old);
+    if(blocks.length && (!old||!blocks.some(b=>b.id===old)))set('kompetensi_id',blocks[0].id);
+  };
   formModal({ title: idHafalan ? 'Ubah setoran' : 'Input setoran hafalan', two: true, wide: true, data: data, fields: [
     { name: 'id', type: 'hidden' },
     { name: 'id_santri', label: 'Santri', type: 'select', required: true, full: true, options: santriOpts(santriList), onchange: (v, set) => { if (idHafalan) return; const sg = suggestSetoran(v.id_santri); Object.keys(sg).forEach(k => set(k, sg[k])); } },
     { name: 'tanggal', label: 'Tanggal', type: 'date', required: true, max: today() },
-    { name: 'jenis', label: 'Jenis setoran', type: 'select', noEmpty: true, options: [{ v: 'Ziyadah', l: 'Ziyadah (hafalan baru)' }, { v: 'Murojaah', l: 'Murojaah (mengulang)' }, { v: 'Tilawah', l: 'Tilawah / Tahsin' }, { v: 'BilQolam', l: 'BilQolam (4 jilid)' }, { v: 'Iqro', l: 'Iqro (riwayat / 6 jilid)' }] },
-    { name: 'jilid', label: 'Jilid (BilQolam 1–4 / Iqro 1–6)', type: 'select', noEmpty: true, options: [1, 2, 3, 4, 5, 6], show: isBilQolam },
-    { name: 'halaman', label: 'Halaman', type: 'number', min: 1, max: 60, show: isBilQolam },
-    { name: 'surat', label: 'Surat', type: 'select', options: SURAH.map((n, i) => ({ v: n, l: (i + 1) + '. ' + n + ' (' + AYAT[i] + ' ayat)' })), show: v => !isBilQolam(v), onchange: (v, set) => { const i = SURAH.indexOf(v.surat); if (i >= 0) set('juz', SURAH_JUZ[i]); } },
-    { name: 'juz', label: 'Juz', type: 'select', options: Array.from({ length: 30 }, (_, i) => i + 1), show: v => !isBilQolam(v) },
-    { name: 'ayat_awal', label: 'Dari ayat', type: 'number', min: 1, show: v => !isBilQolam(v) },
-    { name: 'ayat_akhir', label: 'Sampai ayat', type: 'number', min: 1, show: v => !isBilQolam(v) },
+    { name: 'jenis', label: 'Jenis setoran', type: 'select', noEmpty: true, options: jenisSetoranOptions(data.jenis) },
+    { name: 'jilid', label: 'Jilid BilQolam', type: 'select', noEmpty: true, options: [1,2,3,4], show: isBilQolam, onchange:updateKompetensi },
+    { name: 'halaman', label: 'Halaman tercetak (Jilid 1 maks. 42, lainnya 40)', type: 'number', min: 1, max: 42, show: isBilQolam, onchange:updateKompetensi },
+    { name:'kompetensi_id',label:'Kompetensi sesuai halaman',type:'select',options:listKompetensiBQ().map(b=>({v:b.id,l:'Jilid '+b.jilid+' · '+b.materi})),show:v=>v.jenis==='BilQolam' },
+    { name:'status_kompetensi',label:'Penilaian kompetensi oleh pengajar',type:'select',options:['Perlu latihan','Proses','Tercapai'],show:v=>v.jenis==='BilQolam',hint:'Tidak otomatis lulus ketika mencapai halaman terakhir.' },
+    { name:'materi',label:'Materi bebas',placeholder:'Contoh: Hadits tentang niat',show:isMateriBebas,required:true },
+    { name: 'surat', label: 'Surat', type: 'select', options: SURAH.map((n, i) => ({ v: n, l: (i + 1) + '. ' + n + ' (' + AYAT[i] + ' ayat)' })), show:isAyat, onchange: (v, set) => { const i = SURAH.indexOf(v.surat); if (i >= 0) set('juz', SURAH_JUZ[i]); } },
+    { name: 'juz', label: 'Juz', type: 'select', options: Array.from({ length: 30 }, (_, i) => i + 1), show:isAyat },
+    { name: 'ayat_awal', label: 'Dari ayat', type: 'number', min: 1, show:isAyat },
+    { name: 'ayat_akhir', label: 'Sampai ayat', type: 'number', min: 1, show:isAyat },
     { name: 'n_kelancaran', label: 'Nilai kelancaran (0–100)', type: 'number', min: 0, max: 100 },
     { name: 'n_tajwid', label: 'Nilai tajwid (0–100)', type: 'number', min: 0, max: 100 },
     { name: 'n_makhraj', label: 'Nilai makhraj (0–100)', type: 'number', min: 0, max: 100 },
     { name: 'catatan', label: 'Catatan untuk santri & wali', type: 'textarea', rows: 2, full: true, placeholder: 'Contoh: perhatikan mad thabi’i pada ayat 5' }
   ], submitLabel: 'Simpan setoran', onSubmit: async v => {
     ['n_kelancaran', 'n_tajwid', 'n_makhraj'].forEach(k => { if (v[k] !== '' && (num(v[k]) < 0 || num(v[k]) > 100)) throw new Error('Nilai harus di antara 0 dan 100'); });
-    if (isPrimer(v.jenis) && (num(v.jilid) < 1 || num(v.jilid) > primerVolumes(v.jenis) || num(v.halaman) < 1 || num(v.halaman) > primerPages(v.jenis))) throw new Error(primerName(v.jenis) + ': jilid 1–' + primerVolumes(v.jenis) + ', halaman 1–' + primerPages(v.jenis));
-    if (!isPrimer(v.jenis)) {
+    if (isBilQolam(v) && (num(v.jilid) < 1 || num(v.jilid) > primerVolumes(v.jenis) || num(v.halaman) < 1 || num(v.halaman) > primerPages(v.jenis,v.jilid))) throw new Error('Halaman BilQolam di luar batas jilid.');
+    if (isAyat(v)) {
       const i = SURAH.indexOf(v.surat);
       if (i < 0) throw new Error('Pilih surat');
       if (num(v.ayat_akhir) > AYAT[i] || num(v.ayat_awal) > AYAT[i]) throw new Error('Surat ' + v.surat + ' hanya ' + AYAT[i] + ' ayat');
@@ -2334,6 +2356,7 @@ function formSetoran(idSantri, idHafalan) {
     const r = await api('saveHafalan', { data: v });
     if (!r.queued) { await refreshAfterWrite(); toast('Setoran ' + nmSantri(v.id_santri) + ' tersimpan · ' + predikatOf_(v), 'good'); }
   } });
+  updateKompetensi(data,setVal);
 }
 function hapusSetoran(id) { confirmBox('Hapus setoran ini?', () => act('removeHafalan', { id: id }, 'Setoran dihapus'), { danger: true, yes: 'Hapus' }); }
 
@@ -2588,12 +2611,54 @@ const SETTING_FIELDS = [
   { name: 'rekening', label: 'Rekening pembayaran', full: true, placeholder: 'Bank, nomor, a.n.' },
   { name: 'info_qris', label: 'Info QRIS / cara bayar lain', type: 'textarea', rows: 2, full: true }
 ];
+function v42MasterTab() {
+  const programs=S.data.programs||[],jenis=S.data.jenisSetoran||[],compet=S.data.kompetensiBilqolam||[];
+  const programRows=programs.slice().sort((a,b)=>num(a.urutan)-num(b.urutan));
+  const jenisRows=jenis.slice().sort((a,b)=>num(a.urutan)-num(b.urutan));
+  const listProg=programRows.map(p=>{
+    const usedS=S.data.santri.filter(s=>s.program===p.nama).length,usedK=S.data.kelas.filter(k=>k.program===p.nama).length;
+    return '<div class="nh42-master-item"><div class="nh42-master-title"><strong>'+esc(p.nama)+'</strong>'+badge(p.status,p.status==='Aktif'?'good':'warn')+'</div><div class="small muted">'+esc(p.kategori)+' · '+usedK+' kelas · '+usedS+' santri</div><button type="button" class="btn ghost sm" onclick="formProgramV42('+JSON.stringify(p.id).replace(/"/g,'&quot;')+')">'+icon('edit',15)+' Ubah</button></div>';
+  }).join('');
+  const listJenis=jenisRows.map(j=>{
+    const cnt=S.data.hafalan.filter(h=>h.jenis===j.nama).length;
+    return '<div class="nh42-master-item"><div class="nh42-master-title"><strong>'+esc(j.nama)+'</strong>'+badge(j.status,j.status==='Aktif'?'good':'warn')+'</div><div class="small muted">'+esc(({surat_ayat:'Surat & ayat',jilid_halaman:'Jilid & halaman',materi_bebas:'Materi bebas'})[j.model]||j.model)+' · '+cnt+' catatan terbaru</div><button class="btn ghost sm" onclick="formJenisV42('+JSON.stringify(j.id).replace(/"/g,'&quot;')+')">'+icon('edit',15)+' Ubah</button></div>';
+  }).join('');
+  const jilid=num(S.f.v42j)||1;
+  const blocks=compet.filter(c=>num(c.jilid)===jilid).sort((a,b)=>num(a.halaman_awal)-num(b.halaman_awal));
+  return '<div class="nh42-grid"><section class="card"><div class="card-h"><h2>Program pembelajaran</h2><button class="btn primary sm" onclick="formProgramV42()">'+icon('plus',16)+' Tambah</button></div><p class="small muted">Nonaktifkan program yang tidak digunakan tanpa menghapus riwayat kelas atau santri.</p>'+listProg+'</section>'+
+    '<section class="card"><div class="card-h"><h2>Jenis setoran</h2><button class="btn primary sm" onclick="formJenisV42()">'+icon('plus',16)+' Tambah</button></div><p class="small muted">Pilih model surat/ayat, jilid/halaman, atau materi bebas. Iqro tidak digunakan lagi.</p>'+listJenis+'</section></div>'+
+    '<section class="card nh42-compet"><div class="card-h"><h2>Peta kompetensi BilQolam</h2>'+badge('Draf perlu validasi pengajar','warn')+'</div><p class="small muted">Mengikuti modul instruktur; halaman terakhir Jilid 1 = 42, Jilid 2–4 = 40. Status tercapai harus dinilai pengajar.</p><div class="chips">'+[1,2,3,4].map(n=>'<button class="chip '+(jilid===n?'on':'')+'" onclick="S.f.v42j='+n+';renderPage()">Jilid '+n+'</button>').join('')+'</div>'+
+    '<div class="nh42-compet-list">'+blocks.map(k=>'<div class="nh42-compet-row"><span class="nh42-pages">Hal. '+esc(k.halaman_awal)+(k.halaman_akhir!==k.halaman_awal?'–'+esc(k.halaman_akhir):'')+'</span><span>'+esc(k.materi)+'</span>'+(k.perlu_validasi==='Ya'?badge('Tinjau','warn'):'')+'</div>').join('')+'</div></section>';
+}
+function formProgramV42(id) {
+  if(!isAdminRole())return toast('Hanya admin dapat mengelola program','warn');
+  const d=(S.data.programs||[]).find(r=>r.id===id)||{nama:'',kategori:'Bacaan',status:'Aktif',urutan:20};
+  formModal({title:id?'Ubah program':'Tambah program',data:d,fields:[
+    {name:'id',type:'hidden'},{name:'nama',label:'Nama program',required:true},
+    {name:'kategori',label:'Kategori',type:'select',noEmpty:true,options:['Bacaan','Lanjutan','Hafalan','Umum','Lainnya']},
+    {name:'urutan',label:'Urutan',type:'number',min:1,max:999},
+    {name:'status',label:'Status',type:'select',noEmpty:true,options:['Aktif','Nonaktif']}
+  ],onSubmit:async v=>{await act('saveProgram',{data:v},'Program diperbarui');}});
+}
+function formJenisV42(id) {
+  if(!isAdminRole())return toast('Hanya admin dapat mengelola jenis setoran','warn');
+  const d=(S.data.jenisSetoran||[]).find(r=>r.id===id)||{nama:'',model:'materi_bebas',status:'Aktif',inti:'Tidak',urutan:20};
+  formModal({title:id?'Ubah jenis setoran':'Tambah jenis setoran',data:d,fields:[
+    {name:'id',type:'hidden'},{name:'nama',label:'Nama jenis setoran',required:true},
+    {name:'model',label:'Model input',type:'select',noEmpty:true,options:[{v:'surat_ayat',l:'Surat & ayat'},{v:'jilid_halaman',l:'Jilid & halaman (khusus BilQolam)'},{v:'materi_bebas',l:'Materi bebas'}]},
+    {name:'inti',label:'Hafalan inti',type:'select',noEmpty:true,options:['Ya','Tidak']},
+    {name:'urutan',label:'Urutan',type:'number',min:1,max:999},
+    {name:'status',label:'Status',type:'select',noEmpty:true,options:['Aktif','Nonaktif']}
+  ],onSubmit:async v=>{await act('saveJenisSetoran',{data:v},'Jenis setoran diperbarui');}});
+}
 VIEWS.pengaturan = function () {
   const cur = S.tab.set || 'lembaga';
   let body;
   if (cur === 'lembaga') {
     S._fields = SETTING_FIELDS;
     body = '<section class="card"><form class="form-grid two" onsubmit="event.preventDefault();saveSettings()">' + SETTING_FIELDS.map(f => fieldHtml(f, S.data.settings[f.name])).join('') + '<div class="full" style="display:flex;justify-content:flex-end"><button class="btn primary" id="setSave" type="submit">Simpan pengaturan</button></div></form></section>';
+  } else if (cur === 'program') {
+    body = v42MasterTab();
   } else if (cur === 'tampilan') {
     body = tampilanTab();
   } else if (cur === 'data') {
@@ -2610,7 +2675,7 @@ VIEWS.pengaturan = function () {
         { l: 'Aksi', cls: 'act', h: u => u.user_id === S.user.user_id ? '<span class="small muted">Akun Anda</span>' : '<button class="btn ghost sm" onclick="askResetPw(\'' + u.user_id + '\')">' + icon('key', 16) + ' Reset</button><button class="btn ghost sm" onclick="toggleUser(\'' + u.user_id + '\')">' + (u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button>' }
       ], paged(list, 'akun').rows, 'Belum ada akun.') + paged(list, 'akun').more;
   }
-  return pageHead('Pengaturan', 'Profil lembaga, tampilan & kop dokumen, akun pengguna, dan perawatan data.') + tabs('set', [['lembaga', 'Profil lembaga'], ['tampilan', 'Tampilan & kop'], ['akun', 'Akun pengguna'], ['data', 'Data & arsip']], 'lembaga') + body;
+  return pageHead('Pengaturan', 'Profil lembaga, program & jenis setoran, tampilan & kop, akun pengguna, dan perawatan data.') + tabs('set', [['lembaga', 'Profil lembaga'], ['program', 'Program & Setoran'], ['tampilan', 'Tampilan & kop'], ['akun', 'Akun pengguna'], ['data', 'Data & arsip']], 'lembaga') + body;
 };
 
 // ---------- Pengaturan: Tampilan & kop (white-label) ----------
@@ -2705,7 +2770,8 @@ function formAdmin() {
 VIEWS.profil = function () {
   const u = S.user, q = queueGet().length, theme = lsGet('sima_theme', 'auto');
   const standalone = isStandalone();
-  return '<section class="card"><div class="det-head">' + avatar(u.nama, 'lg') + '<div><h3>' + esc(u.nama) + '</h3><p class="muted">@' + esc(u.username) + ' · ' + esc(lembaga()) + '</p>' + badge(roleLabel(u.role), TONE[u.role]) + '</div></div></section>' +
+  return '<section class="card"><div class="det-head">' + avatarSelf('lg') + '<div><h3>' + esc(u.nama) + '</h3><p class="muted">@' + esc(u.username) + ' · ' + esc(lembaga()) + '</p>' + badge(roleLabel(u.role), TONE[u.role]) + '</div></div></section>' +
+    '<section class="card nh42-profile-card"><div class="card-h"><h2>Foto profil</h2></div><p class="small muted">Foto akan muncul di header, sidebar, dan Profil Saya. Foto disimpan privat, bukan di GitHub.</p><div class="chips"><label class="btn soft" style="position:relative;overflow:hidden">'+icon('upload',16)+' Unggah / ganti foto<input type="file" accept="image/png,image/jpeg,image/webp" style="position:absolute;inset:0;opacity:0;cursor:pointer" onchange="unggahFotoProfilV42(this)" aria-label="Unggah foto profil"></label>'+(u.foto_profil_id?'<button class="btn ghost" onclick="hapusFotoProfilV42()">'+icon('trash',16)+' Hapus foto</button>':'')+'</div><small class="hint">JPG/PNG/WebP, maksimal 8 MB sebelum dikompres otomatis menjadi 240 KB.</small></section>' +
     '<section class="card"><div class="card-h"><h2>Keamanan</h2></div><div class="li"><div><b>Password</b><div class="small muted">Ganti password secara berkala dan jangan bagikan ke orang lain.</div></div><button class="btn ghost" onclick="formPassword()">' + icon('key', 18) + ' Ganti</button></div></section>' +
     '<section class="card"><div class="card-h"><h2>Tampilan</h2></div><div class="chips">' + [['auto', 'Ikuti perangkat'], ['light', 'Terang'], ['dark', 'Gelap']].map(t => '<button class="chip ' + (theme === t[0] ? 'on' : '') + '" onclick="applyTheme(\'' + t[0] + '\');renderPage()">' + t[1] + '</button>').join('') + '</div></section>' +
     '<section class="card"><div class="card-h"><h2>Aplikasi di perangkat</h2>' + (standalone ? badge('Terpasang', 'good') : '') + '</div>' +
@@ -2715,6 +2781,53 @@ VIEWS.profil = function () {
     '<button class="btn ghost block lg" onclick="askLogout()">' + icon('logout', 18) + ' Keluar</button>' +
     '<p class="center small muted">' + APP_NAME + ' · ' + esc(lembaga()) + ' · versi ' + esc(CONFIG.version) + '</p>';
 };
+async function fotoProfileDataV42(file) {
+  if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Pilih JPG, PNG, atau WebP.');
+  if(file.size>8*1024*1024)throw new Error('Foto asli maksimal 8 MB.');
+  const image=await new Promise((resolve,reject)=>{
+    const fr=new FileReader();fr.onerror=()=>reject(new Error('Gagal membaca foto.'));
+    fr.onload=()=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Berkas bukan foto yang valid.'));im.src=fr.result;};
+    fr.readAsDataURL(file);
+  });
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+  const g=canvas.getContext('2d');const size=Math.min(image.width,image.height);
+  g.fillStyle='#ffffff';g.fillRect(0,0,256,256);
+  g.drawImage(image,(image.width-size)/2,(image.height-size)/2,size,size,0,0,256,256);
+  let data=canvas.toDataURL('image/jpeg',.8);
+  for(const q of [.72,.6,.48])if(data.length>320000)data=canvas.toDataURL('image/jpeg',q);
+  if(data.length>320000)throw new Error('Foto belum dapat diperkecil. Coba gambar lain.');
+  return {mime:'image/jpeg',data:data.split(',')[1],dataUrl:data};
+}
+async function unggahFotoProfilV42(input) {
+  const file=input.files&&input.files[0];input.value='';if(!file)return;
+  const guard=sessionStamp();
+  try {
+    const image=await fotoProfileDataV42(file);assertSession(guard);
+    await api('saveFotoProfil',{file:{mime:image.mime,data:image.data}});assertSession(guard);
+    S._fotoData=image.dataUrl;
+    await refreshAfterWrite();assertSession(guard);renderPage();
+    toast('Foto profil disimpan.','good');
+  } catch(e){showError(e);}
+}
+function hapusFotoProfilV42() {
+  confirmBox('Hapus foto profil dari tampilan? Berkas lama tetap privat sebagai arsip hingga dibersihkan pengelola.',async()=>{
+    await api('hapusFotoProfil',{});S._fotoData='';S._fotoId='';await refreshAfterWrite();renderPage();toast('Foto profil dihapus','good');
+  },{yes:'Hapus foto'});
+}
+async function loadFotoProfilV42() {
+  if(!S.user||!S.user.foto_profil_id||!navigator.onLine)return;
+  const guard=sessionStamp(),id=S.user.foto_profil_id;
+  if(S._fotoId===id && S._fotoData)return;
+  if(S._fotoLoading===id)return;
+  S._fotoLoading=id;
+  try {
+    const result=await api('getFotoProfil',{});assertSession(guard);
+    if(S.user.foto_profil_id!==id)return;
+    S._fotoData=/^data:image\/(jpeg|png|webp);base64,/.test(result.dataUrl||'')?result.dataUrl:'';
+    S._fotoId=id;
+    if(S.loadState==='ready'){renderNav();if(S.page==='profil')renderPage();}
+  } catch(e) {if(!e.stale)console.warn('Foto profil tidak bisa dibaca:',e.message);} finally {if(isCurrentSession(guard))S._fotoLoading='';}
+}
 async function muatUlang() { try { if (await reload()) toast('Data diperbarui', 'good'); } catch (e) { showError(e); } }
 // ---------- USTADZ ----------
 function berandaUstadz() {
@@ -2733,7 +2846,7 @@ VIEWS.setoran = function () {
   const d = S.data, fs = S.f.ss2 || '', fj = S.f.sj || '';
   const list = d.hafalan.filter(h => (!fs || h.id_santri === fs) && (!fj || h.jenis === fj)).sort(byTimeDesc);
   return pageHead('Setoran Hafalan', 'Catat ziyadah, murojaah, tilawah, atau BilQolam. Bisa diinput offline.', '<button class="btn primary" onclick="formSetoran()">' + icon('plus', 18) + '<span>Input setoran</span></button>') +
-    '<div class="filters">' + selectF('ss2', [{ v: '', l: 'Semua santri' }].concat(santriOpts()), fs, 'Santri') + selectF('sj', [{ v: '', l: 'Semua jenis' }, 'Ziyadah', 'Murojaah', 'Tilawah', 'BilQolam', 'Iqro'], fj, 'Jenis') + '</div>' +
+    '<div class="filters">' + selectF('ss2', [{ v: '', l: 'Semua santri' }].concat(santriOpts()), fs, 'Santri') + selectF('sj', [{ v: '', l: 'Semua jenis' }, ...jenisSetoranOptions().map(x=>x.v), ...(S.data.hafalan.some(h=>h.jenis==='Iqro')?['Iqro']:[])], fj, 'Jenis') + '</div>' +
     '<section class="card">' + timeline(list.slice(0, 60), canEditHafalan, true) + (list.length > 60 ? '<p class="small muted center">Menampilkan 60 setoran terbaru dari ' + list.length + '.</p>' : '') + '</section>' + fab('formSetoran()', 'Input setoran');
 };
 VIEWS.santriSaya = function () {
@@ -3206,6 +3319,7 @@ function saranMateri(id) {
 }
 function formUjian(id, idSantri) {
   if (!canTeach()) return;
+  if(id && /Iqro/i.test((S.data.ujian.find(x=>x.id===id)||{}).jenis))return toast('Riwayat ujian Iqro dipertahankan untuk arsip dan tidak dapat diedit.', 'warn');
   const santriList = S.data.santri.filter(s => s.status === 'Aktif' && (!S.f.akk || s.id_kelas === S.f.akk || id));
   const u = id ? Object.assign({}, S.data.ujian.filter(x => x.id === id)[0]) : Object.assign({ tanggal: today(), penguji: S.user.nama, id_santri: idSantri || '', hasil: '' }, idSantri ? saranMateri(idSantri) : { jenis: 'Munaqosyah Juz' });
   u.jenis = examName(u.jenis);
@@ -3220,7 +3334,7 @@ function formUjian(id, idSantri) {
     { name: 'n_kelancaran', label: 'Nilai kelancaran', type: 'number', min: 0, max: 100, value: 80 },
     { name: 'n_tajwid', label: 'Nilai tajwid', type: 'number', min: 0, max: 100, value: 80 },
     { name: 'n_makhraj', label: 'Nilai makhraj', type: 'number', min: 0, max: 100, value: 80 },
-    { name: 'hasil_pilih', label: 'Hasil', type: 'select', noEmpty: true, options: [{ v: '', l: 'Otomatis (lulus jika rata-rata ≥ 70)' }, 'Lulus', 'Mengulang'] },
+    { name: 'hasil_pilih', label: 'Keputusan penguji', type: 'select', options: [{ v: '', l: 'Pilih keputusan (wajib untuk BilQolam)' }, 'Lulus', 'Mengulang'] },
     { name: 'catatan', label: 'Catatan penguji', type: 'textarea', rows: 2, full: true }
   ], submitLabel: 'Simpan ujian', onSubmit: async v => {
     const data = Object.assign({}, v, { hasil: v.hasil_pilih }); delete data.hasil_pilih;
@@ -3264,7 +3378,7 @@ function openTargetEditor(ids, sekelas) {
   formModal({ title: sekelas ? 'Atur target sekelas (' + ids.length + ' santri)' : 'Target · ' + first.nama, intro: '<div class="note-box">' + esc(semesterLabel(S._rk.semester)) + '. Capaian dihitung otomatis dari setoran ziyadah (ayat) atau kemajuan halaman BilQolam.</div>',
     data: { satuan: t.satuan || (iq ? 'halaman' : 'ayat'), jumlah: t.jumlah || (iq ? 60 : 150), catatan: t.catatan || '', timpa: 'Tidak' }, fields: [
       { name: 'satuan', label: 'Jenis target', type: 'select', noEmpty: true, options: [{ v: 'ayat', l: 'Ayat hafalan baru (ziyadah)' }, { v: 'halaman', l: 'Halaman BilQolam' }] },
-      { name: 'jumlah', label: 'Jumlah per semester', type: 'number', min: 1, required: true, hint: 'Patokan umum: Juz 30 ≈ 564 ayat; 1 jilid BilQolam = 40 halaman (Iqro lama = 32 halaman)' },
+      { name: 'jumlah', label: 'Jumlah per semester', type: 'number', min: 1, required: true, hint: 'Patokan umum: Juz 30 ≈ 564 ayat; BilQolam Jilid 1 = 42 halaman, Jilid 2–4 = 40 halaman' },
       { name: 'catatan', label: 'Catatan', placeholder: 'Contoh: sampai Surat An-Naba' },
       sekelas ? { name: 'timpa', label: 'Santri yang sudah punya target', type: 'select', noEmpty: true, options: [{ v: 'Tidak', l: 'Biarkan, jangan diubah' }, { v: 'Ya', l: 'Timpa dengan target ini' }] } : { name: 'timpa', type: 'hidden' }
     ], onSubmit: async v => {
@@ -3612,7 +3726,7 @@ function impNorm(c, v) {
     case 'hp': return toHp(v);
     case 'jk': return toJk(v);
     case 'hari': return toHari(v);
-    case 'prog': { const s = cellStr(v); return PROGRAMS.filter(p => p.toLowerCase() === s.toLowerCase())[0] || s; }
+    case 'prog': { const s = cellStr(v); return programOptions().filter(p => p.toLowerCase() === s.toLowerCase())[0] || s; }
     default: return cellStr(v);
   }
 }

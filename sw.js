@@ -1,11 +1,11 @@
 /* Cache only the public application shell; never cache private API responses. */
 const CACHE_PREFIX = 'sima-nh-shell-';
-const CACHE_NAME = CACHE_PREFIX + '2027-01-01-sidebar-v2-watermark-fullscreen-v3';
+const CACHE_NAME = CACHE_PREFIX + '2027-01-02-v42-final';
 const ROOT = new URL('./', self.location.href);
 const ASSETS = [
   './', './index.html', './config.js', './manifest.webmanifest',
   './js/animations.js', './css/animations.css',
-  './css/edu-ui.css', './css/login.css', './js/edu-ui.js',
+  './css/edu-ui.css', './css/login.css', './css/v42-academic-profile.css', './js/edu-ui.js',
   './css/clock-watermark.css', './css/sidebar-collapse.css', './js/sidebar-collapse.js', './js/clock-watermark.js',
   './icons/logo%20yayasan.png',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
