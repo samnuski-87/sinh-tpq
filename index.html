@@ -533,6 +533,30 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 <link rel="stylesheet" href="./css/edu-ui.css">
 <link rel="stylesheet" href="./css/login.css">
 <link rel="stylesheet" href="./css/clock-watermark.css">
+<!-- Yayasan watermark viewport v3: tablet/desktop only; preserves phone, settings and printing. -->
+<style id="nh-yayasan-watermark-fullscreen-v3">
+@media screen and (min-width: 768px) {
+  /* The original watermark capped the background at 540px high. Use the entire
+     dashboard canvas instead, with no extra image, DOM layer or animation. */
+  #app .main::after {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: var(--nh-sidebar-width, 256px);
+    right: 0;
+    width: auto;
+    height: auto;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    opacity: var(--nh-logo-dashboard-opacity, .12);
+    pointer-events: none;
+  }
+}
+@media print {
+  #app .main::after { display: none !important; }
+}
+</style>
 <style id="nh-sidebar-collapse-v2">
 /* SIMA NH collapsible sidebar v2: self-contained desktop/tablet interface. */
 /* The header button is a second explicit entry point; the original sidebar toggle remains. */
