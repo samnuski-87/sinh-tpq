@@ -1,6 +1,6 @@
 /* Cache only the public application shell; never cache private API responses. */
 const CACHE_PREFIX = 'sima-nh-shell-';
-const CACHE_NAME = CACHE_PREFIX + '2027-01-01-sidebar-collapse-v1';
+const CACHE_NAME = CACHE_PREFIX + '2027-01-01-sidebar-collapse-v2-inline';
 const ROOT = new URL('./', self.location.href);
 const ASSETS = [
   './', './index.html', './config.js', './manifest.webmanifest',

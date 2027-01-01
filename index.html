@@ -533,7 +533,150 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
 <link rel="stylesheet" href="./css/edu-ui.css">
 <link rel="stylesheet" href="./css/login.css">
 <link rel="stylesheet" href="./css/clock-watermark.css">
-<link rel="stylesheet" href="./css/sidebar-collapse.css">
+<style id="nh-sidebar-collapse-v2">
+/* SIMA NH collapsible sidebar v2: self-contained desktop/tablet interface. */
+/* The header button is a second explicit entry point; the original sidebar toggle remains. */
+#app .nh-sidebar-header-toggle { display: none; }
+
+@media (min-width: 768px) {
+  #app.shell {
+    --nh-sidebar-width: 256px;
+    display: grid;
+    grid-template-columns: var(--nh-sidebar-width) minmax(0, 1fr);
+    transition: grid-template-columns .32s cubic-bezier(.22, 1, .36, 1);
+  }
+  #app.shell[data-sidebar="collapsed"] { --nh-sidebar-width: 78px; }
+  #app .sidebar {
+    display: flex;
+    position: sticky; top: 0; height: 100dvh;
+    flex-direction: column;
+    min-width: 0;
+    padding: 17px 11px;
+    overflow: visible;
+    background: linear-gradient(172deg,var(--edu-mint),var(--surface) 48%,var(--edu-warm));
+    border-right: 1px solid var(--line);
+    z-index: 31;
+  }
+  #app .main { min-width: 0; padding-bottom: 0; }
+  #app .topbar .nh-sidebar-header-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 43px; height: 43px; min-width: 43px; flex: none;
+    padding: 0; border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--line));
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary-soft) 55%, var(--surface));
+    box-shadow: 0 2px 10px rgba(19,75,65,.05);
+    transition: background-color .2s ease, transform .2s ease;
+  }
+  #app .topbar .nh-sidebar-header-toggle:hover { background: var(--primary-soft); }
+  #app .topbar .nh-sidebar-header-toggle:active { transform: scale(.95); }
+  #app .topbar .nh-sidebar-header-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  #app .topbar .nh-sidebar-header-toggle svg { width: 21px; height: 21px; }
+  #app.shell[data-sidebar="collapsed"] .topbar .nh-sidebar-header-toggle { background: var(--primary-soft); }
+  #app.shell[data-sidebar="collapsed"] .topbar .nh-toggle-chevron { transform: rotate(180deg); }
+  #app .bnav, #app .edu-more-fab { display: none !important; }
+  #app .tb-logo { display: none; }
+  #app .sidebar .sb-brand {
+    display:flex; align-items:center; gap:10px;
+    padding: 4px 8px 12px; min-height: 58px;
+    overflow: hidden;
+  }
+  #app .sidebar .sb-brand-copy { min-width: 0; flex:1; }
+  #app .sidebar .sb-brand b { display:block;font-size:16px; white-space:nowrap; }
+  #app .sidebar .sb-brand small {
+    display:block; color:var(--muted); font-size:11px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #app .sidebar .sb-nav {
+    display: grid; align-content: start; gap: 3px;
+    flex: 1 1 0; min-height: 0;
+    overflow-x: hidden; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  }
+  #app .sidebar .nav-item {
+    display:flex; align-items:center; gap:12px;
+    position:relative; border:1px solid transparent;
+    padding: 11px 12px; min-height: 44px;
+    border-radius: 14px; font-weight:600; text-align:left;
+    color:var(--fg-2); white-space:nowrap;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+  }
+  #app .sidebar .nav-item .ic { flex:none; width:20px; height:20px; }
+  #app .sidebar .nav-item span { overflow:hidden;text-overflow:ellipsis; }
+  #app .sidebar .nav-item.on { color: var(--primary); background:var(--primary-soft); border-color: color-mix(in srgb,var(--primary) 14%,transparent); box-shadow:none; }
+  #app .sidebar .nav-item .dot { position:static; margin-left:auto; }
+  #app .sidebar .sb-foot {
+    display:flex; align-items:center; gap:10px;
+    flex:none; border-top:1px solid var(--line);
+    padding:12px 8px 0; min-height:55px;
+    overflow:hidden;
+  }
+  #app .sidebar .sb-foot > div { min-width:0; flex:1; }
+  #app .sidebar .sb-foot b { display:block; white-space:nowrap; overflow:hidden;text-overflow:ellipsis;font-size:13px; }
+  #app .sidebar .nh-sidebar-toggle {
+    display:flex; align-items:center; justify-content:flex-start; gap:11px;
+    width:100%; min-width:0; margin:0 0 12px;
+    padding:10px 13px; min-height:42px;
+    color:var(--fg-2); background:color-mix(in srgb,var(--primary-soft) 35%,var(--surface));
+    border:1px solid var(--line); border-radius:12px;
+    text-align:left; font-size:12px; font-weight:700;
+    transition: background-color .2s ease,border-color .2s ease;
+  }
+  #app .sidebar .nh-sidebar-toggle svg { flex:none; }
+  #app .sidebar .nh-sidebar-toggle:hover { background:var(--primary-soft);border-color:var(--primary); }
+  #app .sidebar .nh-sidebar-toggle:focus-visible { outline:2px solid var(--primary);outline-offset:2px; }
+  #app .sidebar .nh-sidebar-toggle-label { overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+  #app .sidebar .nh-toggle-chevron { transition:transform .25s ease;transform-origin:center; }
+  #app.shell[data-sidebar="collapsed"] .sidebar { padding-inline:10px; }
+  #app.shell[data-sidebar="collapsed"] .sidebar .sb-brand {
+    justify-content:center; padding-inline:0;
+  }
+  #app.shell[data-sidebar="collapsed"] .sidebar .sb-brand-copy,
+  #app.shell[data-sidebar="collapsed"] .sidebar .nh-sidebar-toggle-label,
+  #app.shell[data-sidebar="collapsed"] .sidebar .nav-item > span,
+  #app.shell[data-sidebar="collapsed"] .sidebar .sb-foot > div,
+  #app.shell[data-sidebar="collapsed"] .sidebar .sb-foot > .icon-btn { display:none !important; }
+  #app.shell[data-sidebar="collapsed"] .sidebar .nh-sidebar-toggle,
+  #app.shell[data-sidebar="collapsed"] .sidebar .nav-item {
+    width: 54px; height: 48px; justify-content:center;
+    padding: 10px; margin-inline:auto;
+  }
+  #app.shell[data-sidebar="collapsed"] .sidebar .nh-toggle-chevron { transform:rotate(180deg); }
+  #app.shell[data-sidebar="collapsed"] .sidebar .nav-item .dot {
+    display:grid; position:absolute; top:0;right:0; margin:0;
+    min-width:16px;height:16px;font-size:10px;
+  }
+  #app.shell[data-sidebar="collapsed"] .sidebar .sb-foot { justify-content:center;padding-inline:0; }
+  #app.shell[data-sidebar="collapsed"] .sidebar .nav-item[data-nh-tooltip]:hover::after,
+  #app.shell[data-sidebar="collapsed"] .sidebar .nav-item[data-nh-tooltip]:focus-visible::after {
+    content:attr(data-nh-tooltip);
+    position:fixed; left:var(--nh-sidebar-width); top:var(--nh-tooltip-y, 24px);
+    padding:8px 11px; margin-left:9px;
+    z-index:110; color:var(--fg);
+    background:var(--surface);border:1px solid var(--line);
+    box-shadow:var(--shadow);border-radius:10px;
+    font-size:12px;white-space:nowrap; pointer-events:none;
+  }
+  #app.shell[data-sidebar="collapsed"] .sidebar .nav-item[data-nh-tooltip] { overflow:visible; }
+
+}
+@media (min-width:768px) and (max-width:1023.98px) {
+  #app.shell:not([data-sidebar]) { --nh-sidebar-width:78px; }
+  #app .content { padding-inline:18px; }
+  #app .topbar { padding-inline:18px; }
+}
+@media (max-width:767.98px) {
+  #app .nh-sidebar-toggle, #app .nh-sidebar-header-toggle { display:none !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #app.shell, #app .nh-sidebar-toggle, #app .nh-sidebar-header-toggle, #app .nh-toggle-chevron { transition:none !important; }
+}
+@media print {
+  #app .sidebar, #app .nh-sidebar-toggle, #app .nh-sidebar-header-toggle { display:none !important; }
+  #app.shell { display:block !important; }
+}
+
+</style>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://unpkg.com/lenis@1.3.32/dist/lenis.min.js"></script>
@@ -615,6 +758,9 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(-
   </aside>
   <div class="main">
     <header class="topbar" id="topbar">
+      <button id="sidebarHeaderToggle" class="nh-sidebar-header-toggle" type="button" aria-label="Perkecil sidebar" aria-controls="sideNav" aria-expanded="true" title="Perkecil sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="nh-toggle-chevron" d="m16 9-3 3 3 3"/></svg>
+      </button>
       <span class="logo-mark xs tb-logo lm"></span>
       <h1 id="pageTitle" class="tb-title">SIMA NH</h1>
       <div class="tb-right">
@@ -3820,7 +3966,71 @@ boot();
 <script type="module" src="./js/animations.js"></script>
 <script defer src="./js/edu-ui.js"></script>
 <script defer src="./js/clock-watermark.js"></script>
-<script defer src="./js/sidebar-collapse.js"></script>
+<script id="nh-sidebar-collapse-v2-controller">
+/* SIMA NH Sidebar v2: in-shell controller, resilient against stale external JS. */
+(() => {
+  'use strict';
+  const root = document.getElementById('app');
+  const nav = document.getElementById('sideNav');
+  const buttons = Array.from(document.querySelectorAll('#sidebarToggle, #sidebarHeaderToggle'));
+  if (!root || !nav || buttons.length !== 2) return;
+
+  const key = 'sima_nh_sidebar_collapsed_v1'; // Keep the existing saved preference.
+  const tablet = window.matchMedia('(min-width: 768px) and (max-width: 1023.98px)');
+  let preference = null;
+  try {
+    const stored = window.localStorage.getItem(key);
+    if (stored === '1' || stored === '0') preference = stored === '1';
+  } catch (_) { /* Private browsing may disable storage. */ }
+
+  function apply(collapsed) {
+    root.setAttribute('data-sidebar', collapsed ? 'collapsed' : 'expanded');
+    const title = collapsed ? 'Perbesar sidebar' : 'Perkecil sidebar';
+    for (const button of buttons) {
+      button.setAttribute('aria-label', title);
+      button.setAttribute('title', title);
+      button.setAttribute('aria-expanded', String(!collapsed));
+      const label = button.querySelector('.nh-sidebar-toggle-label');
+      if (label) label.textContent = title;
+    }
+    root.dispatchEvent(new CustomEvent('sima:sidebar-change', { detail: { collapsed } }));
+    window.setTimeout(() => window.dispatchEvent(new Event('resize')), 370);
+  }
+  function setCollapsed(collapsed, remember = true) {
+    if (remember) {
+      preference = Boolean(collapsed);
+      try { window.localStorage.setItem(key, preference ? '1' : '0'); } catch (_) {}
+    }
+    apply(Boolean(collapsed));
+  }
+  function syncTooltips() {
+    nav.querySelectorAll('.nav-item').forEach(button => {
+      const label = button.querySelector('span')?.textContent?.trim();
+      if (!label) return;
+      button.dataset.nhTooltip = label;
+      button.setAttribute('title', label);
+      button.setAttribute('aria-label', label);
+    });
+  }
+  buttons.forEach(button => button.addEventListener('click', event => {
+    event.preventDefault();
+    setCollapsed(root.getAttribute('data-sidebar') !== 'collapsed');
+  }));
+  new MutationObserver(syncTooltips).observe(nav, { childList: true });
+  nav.addEventListener('pointerover', event => {
+    const button = event.target.closest?.('.nav-item');
+    if (!button || root.getAttribute('data-sidebar') !== 'collapsed') return;
+    const rect = button.getBoundingClientRect();
+    root.style.setProperty('--nh-tooltip-y', Math.round(rect.top + rect.height / 2 - 13) + 'px');
+  });
+  tablet.addEventListener?.('change', () => {
+    if (preference === null) apply(tablet.matches);
+  });
+  setCollapsed(preference === null ? tablet.matches : preference, false);
+  syncTooltips();
+  window.SimaSidebar = Object.freeze({ setCollapsed, isCollapsed: () => root.getAttribute('data-sidebar') === 'collapsed' });
+})();
+</script>
 
 </body>
 </html>
