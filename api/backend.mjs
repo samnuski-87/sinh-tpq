@@ -1,5 +1,5 @@
 /** SIMA NH 4 — same-origin bridge to the existing Apps Script web app. */
-const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzUjsL9EDqE20zYmfpe2Gnel5TMwhTH_8_DfDzNjeBe1ezfdQhtjAsuB6-oIiWOTEzN/exec';
+const DEFAULT_GAS_URL = '';
 const MAX_BYTES = 4 * 1024 * 1024;
 const TIMEOUT_MS = 55000;
 const READ_ACTIONS = new Set(['appInfo', 'me', 'getData', 'getRange', 'getBukti', 'rekapSemester', 'cekKodeSetup', 'ping']);
@@ -18,7 +18,7 @@ function json(value, status = 200, extra = {}) {
 }
 
 function backendUrl() {
-  const value = (process.env.SIMA_GAS_URL || DEFAULT_GAS_URL).trim();
+  const value = String(process.env.SIMA_GAS_URL || '').trim();
   try {
     const url = new URL(value);
     if (url.protocol !== 'https:' || url.hostname !== 'script.google.com' ||
