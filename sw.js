@@ -1,12 +1,12 @@
 /* Cache only the public application shell; never cache private API responses. */
 const CACHE_PREFIX = 'sima-nh-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'clock-watermark-fix-2027-01-01-v2';
+const CACHE_NAME = CACHE_PREFIX + '2027-01-01-sidebar-collapse-v1';
 const ROOT = new URL('./', self.location.href);
 const ASSETS = [
   './', './index.html', './config.js', './manifest.webmanifest',
   './js/animations.js', './css/animations.css',
   './css/edu-ui.css', './css/login.css', './js/edu-ui.js',
-  './css/clock-watermark.css', './js/clock-watermark.js',
+  './css/clock-watermark.css', './css/sidebar-collapse.css', './js/sidebar-collapse.js', './js/clock-watermark.js',
   './icons/logo%20yayasan.png',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ].map(path => new URL(path, ROOT).href);
